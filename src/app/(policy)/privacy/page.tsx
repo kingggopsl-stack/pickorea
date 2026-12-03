@@ -29,7 +29,10 @@ export default function PrivacyPage() {
         <li>Google (통계)</li>
       </ul>
       <h2>5. 문의</h2>
-      <p>개인정보 담당: (출시 전 기입)</p>
+      <p>운영자: (주)레몬브로즈</p>
+      <p>
+        개인정보 담당: <a href="mailto:kingggopsl@gmail.com">kingggopsl@gmail.com</a>
+      </p>
     </>
   );
 }

@@ -26,7 +26,10 @@ export default function TermsPage() {
       <h2>5. 책임</h2>
       <p>이용자가 쓴 글의 책임은 쓴 사람에게 있습니다. 운영자는 서비스를 바꾸거나 멈출 수 있으며, 중요한 변경은 서비스 안에 미리 알립니다.</p>
       <h2>6. 문의</h2>
-      <p>문의처: (출시 전 기입)</p>
+      <p>운영자: (주)레몬브로즈</p>
+      <p>
+        문의처: <a href="mailto:kingggopsl@gmail.com">kingggopsl@gmail.com</a>
+      </p>
     </>
   );
 }
