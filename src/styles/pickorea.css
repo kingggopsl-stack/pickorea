@@ -1,0 +1,159 @@
+/* Pickorea 디자인 시스템 — design/pk-tokens.css + design/ds/pickorea/components/bundle.css 에서 옮김.
+   값은 design/ds/pickorea/tokens.json 이 원본. 여기 값을 바꿀 때는 design/ 쪽과 맞춘다. */
+
+:root {
+  --paper: #F6F4EF; --card: #FFFFFF; --card-sunken: #F1EEE7; --line: #E5E1D8;
+  --ink: #1A1A1A; --ink-muted: #5E5A53; --ink-faint: #A8A398; --on-ink: #FFFFFF;
+  --pick: #FF4B3E; --pick-text: #C8281C; --pick-soft: #FFE4E1;
+  --memory-soft: #CFE7FF; --memory: #3D6BF2;
+  --food-soft: #FFE0CC; --food: #F56B1F;
+  --daily-soft: #C9F0E3; --daily: #10A57A;
+  --shop-soft: #FFF0B3; --shop: #E3A600;
+  --hobby-soft: #E2DAFF; --hobby: #6E56F5;
+  --focus: #3D6BF2;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+}
+
+/* 다크 테마 값 (MVP에서는 켜지 않음: <html data-theme="dark"> 일 때만) */
+[data-theme="dark"] {
+  --paper: #121212; --card: #1C1C1E; --card-sunken: #26262A; --line: #2E2E32;
+  --ink: #F2F2F2; --ink-muted: #A3A3A8; --ink-faint: #5C5C62; --on-ink: #121212;
+  --pick: #FF6155; --pick-text: #FF7A70; --pick-soft: #3A1E1C;
+  --memory-soft: #1B2F45; --memory: #6E95FF;
+  --food-soft: #43281A; --food: #FF8A4C;
+  --daily-soft: #15372D; --daily: #3FD3A5;
+  --shop-soft: #3D3416; --shop: #FFC933;
+  --hobby-soft: #2A2449; --hobby: #9C8AFF;
+  --focus: #6E95FF;
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+body { margin: 0; font-family: var(--font-sans); background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+.pk-stage { padding: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; }
+.pk-stage-col { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); max-width: 400px; }
+.pk-num { font-variant-numeric: tabular-nums; }
+
+/* Category: sets --cat-soft (card fill) and --cat (shape, chip icon) */
+.pk-cat-memory { --cat-soft: var(--memory-soft); --cat: var(--memory); }
+.pk-cat-food   { --cat-soft: var(--food-soft);   --cat: var(--food); }
+.pk-cat-daily  { --cat-soft: var(--daily-soft);  --cat: var(--daily); }
+.pk-cat-shop   { --cat-soft: var(--shop-soft);   --cat: var(--shop); }
+.pk-cat-hobby  { --cat-soft: var(--hobby-soft);  --cat: var(--hobby); }
+
+/* Button */
+.pk-btn { font: inherit; font-size: 15px; line-height: 20px; font-weight: 600; height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-pill); border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.pk-btn-primary { background: var(--ink); color: var(--on-ink); }
+.pk-btn-outline { background: var(--card); color: var(--ink); border-color: var(--line); }
+.pk-btn-ghost { background: transparent; color: var(--ink-muted); height: 40px; padding: 0 var(--space-3); }
+.pk-btn-sm { height: 36px; padding: 0 var(--space-4); font-size: 14px; }
+.pk-btn-block { width: 100%; }
+.pk-btn:disabled { background: var(--card-sunken); color: var(--ink-faint); cursor: default; }
+.pk-btn:focus-visible, .pk-input:focus-visible, .pk-qcard:focus-visible, .pk-acard:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Chip */
+.pk-chip { display: inline-flex; align-items: center; gap: var(--space-1); height: 24px; padding: 0 var(--space-2); border-radius: var(--radius-pill); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.02em; background: var(--card); color: var(--ink); border: 1px solid var(--line); white-space: nowrap; }
+.pk-chip svg { width: 12px; height: 12px; fill: var(--cat, var(--ink-muted)); }
+.pk-chip-on-soft { background: transparent; border-color: var(--ink); }
+.pk-chip-mine { background: var(--pick-soft); color: var(--pick-text); border-color: transparent; }
+.pk-chip-sponsor { background: var(--ink); color: var(--on-ink); border-color: transparent; }
+.pk-chip-quiet { background: var(--card-sunken); color: var(--ink-muted); border-color: transparent; }
+
+/* Question card */
+.pk-qcard { position: relative; overflow: hidden; box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--line); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); min-height: 200px; width: 100%; }
+.pk-qcard-feature { background: var(--cat-soft); border-color: transparent; padding: var(--space-6); min-height: 320px; }
+.pk-qcard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); position: relative; z-index: 1; }
+.pk-count { text-align: right; }
+.pk-count b { display: block; font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pk-count small { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+.pk-qcard-feature .pk-count b { font-size: 56px; line-height: 56px; letter-spacing: -0.03em; }
+.pk-qcard-title { margin: 0; font-size: 18px; line-height: 26px; font-weight: 700; position: relative; z-index: 1; padding-right: 28px; }
+.pk-qcard-feature .pk-qcard-title { font-size: 24px; line-height: 32px; letter-spacing: -0.01em; margin-top: auto; }
+.pk-qcard-preview { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); position: relative; z-index: 1; }
+.pk-qcard-preview li { font-size: 15px; line-height: 22px; color: var(--ink); }
+.pk-qcard-preview li span { color: var(--ink-muted); font-size: 13px; margin-right: var(--space-2); font-variant-numeric: tabular-nums; }
+.pk-meta { display: flex; align-items: center; justify-content: space-between; padding-right: 56px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); position: relative; z-index: 1; }
+.pk-shape { position: absolute; right: -14px; bottom: -14px; width: 64px; height: 64px; fill: var(--cat); z-index: 0; }
+.pk-qcard-feature .pk-shape { width: 136px; height: 136px; right: -20px; bottom: -20px; }
+.pk-qcard-feature .pk-qcard-preview { max-width: 62%; }
+.pk-qcard-closed { opacity: 1; }
+.pk-qcard-closed .pk-qcard-title, .pk-qcard-closed .pk-count b { color: var(--ink-muted); }
+
+/* Answer card */
+.pk-acard { box-sizing: border-box; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--line); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); width: 100%; }
+.pk-acard-mine { border: 2px solid var(--pick); padding: calc(var(--space-5) - 1px); }
+.pk-acard-head { display: flex; align-items: center; gap: var(--space-2); font-size: 13px; line-height: 18px; font-weight: 600; }
+.pk-acard-head .pk-chip { margin-left: auto; }
+.pk-avatar { width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--cat-soft, var(--card-sunken)); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.pk-acard-items { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.pk-acard-items li { font-size: 17px; line-height: 26px; font-weight: 500; display: flex; gap: var(--space-2); align-items: baseline; }
+.pk-acard-items li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--cat, var(--ink)); transform: translateY(-3px); }
+.pk-acard-note { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+.pk-acard-foot { display: flex; align-items: center; gap: var(--space-3); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
+.pk-acard-foot .pk-like { display: inline-flex; align-items: center; gap: var(--space-1); }
+.pk-acard-foot .pk-like svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; }
+.pk-acard-foot .pk-like.is-on { color: var(--pick-text); }
+.pk-acard-foot .pk-like.is-on svg { fill: var(--pick); stroke: var(--pick); }
+.pk-acard-foot .pk-more { margin-left: auto; letter-spacing: 2px; }
+
+/* Rank list (언급 TOP) */
+.pk-rank { overflow: hidden; box-sizing: border-box; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-5); }
+.pk-rank-row { display: grid; grid-template-columns: 40px 1fr auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.pk-rank-row:last-of-type { border-bottom: 0; }
+.pk-rank-num { grid-row: span 2; font-size: 24px; line-height: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pk-rank-row.is-top .pk-rank-num { font-size: 40px; line-height: 44px; letter-spacing: -0.02em; }
+.pk-rank-name { font-size: 17px; line-height: 26px; font-weight: 600; }
+.pk-rank-count { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.pk-rank-bar { grid-column: 2 / 4; height: 6px; border-radius: var(--radius-sm); background: var(--card-sunken); overflow: hidden; }
+.pk-rank-bar span { display: block; height: 100%; border-radius: var(--radius-sm); background: var(--ink); }
+.pk-rank-row.is-mine { background: var(--pick-soft); margin: 0 calc(-1 * var(--space-5)); padding-left: var(--space-5); padding-right: var(--space-5); }
+.pk-rank-row.is-mine .pk-rank-bar span { background: var(--pick); }
+.pk-rank-basis { margin: 0; padding: var(--space-3) 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); border-top: 1px solid var(--line); }
+
+/* Item input + autocomplete */
+.pk-field { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.pk-field label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
+.pk-input { box-sizing: border-box; width: 100%; height: 52px; padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid transparent; background: var(--card-sunken); color: var(--ink); font: inherit; font-size: 17px; font-weight: 500; }
+.pk-input::placeholder { color: var(--ink-faint); font-weight: 400; }
+.pk-input.is-active { background: var(--card); border-color: var(--ink); }
+.pk-input.is-error { border-color: var(--pick); }
+.pk-hint { font-size: 13px; line-height: 18px; color: var(--ink-muted); margin: 0; }
+.pk-hint.is-error { color: var(--pick-text); }
+.pk-suggest { margin: 0; padding: var(--space-1); list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-menu); }
+.pk-suggest li { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); border-radius: var(--radius-sm); font-size: 15px; line-height: 22px; font-weight: 500; }
+.pk-suggest li.is-active { background: var(--card-sunken); }
+.pk-suggest li small { font-size: 13px; color: var(--ink-muted); font-weight: 500; }
+.pk-suggest li.pk-suggest-new { color: var(--ink-muted); font-weight: 400; }
+
+/* Share card (리스트 카드, 4:5) */
+.pk-share { position: relative; overflow: hidden; box-sizing: border-box; width: 288px; height: 360px; border-radius: var(--radius-xl); background: var(--cat-soft); padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.pk-share-q { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.01em; position: relative; z-index: 1; }
+.pk-share ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); position: relative; z-index: 1; counter-reset: pk; }
+.pk-share ol li { counter-increment: pk; font-size: 17px; line-height: 26px; font-weight: 600; display: flex; gap: var(--space-3); }
+.pk-share ol li::before { content: counter(pk, decimal-leading-zero); font-size: 13px; font-weight: 800; color: var(--ink-muted); font-variant-numeric: tabular-nums; padding-top: 4px; }
+.pk-share-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 1; font-size: 13px; line-height: 18px; font-weight: 600; }
+.pk-share .pk-shape { width: 110px; height: 110px; right: -18px; bottom: 44px; }
+.pk-share ol { max-width: 70%; }
+
+/* Wordmark */
+.pk-wordmark { display: inline-flex; align-items: baseline; font-weight: 800; letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
+.pk-wordmark i { display: inline-block; width: 0.22em; height: 0.22em; border-radius: var(--radius-pill); background: var(--pick); margin-left: 0.06em; font-style: normal; }
+
+/* Feed (home): independent cards in a two-column masonry */
+.pk-feed { columns: 2; column-gap: var(--space-3); padding: var(--space-4); max-width: 720px; }
+.pk-feed > * { break-inside: avoid; margin-bottom: var(--space-3); }
+.pk-feed .pk-qcard { min-height: 0; }
+.pk-feed .pk-qcard.pk-tall { min-height: 280px; }
+
+/* 시안 보조 클래스 (design/pk-tokens.css) */
+a.pk-btn, a.pk-qcard { text-decoration: none; color: inherit; }
+a.pk-btn-primary { color: var(--on-ink); }
+.pk-icon-btn { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; text-decoration: none; }
+.pk-icon-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.pk-icon-btn:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pk-feed-narrow .pk-qcard-top { flex-direction: column; align-items: flex-start; }
+.pk-feed-narrow .pk-count { text-align: left; }
+.pk-tab { flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink-muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.pk-tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.pk-seg { height: 32px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pk-seg[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }

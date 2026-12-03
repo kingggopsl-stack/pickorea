@@ -1,0 +1,40 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { Analytics } from "@vercel/analytics/next";
+import "@/styles/globals.css";
+
+const pretendard = localFont({
+  src: [
+    { path: "../fonts/Pretendard-Regular.woff2", weight: "400" },
+    { path: "../fonts/Pretendard-SemiBold.woff2", weight: "500 600" },
+    { path: "../fonts/Pretendard-Bold.woff2", weight: "700" },
+    { path: "../fonts/Pretendard-ExtraBold.woff2", weight: "800" },
+  ],
+  variable: "--font-pretendard",
+  display: "swap",
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: "Pickorea", template: "%s · Pickorea" },
+  description: "정답 없는 질문에 각자의 리스트를 적고, 남의 리스트를 구경하는 곳",
+  openGraph: { siteName: "Pickorea", locale: "ko_KR", type: "website" },
+};
+
+export const viewport: Viewport = { themeColor: "#F6F4EF", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  return (
+    <html lang="ko" className={pretendard.variable}>
+      <body className="min-h-dvh bg-paper font-sans text-ink antialiased [word-break:keep-all]">
+        {children}
+        <Analytics />
+      </body>
+      {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+    </html>
+  );
+}

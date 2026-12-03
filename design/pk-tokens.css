@@ -1,0 +1,35 @@
+/* Pickorea tokens as CSS variables (light theme), from ds/pickorea/tokens.json. */
+@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url("ds/pickorea/fonts/Pretendard-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 500 600; font-display: swap; src: url("ds/pickorea/fonts/Pretendard-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url("ds/pickorea/fonts/Pretendard-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 800; font-display: swap; src: url("ds/pickorea/fonts/Pretendard-ExtraBold.woff2") format("woff2"); }
+
+:root {
+  --font-sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --paper: #F6F4EF; --card: #FFFFFF; --card-sunken: #F1EEE7; --line: #E5E1D8;
+  --ink: #1A1A1A; --ink-muted: #5E5A53; --ink-faint: #A8A398; --on-ink: #FFFFFF;
+  --pick: #FF4B3E; --pick-text: #C8281C; --pick-soft: #FFE4E1;
+  --memory-soft: #CFE7FF; --memory: #3D6BF2;
+  --food-soft: #FFE0CC; --food: #F56B1F;
+  --daily-soft: #C9F0E3; --daily: #10A57A;
+  --shop-soft: #FFF0B3; --shop: #E3A600;
+  --hobby-soft: #E2DAFF; --hobby: #6E56F5;
+  --focus: #3D6BF2;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px; --radius-xl: 28px; --radius-pill: 999px;
+  --shadow-sheet: 0 -8px 32px rgba(26, 26, 26, 0.12);
+  --shadow-menu: 0 8px 24px rgba(26, 26, 26, 0.10);
+}
+
+/* Canvas-only helpers built from the same tokens */
+a.pk-btn, a.pk-qcard { text-decoration: none; color: inherit; }
+a.pk-btn-primary { color: var(--on-ink); }
+.pk-icon-btn { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; text-decoration: none; }
+.pk-icon-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.pk-icon-btn:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pk-feed-narrow .pk-qcard-top { flex-direction: column; align-items: flex-start; }
+.pk-feed-narrow .pk-count { text-align: left; }
+.pk-tab { flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink-muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.pk-tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.pk-seg { height: 32px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pk-seg[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
