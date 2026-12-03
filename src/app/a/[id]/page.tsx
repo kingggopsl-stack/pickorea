@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const q = await getQuestion(answer.question_id);
   const title = `${answer.nickname}님의 리스트 · ${q?.title ?? ""}`;
   const description = answer.items.map((i) => i.raw_text).join(", ");
-  return { title, description, openGraph: { title, description } };
+  const images = [{ url: `/a/${answer.id}/opengraph-image`, width: 1200, height: 630 }];
+  return { title, description, openGraph: { title, description, images }, twitter: { card: "summary_large_image", images } };
 }
 
 /** S5 답 상세 (공유 링크로 들어오는 곳) */

@@ -16,7 +16,10 @@ type Params = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const q = await getQuestion(Number((await params).id));
   if (!q) return {};
-  return { title: q.title, description: q.description ?? "정답 없는 질문에 각자의 리스트를 적어요", openGraph: { title: q.title } };
+  const description = q.description ?? "정답 없는 질문에 각자의 리스트를 적어요";
+  // 레이아웃의 openGraph 가 상위 opengraph-image 를 덮어쓰므로 이미지를 직접 지정한다
+  const images = [{ url: `/q/${q.id}/opengraph-image`, width: 1200, height: 630 }];
+  return { title: q.title, description, openGraph: { title: q.title, description, images }, twitter: { card: "summary_large_image", images } };
 }
 
 /** S2 질문 상세: 질문 헤더 + [답변][TOP] 탭 + 하단 고정 버튼. S3 답 작성 시트도 여기서 연다 */

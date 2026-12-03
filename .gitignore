@@ -10,3 +10,6 @@ playwright-report/
 supabase/.branches/
 supabase/.temp/
 .vercel/
+
+.vercel
+.env*
