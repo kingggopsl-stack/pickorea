@@ -1,4 +1,5 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { DB_SCHEMA } from "@/lib/supabase/schema";
 import { VARIANT_COOKIE, VARIANT_COOKIE_MAX_AGE, VARIANT_QUERY, decideVariant, type Variant } from "@/lib/variant";
 
 const DEVICE_COOKIE = "pk_did";
@@ -40,7 +41,7 @@ async function registerDevice(deviceId: string, variant: Variant | null) {
   try {
     await fetch(`${url}/rest/v1/rpc/register_device`, {
       method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Content-Profile": DB_SCHEMA },
       body: JSON.stringify({ p_device_id: deviceId, p_variant: variant }),
     });
   } catch {

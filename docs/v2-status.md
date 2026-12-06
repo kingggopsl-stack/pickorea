@@ -40,7 +40,7 @@
 
 ## 3. 확인 못 한 것 / 남은 일
 
-- **실제 DB + 브라우저로 돌려 보지 못함.** 작업 중 Docker 가 꺼져 있어 로컬 Supabase 를 못 띄웠다. 확인된 것: 타입 검사, 빌드, 단위 테스트, PGlite 에서 마이그레이션·RPC 동작, C 카드 이미지 렌더. Docker 를 켜고 `pnpm db:reset && pnpm dev` 후 `pnpm test:e2e` 로 확인해야 한다
+- **실제 DB + 브라우저로 돌려 보지 못함.** 이 PC 는 BIOS 가상화(SVM)가 꺼져 있어 Docker 엔진이 못 뜬다. 대신 운영 프로젝트의 `beta` 스키마로 확인한다. 확인된 것: 타입 검사, 빌드, 단위 테스트, PGlite 에서 마이그레이션·RPC 동작, C 카드 이미지 렌더. Docker 를 켜고 `pnpm db:reset && pnpm dev` 후 `pnpm test:e2e` 로 확인해야 한다
 - 링크 미리보기(OG)는 한 벌(A 스타일). 크롤러는 화면 배정 쿠키가 없어서 variant 별로 나눌 수 없다
 - 출시 기준(handoff §7) 중 폰 3종 실기기 확인, Threads·카톡 미리보기, 자동완성 300ms 측정, 기존 질문 TOP 10 중복 0개 확인은 DB 연결 후
 - 병합 검토는 Supabase 대시보드에서 `merge_candidates.status` 를 바꾸는 방식. 별도 관리 화면 없음
@@ -48,6 +48,6 @@
 
 ## 4. 남은 결정 (사람)
 
-1. **베타 DB**: 운영 Supabase 에 v2 마이그레이션을 적용할지(추가형이라 v1 도 계속 동작, 단 이관 단계에서 같은 정리값 항목이 자동 병합되어 v1 TOP 도 바뀜), 별도 베타 프로젝트를 만들지
+1. ~~베타 DB~~ → **결정(2026-12-06)**: 운영 프로젝트 안 `beta` 스키마, 운영 질문·답변까지 복사. 절차는 `supabase/beta/README.md`. 앱은 `NEXT_PUBLIC_DB_SCHEMA=beta`
 2. **베타 주소**: Vercel 의 `v2-ab` 미리보기 주소로 할지, 별도 도메인(예: beta.)으로 할지
 3. 카드에 적는 주소: 지금은 `NEXT_PUBLIC_SITE_URL` 호스트 (www 제외)

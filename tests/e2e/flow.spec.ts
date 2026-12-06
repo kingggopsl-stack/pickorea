@@ -12,7 +12,7 @@ test.afterEach(async () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return;
-  const s = createClient(url, key, { auth: { persistSession: false } });
+  const s = createClient(url, key, { db: { schema: process.env.NEXT_PUBLIC_DB_SCHEMA || "public" }, auth: { persistSession: false } });
   const { data: items } = await s.from("items").select("id").like("display_name", "E2E%");
   const ids = (items ?? []).map((i) => i.id);
   if (ids.length === 0) return;
