@@ -1,0 +1,173 @@
+/**
+ * v2 화면 문구 (A·C 공통). 두 화면이 같은 문구를 써야 문구 차이로 결과가 갈리지 않는다 (handoff §3).
+ *
+ * 금지 문구 — 쓰지 않는다: "내 항목 n위", "한국의 순위", "전국민 1위", 일치율 %, "30초".
+ * tests/unit/copy.test.ts 가 이 파일과 화면 컴포넌트에서 금지 문구를 찾는다.
+ */
+import { fmt } from "./format";
+
+export const SLOGAN = "사람들의 취향이 모이는 곳";
+
+export const copy = {
+  // O-10 첫 방문 안내
+  onboarding: {
+    title: "정답 없는 질문에 나만의 리스트를 적어요",
+    steps: ["하나만 적어도 좋아요", "남의 리스트를 구경해요", "나와 겹친 사람을 봐요"] as const,
+    cta: "오늘의 질문에 답하기",
+    close: "닫기",
+    /** C안 전용 한 줄 (쉬운 길 규칙 3) */
+    slideHint: "밀거나 눌러서 답해요",
+  },
+
+  // Q-01 홈
+  home: {
+    today: "오늘의 질문",
+    popular: "지금 인기",
+    fresh: "새 질문",
+    results: "결과 나온 질문",
+    resultReady: "내가 답한 질문의 결과가 나왔어요",
+    empty: "지금 열려 있는 질문이 없어요. 곧 새 질문이 올라와요.",
+    vault: "나의 취향 보관함",
+    answerOne: "하나만 적어도 좋아요",
+    seeAnswers: "답 구경하기",
+    myAnswer: "내 답 보기",
+    participated: "참여함",
+    closed: "마감",
+  },
+
+  // Q-02 질문 상세
+  tabs: { answers: "답변", result: "결과" },
+  detail: {
+    write: "나도 적기",
+    edit: "내 답 수정",
+    closed: "마감된 질문이에요",
+    latest: "최신순",
+    liked: "공감순",
+    more: "더 보기",
+    noAnswers: "아직 답이 없어요. 첫 번째로 적어보세요.",
+    hidden: "신고가 쌓여 숨겨진 답이에요. 운영자가 확인하고 있어요.",
+    pending: "확인 후 공개돼요.",
+  },
+
+  // A-01 답 작성
+  compose: {
+    lead: "하나만 적어도 좋아요. 최대 5개까지",
+    leadMax: (max: number) => `하나만 적어도 좋아요. 최대 ${max}개까지`,
+    addItem: "항목 추가",
+    addNote: "한마디 남기기",
+    notePlaceholder: "이 리스트에 붙일 한 줄",
+    noteHint: (max: number) => `${max}자까지`,
+    submit: "등록하기",
+    submitEdit: "수정하기",
+    submitting: "등록하는 중…",
+    nicknameLater: "닉네임은 등록한 뒤에 정할 수 있어요",
+    slideSubmit: "밀어서 등록하기",
+    issued: "발권 완료",
+    keepAsIs: (v: string) => `‘${v}’ 그대로 쓰기`,
+    people: (n: number) => `${fmt(n)}명`,
+    // A-05 유사 항목 안내
+    similarAsk: (name: string) => `혹시 ‘${name}’인가요?`,
+    similarUse: "이걸로",
+    similarKeep: "그대로 두기",
+    close: "닫기",
+  },
+
+  // A-02 닉네임
+  nickname: {
+    registered: (name: string) => `${name}로 등록됐어요`,
+    change: "이름 바꾸기",
+    label: "닉네임",
+    hint: "2~12자 · 이 기기에 저장돼요",
+    save: "저장",
+    saved: "이름을 바꿨어요",
+    giveName: "이름 붙이기",
+  },
+
+  // C-01 취향 비교 / R-02 내 항목 순위
+  match: {
+    title: "나와 겹친 사람",
+    count: (n: number) => `${fmt(n)}명`,
+    none: "아직 겹친 사람이 없어요",
+    first: "첫 번째로 적었어요",
+    overlap: (n: number) => `${n}개 겹침`,
+    overlapWith: (n: number) => `나와 ${n}개 겹침`,
+    overlapThis: (n: number) => `이 답과 ${n}개 겹쳐요`,
+    topMatches: "나와 가장 많이 겹친 답",
+    itemRank: (rank: number, n: number) => `전체 언급 ${rank}위 · ${fmt(n)}명이 선택했어요`,
+    itemFirst: "당신이 처음 적었어요",
+    firstChip: "처음 적었어요",
+    seeAll: "결과 전체 보기",
+    nextSeries: (name: string) => `다음 ${name}도 기다려 주세요`,
+    nextQuestion: "다음 질문",
+    tear: "떼어서 공유",
+    seeResult: "결과 보기",
+  },
+
+  // R-01 결과 탭
+  result: {
+    topPick: "가장 많이 겹친 선택",
+    ofTotal: (total: number, n: number) => `${fmt(total)}명 중 ${fmt(n)}명이 선택`,
+    top10: "가장 많이 언급된 항목 TOP 10",
+    surprises: "의외의 선택",
+    moreSurprises: "다른 선택 보기",
+    collectingTitle: "아직 모으는 중이에요",
+    collecting: (min: number) => `아직 모으는 중이에요 · ${min}명부터 공개`,
+    collectingNow: (n: number) => `지금 답변 ${fmt(n)}개`,
+    noTop: "아직 두 번 이상 언급된 항목이 없어요",
+    saveCard: "결과 카드 저장",
+    slideSave: "밀어서 결과 카드 저장",
+    people: (n: number) => `${fmt(n)}명`,
+  },
+
+  // S-02·S-03 공유
+  share: {
+    saveListCard: "내 리스트 카드 저장",
+    saving: "카드 만드는 중…",
+    copyLink: "링크 복사",
+    copied: "링크를 복사했어요",
+    threads: "Threads 공유",
+    threadsText: (title: string) => `${title} 내 리스트`,
+    copyPrompt: "이 링크를 복사하세요",
+  },
+
+  // P-01 보관함
+  vault: {
+    title: "나의 취향 보관함",
+    deviceNote: "이 기기에 저장돼요 · 로그인은 곧 열려요",
+    stats: { questions: "참여 질문", items: "적은 항목", shared: "겹친 취향" },
+    myLists: "내 리스트",
+    unanswered: "아직 답하지 않은 질문",
+    empty: "아직 적은 답이 없어요.",
+    goQuestions: "질문 보러 가기",
+    edit: "수정",
+    delete: "삭제",
+    hiddenChip: "숨겨짐",
+    pendingChip: "확인 중",
+  },
+
+  // S5 답 상세
+  answer: {
+    listOf: (name: string) => `${name}님의 리스트`,
+    top3: "이 질문 결과 TOP 3",
+    allResult: "결과 전체",
+    allAnswers: "전체 답 보기",
+    writeCompare: "나도 적고 비교하기",
+  },
+
+  // C안 전용 조작 안내 (쉬운 길 규칙)
+  c: {
+    todayTicket: (i: number, n: number) => `오늘의 티켓 ${i}/${n}`,
+    nextTicket: "다음 티켓",
+    slideAnswer: "밀어서 답하기",
+    tapOk: "눌러도 돼요",
+    participants: "참여",
+    untilClose: "마감까지",
+    closedLabel: "마감",
+  },
+} as const;
+
+/** 모든 결과·결과 카드에 붙는 집계 기준 (format.basisText 와 같음) */
+export { basisText } from "./format";
+
+/** 금지 문구 (tests/unit/copy.test.ts 에서 화면 코드 전체를 검사) */
+export const FORBIDDEN_PHRASES = [/내 항목 ?\d+위/, /한국의 순위/, /전국민 ?1위/, /일치율/, /30초/] as const;

@@ -2,22 +2,19 @@
 
 import { adminDb } from "@/lib/supabase/admin";
 import { ensureDeviceId, ipHash, readDeviceId } from "@/lib/device";
-import { getQuestion, searchItems } from "@/lib/data/queries";
+import { findSimilarItem, getQuestion, searchItems } from "@/lib/data/queries";
 import { answerSchema } from "@/lib/validation";
 import { errorMessage } from "@/lib/errors";
 import { normalizeItem } from "@/lib/normalize";
-import type { Suggestion } from "@/lib/data/types";
+import { readVariant } from "@/lib/variant-server";
+import type { SimilarItem, Suggestion } from "@/lib/data/types";
 
 export type SubmitResult =
-  | { ok: true; answerId: string; isEdit: boolean; pending: boolean }
+  | { ok: true; answerId: string; isEdit: boolean; pending: boolean; nickname: string }
   | { ok: false; error: string; field?: "items" | "nickname" | "note" };
 
-export async function submitAnswer(input: {
-  questionId: number;
-  items: string[];
-  note?: string;
-  nickname: string;
-}): Promise<SubmitResult> {
+/** 답변 등록·수정. v2: 닉네임 입력 없음 → 기기 자동 이름(픽커 1234)이 붙는다 */
+export async function submitAnswer(input: { questionId: number; items: string[]; note?: string; nickname?: string }): Promise<SubmitResult> {
   const question = await getQuestion(Number(input.questionId));
   if (!question) return { ok: false, error: "질문을 찾을 수 없어요" };
 
@@ -37,13 +34,14 @@ export async function submitAnswer(input: {
     p_question_id: question.id,
     p_device_id: deviceId,
     p_ip_hash: await ipHash(),
-    p_nickname: parsed.data.nickname,
+    p_nickname: parsed.data.nickname ?? null,
     p_items: parsed.data.items,
     p_note: parsed.data.note,
+    p_variant: await readVariant(),
   });
   if (error) return { ok: false, error: errorMessage(error) };
-  const r = data as { answer_id: string; is_edit: boolean; pending: boolean };
-  return { ok: true, answerId: r.answer_id, isEdit: r.is_edit, pending: r.pending };
+  const r = data as { answer_id: string; is_edit: boolean; pending: boolean; nickname: string };
+  return { ok: true, answerId: r.answer_id, isEdit: r.is_edit, pending: r.pending, nickname: r.nickname };
 }
 
 export async function deleteAnswer(answerId: string): Promise<{ ok: boolean }> {
@@ -53,12 +51,22 @@ export async function deleteAnswer(answerId: string): Promise<{ ok: boolean }> {
   return { ok: !error && data === true };
 }
 
-/** 자동완성: 2글자부터 (정리값 기준) */
+/** A-04 자동완성: v2 는 1글자부터 (정리값 기준) */
 export async function suggestItems(questionId: number, query: string): Promise<Suggestion[]> {
-  if (normalizeItem(query).length < 2) return [];
+  if (normalizeItem(query).length < 1) return [];
   try {
     return await searchItems(Number(questionId), query.slice(0, 40));
   } catch {
     return [];
+  }
+}
+
+/** A-05 유사 항목 안내: 정확히 같은 항목이 없고 유사도 0.6 이상인 표준 항목 */
+export async function similarItem(questionId: number, text: string): Promise<SimilarItem | null> {
+  if (normalizeItem(text).length < 2) return null;
+  try {
+    return await findSimilarItem(Number(questionId), text.slice(0, 40));
+  } catch {
+    return null;
   }
 }

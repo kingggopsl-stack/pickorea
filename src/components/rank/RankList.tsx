@@ -11,7 +11,7 @@ type Props = {
 };
 
 /** 언급 TOP: 순위·항목명·언급 수·막대(1위 대비). 1~3위 숫자 40px. 내 항목만 레드. 맨 아래 집계 기준 문구 */
-export function RankList({ rows, total, myItemIds, showPct = true, label = "언급 TOP" }: Props) {
+export function RankList({ rows, total, myItemIds, showPct = false, label = "가장 많이 언급된 항목 TOP 10" }: Props) {
   const top = rows[0]?.mentions ?? 1;
   return (
     <section className="pk-rank" aria-label={label}>
@@ -45,10 +45,10 @@ export function RankList({ rows, total, myItemIds, showPct = true, label = "언�
 /** 답변 10개 미만이면 TOP 비공개 */
 export function RankCollecting({ count, min }: { count: number; min: number }) {
   return (
-    <section className="rounded-lg border border-line bg-card p-5" aria-label="언급 TOP">
+    <section className="rounded-lg border border-line bg-card p-5" aria-label="결과">
       <p className="text-title">아직 모으는 중이에요</p>
       <p className="mt-1 text-body text-ink-muted">
-        답변이 {min}개 모이면 순위를 보여드려요. 지금 답변 {fmt(count)}개
+        {min}명부터 공개 · 지금 답변 {fmt(count)}개
       </p>
       <div className="pk-rank-bar mt-4" style={{ gridColumn: "auto" }}>
         <span style={{ width: `${Math.min(100, (count / min) * 100)}%` }} />
