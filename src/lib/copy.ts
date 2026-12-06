@@ -4,7 +4,7 @@
  * 금지 문구 — 쓰지 않는다: "내 항목 n위", "한국의 순위", "전국민 1위", 일치율 %, "30초".
  * tests/unit/copy.test.ts 가 이 파일과 화면 컴포넌트에서 금지 문구를 찾는다.
  */
-import { fmt } from "./format";
+import { fmt, josaRo } from "./format";
 
 export const SLOGAN = "사람들의 취향이 모이는 곳";
 
@@ -74,7 +74,7 @@ export const copy = {
 
   // A-02 닉네임
   nickname: {
-    registered: (name: string) => `${name}로 등록됐어요`,
+    registered: (name: string) => `${name}${josaRo(name)} 등록됐어요`,
     change: "이름 바꾸기",
     label: "닉네임",
     hint: "2~12자 · 이 기기에 저장돼요",

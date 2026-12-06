@@ -45,3 +45,14 @@ export function josa(word: string, withBatchim: string, without: string): string
 export function maxLabel(max: number, noun: string): string {
   return ["곡", "권", "편"].includes(noun) ? `최대 ${max}${noun}` : `최대 ${max}개`;
 }
+
+/** "로/으로": 받침 없음·ㄹ받침 → 로, 그 밖의 받침 → 으로. 숫자는 읽는 소리로 (픽커 2481 → 로) */
+export function josaRo(word: string): string {
+  const last = word.trim().slice(-1);
+  const digit: Record<string, string> = { "0": "으로", "1": "로", "2": "로", "3": "으로", "4": "로", "5": "로", "6": "으로", "7": "로", "8": "로", "9": "로" };
+  if (last in digit) return digit[last];
+  const c = last.charCodeAt(0);
+  if (c < 0xac00 || c > 0xd7a3) return "로";
+  const jong = (c - 0xac00) % 28;
+  return jong === 0 || jong === 8 ? "로" : "으로";
+}

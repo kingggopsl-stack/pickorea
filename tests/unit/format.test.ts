@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basisText, josa, maxLabel, mmdd, pct, timeAgo } from "@/lib/format";
+import { basisText, josa, josaRo, maxLabel, mmdd, pct, timeAgo } from "@/lib/format";
 
 describe("format", () => {
   it("집계 기준 문구", () => {
@@ -20,4 +20,10 @@ describe("format", () => {
     expect(maxLabel(5, "일")).toBe("최대 5개");
   });
   it("비율", () => expect(pct(142, 1248)).toBe(11));
+});
+
+describe("josaRo", () => {
+  it.each([["픽커 2481", "로"], ["픽커 1230", "으로"], ["픽커 0003", "으로"], ["E2E봇", "으로"], ["고양이", "로"], ["하늘", "로"], ["sky", "로"]])("%s → %s", (w, o) => {
+    expect(josaRo(w)).toBe(o);
+  });
 });

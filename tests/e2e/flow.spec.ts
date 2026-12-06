@@ -1,7 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
-const NICK = "테스트봇";
+/**
+ * v2 흐름 (A안·C안 각각). 출시 기준(handoff §7): 항목 1개 등록 → 취향 비교 → 카드 저장까지 오류 없음.
+ * 시드가 들어간 로컬 DB(`pnpm db:reset`)와 `pnpm dev` 가 떠 있어야 한다.
+ * 테스트마다 새 브라우저 컨텍스트 = 새 기기 ID. 화면은 첫 주소의 ?v= 로 고정한다.
+ */
 
 // 테스트가 중간에 실패해도 테스트 답이 DB에 남지 않게 지운다 (service_role, .env.local)
 test.afterEach(async () => {
@@ -9,82 +13,130 @@ test.afterEach(async () => {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return;
   const s = createClient(url, key, { auth: { persistSession: false } });
-  await s.from("answers").delete().eq("nickname", NICK);
-  await s.from("items").delete().like("display_name", "E2E%");
+  const { data: items } = await s.from("items").select("id").like("display_name", "E2E%");
+  const ids = (items ?? []).map((i) => i.id);
+  if (ids.length === 0) return;
+  const { data: rows } = await s.from("answer_items").select("answer_id").in("item_id", ids);
+  const answerIds = [...new Set((rows ?? []).map((r) => r.answer_id))];
+  if (answerIds.length) await s.from("answers").delete().in("id", answerIds);
+  await s.from("items").delete().in("id", ids);
 });
 
-/**
- * S1 → S2 → S3 등록 → S4 → S5(공유 링크) → S3 수정 흐름.
- * 시드가 들어간 로컬 DB(`pnpm db:reset`)와 `pnpm dev` 가 떠 있어야 한다.
- * 테스트마다 새 브라우저 컨텍스트 = 새 기기 ID.
- */
-test("홈에서 답을 등록하고 공유 링크로 확인한 뒤 수정한다", async ({ page }, info) => {
-  // 기기(프로젝트)마다 다른 항목 → 동시에 돌아도 각자 '처음'
-  const mineItem = `E2E ${info.project.name} ${Date.now()}`;
-  await page.goto("/");
-  await expect(page.getByLabel("오늘의 질문")).toBeVisible();
+async function closeOnboarding(page: Page) {
+  const close = page.getByRole("button", { name: "닫기" }).first();
+  if (await close.isVisible().catch(() => false)) await close.click();
+}
 
-  // S1 → S2 (시트 열린 상태)
-  await page.getByRole("link", { name: "나도 적기" }).first().click();
+test("A안: 항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → 보관함", async ({ page }, info) => {
+  const mineItem = `E2E A ${info.project.name} ${Date.now()}`;
+  await page.goto("/?v=A");
+  await expect(page.locator("html")).toHaveAttribute("data-variant", "A");
+  await expect(page.getByRole("region", { name: "처음 오셨나요" })).toBeVisible();
+  await closeOnboarding(page);
+  await expect(page.getByRole("region", { name: "처음 오셨나요" })).toHaveCount(0);
+
+  // S1 → S3: 입력칸 1개로 시작, 닉네임 칸 없음
+  await page.getByRole("link", { name: "하나만 적어도 좋아요" }).first().click();
   const sheet = page.getByRole("dialog", { name: "답 작성" });
   await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("combobox")).toHaveCount(1);
+  await expect(sheet.getByLabel("닉네임")).toHaveCount(0);
+  await expect(sheet.getByText("닉네임은 등록한 뒤에 정할 수 있어요")).toBeVisible();
 
-  // S3: 자동완성으로 첫 항목, 나머지는 직접
+  // 1글자 자동완성
   const first = sheet.getByLabel("항목 1");
-  await first.fill("너의");
-  const option = sheet.getByRole("option").first();
-  await expect(option).toBeVisible();
-  await option.click();
-  await expect(first).not.toHaveValue("너의");
-  await sheet.getByLabel("항목 2").fill(mineItem);
-  await sheet.getByLabel("닉네임").fill(NICK);
+  await first.fill("너");
+  await expect(sheet.getByRole("option").first()).toBeVisible();
+  await first.fill(mineItem);
   await sheet.getByRole("button", { name: "등록하기" }).click();
 
-  // S4
-  await expect(page.getByRole("heading", { name: "등록됐어요" })).toBeVisible();
+  // S4 취향 비교
+  await expect(page.getByText("나와 겹친 사람")).toBeVisible();
   await expect(page.getByText("당신이 처음 적었어요")).toBeVisible();
-  await expect(page.getByText(/명과 같아요/)).toBeVisible();
+  await expect(page.getByText(/픽커 \d{4}로 등록됐어요/)).toBeVisible();
+  await page.getByRole("button", { name: "이름 바꾸기" }).click();
+  await page.getByLabel("닉네임").fill("E2E봇");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByText("E2E봇으로 등록됐어요")).toBeVisible();
 
-  // S2: 내 답이 맨 위에, '내 답' 칩
-  await page.getByRole("link", { name: "다른 사람 답 구경하기" }).click();
-  const mine = page.locator(".pk-acard-mine");
-  await expect(mine).toContainText(NICK);
-  await expect(mine).toContainText("내 답");
-
-  // TOP 탭
-  await page.getByRole("link", { name: "TOP" }).click();
+  // 결과 탭
+  await page.getByRole("link", { name: "결과 전체 보기" }).click();
   await expect(page.getByText(/Pickorea 참여자 답변 집계/)).toBeVisible();
+  await expect(page.getByText("가장 많이 언급된 항목 TOP 10")).toBeVisible();
 
-  // S5: 내 답 보기 → 수정
-  await page.getByRole("link", { name: "내 답 보기" }).click();
-  await expect(page.getByText(`${NICK}님의 리스트`)).toBeVisible();
-  await page.getByRole("link", { name: "내 답 수정" }).click();
-  const edit = page.getByRole("dialog", { name: "답 작성" });
-  await expect(edit.getByLabel("닉네임")).toHaveValue(NICK);
-  await edit.getByLabel("항목 2").fill("E2E 수정한 곡");
-  await edit.getByRole("button", { name: "수정하기" }).click();
-  await expect(page.getByRole("heading", { name: "수정됐어요" })).toBeVisible();
-
-  // S6: 내 기록에서 삭제
+  // S6 보관함
   await page.goto("/me");
-  await expect(page.getByText("E2E 수정한 곡")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "나의 취향 보관함" })).toBeVisible();
+  await expect(page.getByText(mineItem)).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "삭제" }).click();
   await expect(page.getByText("아직 적은 답이 없어요.")).toBeVisible();
 });
 
-test("금칙어·연락처는 등록되지 않는다", async ({ page }) => {
+test("C안: 손잡이 탭으로 답하기 → 탭으로 등록 → 발권 → 떼어서 공유", async ({ page }, info) => {
+  const mineItem = `E2E C ${info.project.name} ${Date.now()}`;
+  await page.goto("/?v=C");
+  await expect(page.locator("html")).toHaveAttribute("data-variant", "C");
+  await expect(page.getByText("밀거나 눌러서 답해요")).toBeVisible();
+  await closeOnboarding(page);
+
+  // 덱: 버튼으로도 넘길 수 있다 (쉬운 길 규칙 2)
+  await expect(page.getByText("오늘의 티켓 1/")).toBeVisible();
+  const next = page.getByRole("button", { name: /다음 티켓/ });
+  if (await next.isVisible()) {
+    await next.click();
+    await expect(page.getByText("오늘의 티켓 2/")).toBeVisible();
+  }
+
+  // 밀기 대신 손잡이 탭 (쉬운 길 규칙 1)
+  await page.getByRole("button", { name: /밀어서 답하기 \(눌러도 돼요\)/ }).click();
+  const sheet = page.getByRole("dialog", { name: "답 작성" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByLabel("01").fill(mineItem);
+  await page.getByRole("button", { name: /밀어서 등록하기 \(눌러도 돼요\)/ }).click();
+
+  // S4: 티켓 출력 → 그루터기 [떼어서 공유]
+  await expect(page.getByText("나와 겹친 사람")).toBeVisible();
+  await expect(page.getByText("당신이 처음 적었어요")).toBeVisible();
+  await page.getByRole("button", { name: "떼어서 공유" }).click();
+  const share = page.getByRole("dialog", { name: "공유" });
+  await expect(share).toBeVisible();
+  await expect(share.getByRole("button", { name: "내 리스트 카드 저장" })).toBeVisible();
+});
+
+test("C안: 동작 줄이기면 움직임이 없다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?v=C");
+  const anim = await page.locator(".c-slide-handle").first().evaluate((el) => getComputedStyle(el).animationName);
+  expect(anim).toBe("none");
+});
+
+test("?v= 고정은 쿠키로 유지된다", async ({ page }) => {
+  await page.goto("/?v=C");
   await page.goto("/");
-  await page.getByRole("link", { name: "나도 적기" }).first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-variant", "C");
+  await page.goto("/?v=A");
+  await page.goto("/me");
+  await expect(page.locator("html")).toHaveAttribute("data-variant", "A");
+});
+
+test("금칙어·연락처는 등록되지 않는다", async ({ page }) => {
+  await page.goto("/?v=A");
+  await closeOnboarding(page);
+  await page.getByRole("link", { name: "하나만 적어도 좋아요" }).first().click();
   const sheet = page.getByRole("dialog", { name: "답 작성" });
   await sheet.getByLabel("항목 1").fill("010-1234-5678");
-  await sheet.getByLabel("닉네임").fill(NICK);
   await sheet.getByRole("button", { name: "등록하기" }).click();
   await expect(sheet.getByRole("alert")).toContainText("연락처");
 });
 
-test("링크 미리보기 이미지와 카드 이미지가 만들어진다", async ({ request }) => {
+test("링크 미리보기·결과 카드 이미지가 만들어진다", async ({ request }) => {
   const og = await request.get("/q/1/opengraph-image");
   expect(og.status()).toBe(200);
   expect(og.headers()["content-type"]).toContain("image/png");
+  for (const style of ["A", "C"]) {
+    const card = await request.get(`/q/1/result-card?style=${style}`);
+    expect(card.status()).toBe(200);
+    expect(card.headers()["content-type"]).toContain("image/png");
+  }
 });

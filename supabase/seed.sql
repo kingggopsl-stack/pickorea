@@ -87,3 +87,20 @@ begin
     if was_closed then update public.questions set closes_at = qclose where id = qid; end if;
   end loop;
 end $$;
+
+-- v2: 주제·시리즈 (Q-05) 와 질문 유형
+insert into public.topics (slug, name) values
+  ('music', '음악'), ('food', '음식'), ('travel', '여행'), ('routine', '일상 루틴'), ('items', '살림템');
+insert into public.series (name, weekday) values
+  ('월요 추억픽', 1), ('수요 맛픽', 3), ('금요 소비픽', 5);
+
+update public.questions q set
+  topic_id = (select id from public.topics t where t.slug = case
+      when q.title ~ '노래|플레이리스트|18번' then 'music'
+      when q.category = 'food' then 'food'
+      when q.category = 'hobby' then 'travel'
+      when q.category = 'shop' then 'items'
+      when q.category = 'daily' then 'routine' end),
+  series_id = (select id from public.series s where s.name = case q.category
+      when 'memory' then '월요 추억픽' when 'food' then '수요 맛픽' when 'shop' then '금요 소비픽' end),
+  qtype = case q.category when 'shop' then 'brand' when 'daily' then 'daily' else 'taste' end;
