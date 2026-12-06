@@ -11,7 +11,7 @@ export function ResultShareRow({ questionId }: { questionId: number }) {
     <div className="flex gap-2">
       <button
         type="button"
-        className="pk-btn pk-btn-primary flex-[1.4] !px-3"
+        className="pk-btn pk-btn-outline flex-1 !px-3"
         disabled={sh.saving}
         onClick={() => sh.saveImage(`/q/${questionId}/result-card`, "pickorea-result.png", "result_card_save", { question_id: questionId })}
       >

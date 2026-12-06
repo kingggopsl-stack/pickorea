@@ -97,18 +97,22 @@ body { margin: 0; font-family: var(--font-sans); background: var(--paper); color
 .pk-acard-foot .pk-more { margin-left: auto; letter-spacing: 2px; }
 
 /* Rank list (언급 TOP) */
-.pk-rank { overflow: hidden; box-sizing: border-box; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-5); }
-.pk-rank-row { display: grid; grid-template-columns: 40px 1fr auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
-.pk-rank-row:last-of-type { border-bottom: 0; }
-.pk-rank-num { grid-row: span 2; font-size: 24px; line-height: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.pk-rank-row.is-top .pk-rank-num { font-size: 40px; line-height: 44px; letter-spacing: -0.02em; }
-.pk-rank-name { font-size: 17px; line-height: 26px; font-weight: 600; }
+.pk-rank { overflow: hidden; box-sizing: border-box; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); }
+.pk-rank-title { margin: 0 0 6px; font-size: 18px; line-height: 26px; font-weight: 700; }
+.pk-rank-row { display: grid; grid-template-columns: 36px 1fr auto; column-gap: 10px; row-gap: 6px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--card-sunken); }
+.pk-rank-num { font-size: 20px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pk-rank-name { font-size: 16px; line-height: 24px; font-weight: 600; }
 .pk-rank-count { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
 .pk-rank-bar { grid-column: 2 / 4; height: 6px; border-radius: var(--radius-sm); background: var(--card-sunken); overflow: hidden; }
 .pk-rank-bar span { display: block; height: 100%; border-radius: var(--radius-sm); background: var(--ink); }
-.pk-rank-row.is-mine { background: var(--pick-soft); margin: 0 calc(-1 * var(--space-5)); padding-left: var(--space-5); padding-right: var(--space-5); }
+.pk-rank-row.is-mine { background: var(--pick-soft); margin: 0 -12px; padding: 10px 12px; border-radius: var(--radius-md); border-top-color: transparent; }
+.pk-rank-row.is-mine .pk-rank-num { color: var(--pick-text); }
+.pk-rank-row.is-mine .pk-rank-bar { background: var(--card); }
 .pk-rank-row.is-mine .pk-rank-bar span { background: var(--pick); }
-.pk-rank-basis { margin: 0; padding: var(--space-3) 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); border-top: 1px solid var(--line); }
+.pk-rank-more > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 13px; color: var(--ink-muted); }
+.pk-rank-more > summary::-webkit-details-marker { display: none; }
+.pk-rank-more[open] > summary { display: none; }
+.pk-rank-basis { margin: 8px 0 0; padding-top: var(--space-3); font-size: 13px; line-height: 18px; color: var(--ink-muted); border-top: 1px solid var(--line); }
 
 /* Item input + autocomplete */
 .pk-field { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }

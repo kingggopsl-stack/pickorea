@@ -18,6 +18,34 @@ export function mmdd(iso: string): string {
   return `${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
+const DAY = 86400 * 1000;
+/** 한국 날짜 기준 일 수 (자정이 바뀌면 하루) */
+function kstDay(t: number): number {
+  return Math.floor((t + 9 * 3600 * 1000) / DAY);
+}
+
+/** 마감까지: "3일 남음" / "오늘 마감" / "마감" */
+export function daysLeft(closesAt: string, now: Date = new Date()): string {
+  const end = new Date(closesAt).getTime();
+  if (end <= now.getTime()) return "마감";
+  const d = kstDay(end) - kstDay(now.getTime());
+  return d <= 0 ? "오늘 마감" : `${d}일 남음`;
+}
+
+/** 새 질문 메타: "오늘 열림 · 7일 공개" / "12.05 열림 · 7일 공개" */
+export function openedLabel(opensAt: string, closesAt: string, now: Date = new Date()): string {
+  const open = new Date(opensAt).getTime();
+  const days = Math.max(1, Math.round((new Date(closesAt).getTime() - open) / DAY));
+  const when = kstDay(open) === kstDay(now.getTime()) ? "오늘" : mmdd(opensAt);
+  return `${when} 열림 · ${days}일 공개`;
+}
+
+/** 항목 표시명을 제목·부제로: "너의 의미 - 산울림" → ["너의 의미", "산울림"] */
+export function splitItemName(name: string): [string, string | null] {
+  const m = name.match(/^(.+?)\s+[-·–]\s+(.+)$/);
+  return m ? [m[1], m[2]] : [name, null];
+}
+
 /** "2026.12.02" (한국 시간) */
 export function ymd(date: Date = new Date()): string {
   const d = new Date(date.getTime() + 9 * 3600 * 1000);

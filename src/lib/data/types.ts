@@ -15,7 +15,7 @@ export type Question = {
   is_sponsored: boolean;
   cover_url: string | null;
   topic: { name: string } | null;
-  series: { name: string } | null;
+  series: { name: string; weekday: number | null } | null;
 };
 
 export type AnswerItem = { raw_text: string; position: number; item_id?: number };

@@ -1,121 +1,143 @@
 import Link from "next/link";
 import { catClass } from "@/lib/categories";
 import { copy } from "@/lib/copy";
-import { fmt, mmdd } from "@/lib/format";
-import type { Answer, Question, RankRow } from "@/lib/data/types";
+import { daysLeft, fmt, openedLabel } from "@/lib/format";
+import type { Answer } from "@/lib/data/types";
 import type { QuestionSummary } from "@/lib/screens";
-import { Chip } from "@/components/ui/Chip";
+import { Chip, CategoryChip } from "@/components/ui/Chip";
 import { CategoryShape } from "@/components/ui/CategoryShape";
-import { QuestionTags } from "@/components/question/QuestionTags";
 
-function Preview({ rows, max = 3 }: { rows: RankRow[]; max?: number }) {
-  if (rows.length === 0) return null;
-  return (
-    <ol className="pk-qcard-preview">
-      {rows.slice(0, max).map((r, i) => (
-        <li key={r.item_id}>
-          <span>{String(i + 1).padStart(2, "0")}</span>
-          {r.display_name}
-        </li>
-      ))}
-    </ol>
-  );
+const CARD = "relative flex flex-col gap-2.5 overflow-hidden rounded-lg border border-line bg-card p-5";
+
+/** 피드 카드 메타 줄: "수요 먹픽 · 진행 중" */
+function metaLine(s: QuestionSummary): string {
+  const status = s.open ? copy.home.inProgress : copy.home.closed;
+  return s.question.series ? `${s.question.series.name} · ${status}` : status;
 }
 
-/** 오늘의 질문: 카테고리 색 카드, 답변 수 56px, 시리즈 칩, 상위 3개, [하나만 적어도 좋아요] */
+/** 오늘의 질문: 카테고리 색 카드, 오른쪽 위 답한 사람 수 56px, 상위 3개 미리보기, [하나만 적어도 좋아요] */
 export function FeatureCard({ s }: { s: QuestionSummary }) {
   const q = s.question;
   return (
-    <article className={`pk-qcard pk-qcard-feature ${catClass(q.category)} !min-h-0 !gap-4`}>
-      <div className="pk-qcard-top">
-        <QuestionTags question={q} max={2} onSoft />
-        <div className="pk-count">
-          <b>{fmt(s.count)}</b>
-          <small>답변</small>
+    <article className={`${catClass(q.category)} relative flex min-h-[330px] flex-col gap-2.5 overflow-hidden rounded-lg bg-cat-soft p-6`}>
+      <div className="relative z-[1] flex items-start justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          <CategoryChip category={q.category} onSoft />
+          {q.series && <Chip variant="on-soft">{q.series.name}</Chip>}
+        </div>
+        <div className="flex flex-col items-end">
+          <b className="pk-num text-display-xl">{fmt(s.count)}</b>
+          <small className="text-caption text-ink-muted">{copy.home.answeredBy}</small>
         </div>
       </div>
-      <h2 className="pk-qcard-title mt-4">
+      <p className="relative z-[1] mt-auto text-caption !font-semibold text-ink-muted">
+        {copy.home.today} · {daysLeft(q.closes_at)}
+      </p>
+      <h2 className="relative z-[1] max-w-[78%] text-title-lg">
         <Link href={`/q/${q.id}`}>{q.title}</Link>
       </h2>
-      <Preview rows={s.top} />
-      <div className="relative z-[2] mt-1 flex flex-wrap gap-2">
-        <Link className="pk-btn pk-btn-primary" href={s.participated ? `/q/${q.id}` : `/q/${q.id}?write=1`}>
-          {s.participated ? copy.home.myAnswer : copy.home.answerOne}
-        </Link>
-        <Link className="pk-btn pk-btn-ghost !h-12 !text-ink" href={`/q/${q.id}`}>
-          {copy.home.seeAnswers}
-        </Link>
-      </div>
-      <div className="pk-meta">
-        <span>
-          {copy.home.today} · {mmdd(q.closes_at)} 마감
-        </span>
-      </div>
-      <CategoryShape category={q.category} className="pk-shape" />
+      {s.top.length > 0 && (
+        <ol className="relative z-[1] max-w-[62%] text-body">
+          {s.top.slice(0, 3).map((r, i) => (
+            <li key={r.item_id}>
+              <span className="pk-num mr-2 text-caption text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
+              {r.display_name}
+            </li>
+          ))}
+        </ol>
+      )}
+      <Link
+        className="pk-btn pk-btn-primary relative z-[1] mt-1 self-start"
+        href={s.participated ? `/q/${q.id}` : `/q/${q.id}?write=1`}
+      >
+        {s.participated ? copy.home.myAnswer : copy.home.answerOne}
+      </Link>
+      <CategoryShape category={q.category} className="absolute -right-5 -bottom-5 h-[136px] w-[136px] fill-cat" />
     </article>
   );
 }
 
-/** 피드의 질문 카드. 카드 전체가 링크 */
+/** 지금 인기 질문 카드: 칩 → 답변 수(40px) → 질문 → 메타(또는 참여함). 카드 전체가 링크 */
 export function QuestionCard({ s }: { s: QuestionSummary }) {
   const q = s.question;
-  const tall = s.top.length > 0;
   return (
-    <Link href={`/q/${q.id}`} className={`pk-qcard ${catClass(q.category)} ${tall ? "pk-tall" : ""} ${!s.open ? "pk-qcard-closed" : ""}`}>
-      <div className="pk-qcard-top">
-        <QuestionTags question={q} max={2} />
-        <div className="pk-count">
-          <b>{fmt(s.count)}</b>
-          <small>답변</small>
-        </div>
-      </div>
-      <h3 className="pk-qcard-title">{q.title}</h3>
-      <Preview rows={s.top} max={2} />
-      <div className="pk-meta">
-        {!s.open ? <Chip variant="quiet">{copy.home.closed}</Chip> : s.participated ? <Chip variant="quiet">{copy.home.participated}</Chip> : <span>진행 중</span>}
-      </div>
-      <CategoryShape category={q.category} className="pk-shape" />
+    <Link href={`/q/${q.id}`} className={`${CARD} ${catClass(q.category)} ${s.count >= 100 ? "min-h-[220px]" : ""}`}>
+      <span className="self-start">
+        <CategoryChip category={q.category} />
+      </span>
+      <b className={`pk-num text-display ${s.open ? "" : "text-ink-muted"}`}>{fmt(s.count)}</b>
+      <h3 className={`text-[17px] font-bold leading-6 ${s.open ? "" : "text-ink-muted"}`}>{q.title}</h3>
+      {s.participated ? (
+        <span className="self-start">
+          <Chip variant="quiet">{copy.home.participated}</Chip>
+        </span>
+      ) : (
+        <p className="relative z-[1] pr-10 text-caption text-ink-muted">{metaLine(s)}</p>
+      )}
+      <CategoryShape category={q.category} className="absolute -right-3.5 -bottom-3.5 h-16 w-16 fill-cat" />
     </Link>
   );
 }
 
-/** 결과 나온 질문: 1위를 크게 */
+/** 새 질문: 가로 카드 (왼쪽 칩·질문·열린 날, 오른쪽 답변 수) */
+export function FreshCard({ s }: { s: QuestionSummary }) {
+  const q = s.question;
+  return (
+    <Link href={`/q/${q.id}`} className={`${CARD} ${catClass(q.category)} !flex-row items-center gap-3.5`}>
+      <div className="flex flex-1 flex-col gap-1.5">
+        <span className="self-start">
+          <CategoryChip category={q.category} />
+        </span>
+        <h3 className="text-[17px] font-bold leading-6">{q.title}</h3>
+        <p className="text-caption text-ink-muted">{openedLabel(q.opens_at, q.closes_at)}</p>
+      </div>
+      <b className="pk-num text-display">{fmt(s.count)}</b>
+    </Link>
+  );
+}
+
+/** 결과 나온 질문: 마감 칩 · 답변 수 → 질문 → 구분선 아래 1위 */
 export function ResultCard({ s }: { s: QuestionSummary }) {
   const q = s.question;
   const first = s.top[0];
   return (
-    <Link href={`/q/${q.id}/result`} className={`pk-qcard ${catClass(q.category)} !min-h-0`}>
-      <QuestionTags question={q} max={1} />
-      <h3 className="pk-qcard-title !text-[15px] !leading-[22px] text-ink-muted">{q.title}</h3>
+    <Link href={`/q/${q.id}/result`} className={CARD}>
+      <div className="flex items-center justify-between">
+        <Chip variant="quiet">{copy.home.closedResult}</Chip>
+        <span className="pk-num text-caption text-ink-muted">{copy.home.answers(s.count)}</span>
+      </div>
+      <h3 className="text-[17px] font-bold leading-6">{q.title}</h3>
       {first && (
-        <div className="relative z-[1] flex flex-col">
-          <span className="pk-num text-display">1</span>
-          <span className="text-title">{first.display_name}</span>
-          <span className="pk-num text-caption text-ink-muted">{copy.result.ofTotal(s.count, first.mentions)}</span>
+        <div className="flex items-baseline gap-2.5 border-t border-line pt-2.5">
+          <b className="pk-num text-display">1</b>
+          <span className="flex-1 text-[17px] font-semibold">{first.display_name}</span>
+          <span className="pk-num text-caption text-ink-muted">{copy.home.picked(first.mentions)}</span>
         </div>
       )}
-      <CategoryShape category={q.category} className="pk-shape" />
     </Link>
   );
 }
 
-/** 피드 사이에 섞는 인기 답 카드. "나와 n개 겹침" 칩 */
-export function FeedAnswerCard({ answer, question, overlap }: { answer: Answer; question: Question; overlap: number }) {
+/** 피드 사이에 섞는 인기 답 카드: 아바타·닉네임 → 항목 → "나와 n개 겹침" */
+export function FeedAnswerCard({ answer, overlap }: { answer: Answer; overlap: number }) {
   return (
-    <Link href={`/a/${answer.id}`} className={`pk-acard ${catClass(question.category)} !gap-2`}>
-      <span className="text-caption text-ink-muted">{question.title}</span>
-      <div className="pk-acard-head">
-        <span className="pk-avatar">{Array.from(answer.nickname)[0]}</span>
+    <Link href={`/a/${answer.id}`} className={CARD}>
+      <span className="flex items-center gap-2 text-caption !font-semibold">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-pill bg-card-sunken text-[12px] font-bold">
+          {Array.from(answer.nickname)[0]}
+        </span>
         {answer.nickname}
-        {overlap > 0 && <Chip variant="sponsor">{copy.match.overlapWith(overlap)}</Chip>}
-      </div>
-      <ul className="pk-acard-items">
+      </span>
+      <ul className="flex flex-col gap-1 text-body !font-medium">
         {answer.items.map((it) => (
-          <li key={it.position} className="!text-[15px] !leading-[22px]">
-            {it.raw_text}
-          </li>
+          <li key={it.position}>· {it.raw_text}</li>
         ))}
       </ul>
+      {overlap > 0 && (
+        <span className="self-start">
+          <Chip variant="quiet">{copy.match.overlapWith(overlap)}</Chip>
+        </span>
+      )}
     </Link>
   );
 }

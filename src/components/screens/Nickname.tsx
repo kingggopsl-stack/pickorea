@@ -5,7 +5,7 @@ import { LIMITS } from "@/lib/validation";
 import { useNickname } from "@/hooks/useNickname";
 
 /** A-02 "픽커 2481로 등록됐어요 [이름 바꾸기]" */
-export function Nickname({ initial, mode = "registered" }: { initial: string; mode?: "registered" | "profile" }) {
+export function Nickname({ initial, mode = "registered", note }: { initial: string; mode?: "registered" | "profile"; note?: string }) {
   const n = useNickname(initial);
   if (n.editing) {
     return (
@@ -39,8 +39,23 @@ export function Nickname({ initial, mode = "registered" }: { initial: string; mo
   }
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className={mode === "profile" ? "text-title" : "text-body"}>{mode === "profile" ? n.name : copy.nickname.registered(n.name)}</span>
-      <button type="button" className="pk-btn pk-btn-outline pk-btn-sm flex-none" onClick={() => n.setEditing(true)}>
+      {mode === "profile" ? (
+        <span className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-pill bg-card-sunken text-[16px] font-extrabold" aria-hidden="true">
+            {Array.from(n.name)[0]}
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <b className="text-[20px] font-bold leading-7">{n.name}</b>
+            {note && <span className="text-caption text-ink-muted">{note}</span>}
+          </span>
+        </span>
+      ) : (
+        <span className="text-[14px] leading-5">
+          <b className="font-bold">{n.name}</b>
+          {copy.nickname.registered(n.name).slice(n.name.length)}
+        </span>
+      )}
+      <button type="button" className="pk-btn pk-btn-outline pk-btn-sm flex-none bg-card" onClick={() => n.setEditing(true)}>
         {copy.nickname.change}
       </button>
     </div>

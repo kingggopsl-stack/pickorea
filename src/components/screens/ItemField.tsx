@@ -97,7 +97,7 @@ export function ItemField({ questionId, index, value, placeholder, invalid, auto
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => s.pick(it, onChange)}
             >
-              {it.display_name} <small>{copy.compose.people(it.mentions)}</small>
+              <Highlight text={it.display_name} query={value.trim()} /> <small>{copy.compose.people(it.mentions)}</small>
             </li>
           ))}
           <li
@@ -117,6 +117,7 @@ export function ItemField({ questionId, index, value, placeholder, invalid, auto
           <p className="text-body">
             {copy.compose.similarAsk(s.similar.display_name)} <span className="text-caption text-ink-muted">{copy.compose.people(s.similar.mentions)}</span>
           </p>
+          <p className="-mt-2 text-caption text-ink-muted">{copy.compose.similarWhy}</p>
           <div className="flex gap-2">
             <button type="button" className="pk-btn pk-btn-primary pk-btn-sm" onClick={() => s.acceptSimilar(onChange)}>
               {copy.compose.similarUse}
@@ -128,5 +129,18 @@ export function ItemField({ questionId, index, value, placeholder, invalid, auto
         </div>
       )}
     </div>
+  );
+}
+
+/** 자동완성 줄에서 입력한 글자와 같은 부분을 굵게 (대소문자 무시, 처음 한 곳) */
+function Highlight({ text, query }: { text: string; query: string }) {
+  const i = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
+  if (i < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, i)}
+      <b className="font-bold">{text.slice(i, i + query.length)}</b>
+      {text.slice(i + query.length)}
+    </>
   );
 }

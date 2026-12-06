@@ -11,8 +11,10 @@ export const SLOGAN = "사람들의 취향이 모이는 곳";
 export const copy = {
   // O-10 첫 방문 안내
   onboarding: {
-    title: "정답 없는 질문에 나만의 리스트를 적어요",
-    steps: ["하나만 적어도 좋아요", "남의 리스트를 구경해요", "나와 겹친 사람을 봐요"] as const,
+    kicker: "처음 오셨나요",
+    /** 두 줄 (줄바꿈 문자에서 나눈다) */
+    title: "당신이 좋아하는 것,\n다른 사람들도 좋아할까요?",
+    steps: ["하나만 적기", "남의 리스트 구경", "겹친 사람 보기"] as const,
     cta: "오늘의 질문에 답하기",
     close: "닫기",
   },
@@ -21,6 +23,12 @@ export const copy = {
   home: {
     today: "오늘의 질문",
     popular: "지금 인기",
+    popularHint: "48시간 답변 순",
+    answeredBy: "명이 답했어요",
+    inProgress: "진행 중",
+    closedResult: "마감 · 결과",
+    picked: (n: number) => `${fmt(n)}명 선택`,
+    answers: (n: number) => `답변 ${fmt(n)}개`,
     fresh: "새 질문",
     results: "결과 나온 질문",
     resultReady: "내가 답한 질문의 결과가 나왔어요",
@@ -51,6 +59,7 @@ export const copy = {
   compose: {
     lead: "하나만 적어도 좋아요. 최대 5개까지",
     leadMax: (max: number) => `하나만 적어도 좋아요. 최대 ${max}개까지`,
+    itemsLabel: "항목",
     addItem: "항목 추가",
     addNote: "한마디 남기기",
     notePlaceholder: "이 리스트에 붙일 한 줄",
@@ -63,6 +72,7 @@ export const copy = {
     people: (n: number) => `${fmt(n)}명`,
     // A-05 유사 항목 안내
     similarAsk: (name: string) => `혹시 ‘${name}’인가요?`,
+    similarWhy: "같은 항목으로 모이면 겹친 사람을 더 잘 찾아요",
     similarUse: "이걸로",
     similarKeep: "그대로 두기",
     close: "닫기",
@@ -94,6 +104,12 @@ export const copy = {
     firstChip: "처음 적었어요",
     seeAll: "결과 전체 보기",
     nextSeries: (name: string) => `다음 ${name}도 기다려 주세요`,
+    nextSeriesDay: (weekday: number) => `같은 시리즈의 다음 질문은 ${"일월화수목금토"[weekday]}요일에 열려요`,
+    registeredTitle: "등록됐어요",
+    matchSub: (total: number) => `답변 ${fmt(total)}개 중 내 항목을 1개 이상 함께 적은 사람`,
+    itemRankShort: (rank: number) => `전체 언급 ${rank}위`,
+    itemPicked: (n: number) => `${fmt(n)}명이 선택했어요`,
+    seeAllArrow: "결과 전체 보기 →",
     nextQuestion: "다음 질문",
     seeResult: "결과 보기",
   },
@@ -104,6 +120,7 @@ export const copy = {
     ofTotal: (total: number, n: number) => `${fmt(total)}명 중 ${fmt(n)}명이 선택`,
     top10: "가장 많이 언급된 항목 TOP 10",
     surprises: "의외의 선택",
+    surprisesHint: "1~2명만 적은 항목",
     moreSurprises: "다른 선택 보기",
     collectingTitle: "아직 모으는 중이에요",
     collecting: (min: number) => `아직 모으는 중이에요 · ${min}명부터 공개`,

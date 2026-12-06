@@ -35,7 +35,10 @@ function Sheet({ question, myAnswer }: Props) {
         </div>
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <span className="text-caption text-ink-muted">{CATEGORIES[question.category].name}</span>
+            <span className="text-caption text-ink-muted">
+              {CATEGORIES[question.category].name}
+              {question.series ? ` · ${question.series.name}` : ""}
+            </span>
             <h2 className="text-title">{question.title}</h2>
           </div>
           <button type="button" className="pk-icon-btn -mt-2 -mr-2" aria-label={copy.compose.close} onClick={c.close}>
@@ -43,10 +46,11 @@ function Sheet({ question, myAnswer }: Props) {
           </button>
         </div>
 
-        <div className="flex items-center justify-between">
-          <p className="text-body text-ink-muted">{copy.compose.leadMax(c.max)}</p>
-          <span className="pk-num text-caption text-ink-muted">
-            {c.filled}/{c.max}
+        <p className="text-body text-ink-muted">{copy.compose.leadMax(c.max)}</p>
+        <div className="-mb-1 flex items-center justify-between text-caption !font-bold">
+          <span>{copy.compose.itemsLabel}</span>
+          <span className="pk-num">
+            {c.filled} / {c.max}
           </span>
         </div>
 
@@ -66,15 +70,15 @@ function Sheet({ question, myAnswer }: Props) {
         ))}
         {c.error?.field === "items" && <p className="pk-hint is-error -mt-2">{c.error.message}</p>}
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {c.items.length < c.max && (
-            <button type="button" className="pk-btn pk-btn-outline pk-btn-sm" onClick={c.addItem}>
+            <button type="button" className="pk-btn border border-dashed border-ink-faint bg-transparent !px-3" onClick={c.addItem}>
               <Icon name="plus" size={18} />
               {copy.compose.addItem}
             </button>
           )}
           {!c.noteOpen && (
-            <button type="button" className="pk-btn pk-btn-outline pk-btn-sm" onClick={() => c.setNoteOpen(true)}>
+            <button type="button" className="pk-btn pk-btn-ghost !px-3 !text-ink-muted" onClick={() => c.setNoteOpen(true)}>
               <Icon name="plus" size={18} />
               {copy.compose.addNote}
             </button>

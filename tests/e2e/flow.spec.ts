@@ -94,6 +94,7 @@ test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → �
   await expect(page.getByRole("heading", { name: "나의 취향 보관함" })).toBeVisible();
   await expect(page.getByText(mineItem)).toBeVisible();
   page.once("dialog", (d) => d.accept());
+  await page.getByText("···").click();
   await page.getByRole("button", { name: "삭제" }).click();
   await expect(page.getByText("아직 적은 답이 없어요.")).toBeVisible();
 });

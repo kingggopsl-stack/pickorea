@@ -1,43 +1,56 @@
 import { basisText, fmt, pct } from "@/lib/format";
 import type { RankRow } from "@/lib/data/types";
-import { Chip } from "@/components/ui/Chip";
 
 type Props = {
   rows: RankRow[];
   total: number;
   myItemIds?: Set<number>;
   showPct?: boolean;
-  label?: string;
+  /** 카드 안 제목 (없으면 제목 줄 없음) */
+  title?: string;
+  /** 이 순위까지 보이고 나머지는 "n~m위 더 보기"로 접는다 */
+  foldAfter?: number;
+  /** 카드 맨 아래 집계 기준 문구 (결과 탭은 카드 밖에 따로 둔다) */
+  basis?: boolean;
 };
 
-/** 언급 TOP: 순위·항목명·언급 수·막대(1위 대비). 1~3위 숫자 40px. 내 항목만 레드. 맨 아래 집계 기준 문구 */
-export function RankList({ rows, total, myItemIds, showPct = false, label = "가장 많이 언급된 항목 TOP 10" }: Props) {
-  const top = rows[0]?.mentions ?? 1;
+function Row({ r, max, total, mine, showPct }: { r: RankRow; max: number; total: number; mine: boolean; showPct: boolean }) {
   return (
-    <section className="pk-rank" aria-label={label}>
-      {rows.map((r) => {
-        const mine = myItemIds?.has(r.item_id);
-        return (
-          <div key={r.item_id} className={`pk-rank-row ${r.rank <= 3 ? "is-top" : ""} ${mine ? "is-mine" : ""}`}>
-            <span className="pk-rank-num">{r.rank}</span>
-            <span className="pk-rank-name">
-              {r.display_name}
-              {mine && (
-                <Chip variant="mine" className="ml-1 align-[2px]">
-                  내 답
-                </Chip>
-              )}
-            </span>
-            <span className="pk-rank-count">
-              {fmt(r.mentions)}명{showPct ? ` · ${pct(r.mentions, total)}%` : ""}
-            </span>
-            <div className="pk-rank-bar">
-              <span style={{ width: `${Math.max(4, Math.round((r.mentions / top) * 100))}%` }} />
-            </div>
-          </div>
-        );
-      })}
-      <p className="pk-rank-basis">{basisText(total)}</p>
+    <div className={`pk-rank-row ${mine ? "is-mine" : ""}`}>
+      <span className="pk-rank-num">{r.rank}</span>
+      <span className="pk-rank-name">
+        {r.display_name}
+        {mine && <em className="ml-1.5 align-[1px] text-micro font-bold not-italic text-pick-text">내 항목</em>}
+      </span>
+      <span className="pk-rank-count">
+        {fmt(r.mentions)}명{showPct ? ` · ${pct(r.mentions, total)}%` : ""}
+      </span>
+      <div className="pk-rank-bar">
+        <span style={{ width: `${Math.max(4, Math.round((r.mentions / max) * 100))}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** 언급 TOP: 순위·항목명·언급 수·막대(1위 대비). 내 항목만 레드 + "내 항목". 집계 기준 문구 필수 */
+export function RankList({ rows, total, myItemIds, showPct = false, title, foldAfter, basis = true }: Props) {
+  const max = rows[0]?.mentions ?? 1;
+  const shown = foldAfter ? rows.slice(0, foldAfter) : rows;
+  const folded = foldAfter ? rows.slice(foldAfter) : [];
+  const row = (r: RankRow) => <Row key={r.item_id} r={r} max={max} total={total} mine={!!myItemIds?.has(r.item_id)} showPct={showPct} />;
+  return (
+    <section className="pk-rank" aria-label={title ?? "언급 순위"}>
+      {title && <h2 className="pk-rank-title">{title}</h2>}
+      {shown.map(row)}
+      {folded.length > 0 && (
+        <details className="pk-rank-more">
+          <summary>
+            {folded[0].rank}~{folded[folded.length - 1].rank}위 더 보기
+          </summary>
+          {folded.map(row)}
+        </details>
+      )}
+      {basis && <p className="pk-rank-basis">{basisText(total)}</p>}
     </section>
   );
 }

@@ -42,7 +42,7 @@ export function AnswerDetail({ data }: { data: AnswerDetailData }) {
                 {copy.answer.allResult}
               </Link>
             </div>
-            <RankList rows={top} total={count} label={copy.answer.top3} myItemIds={new Set((myAnswer?.items ?? []).map((i) => i.item_id!))} />
+            <RankList rows={top} total={count} myItemIds={new Set((myAnswer?.items ?? []).map((i) => i.item_id!))} />
           </>
         )}
       </div>
