@@ -69,3 +69,12 @@ commit;
 
 writeFileSync(path.join(here, "beta_setup.sql"), parts.join("\n"));
 console.log("wrote supabase/beta/beta_setup.sql");
+
+// 다시 만들기: 같은 트랜잭션 안에서 beta 를 지우고 운영 public 에서 새로 복사 (실패하면 아무것도 안 바뀜)
+writeFileSync(
+  path.join(here, "beta_refresh.sql"),
+  parts
+    .join("\n")
+    .replace(/^begin;$/m, "begin;\n-- 기존 beta 를 지우고 운영 public 에서 새로 복사한다 (beta 에만 있던 데이터는 사라진다)\ndrop schema if exists beta cascade;"),
+);
+console.log("wrote supabase/beta/beta_refresh.sql");
