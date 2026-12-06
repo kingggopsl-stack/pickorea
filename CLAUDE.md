@@ -2,7 +2,7 @@
 
 정답 없는 질문에 사람들이 리스트(항목 1~5개)를 적고, 남의 리스트를 구경하고, 많이 언급된 항목의 순위를 보는 모바일 웹 서비스. MVP(P0) 개발 중. 개발 계획은 `docs/dev-plan.md`.
 
-**v2 개선판 (브랜치 `v2-ab`)**: 기준 문서는 `docs/pickorea-v2-local-handoff.md`, 진행 상황·결정은 `docs/v2-status.md`. 화면 두 벌(A = 1안 정적 카드, C = 3안 티켓·밀어서 발권)을 한 앱에 넣고 50:50 베타테스트한다. `main`(운영 v1)은 그대로 둔다. 아래 v1 설명 중 v2에서 바뀐 것은 `docs/v2-status.md` 가 우선한다.
+**v2 개선판 (브랜치 `v2-ab`)**: 기준 문서는 `docs/pickorea-v2-local-handoff.md`, 진행 상황·결정은 `docs/v2-status.md`. 화면은 **1안**(UI 시안 v2.1 맨 윗줄, 정적 카드) 하나로 간다. 3안(C, 티켓·밀어서 발권) A/B 는 보류했고 그 상태는 태그 `v2-ab-c-hold` 에 있다. 아래 v1 설명 중 v2에서 바뀐 것은 `docs/v2-status.md` 가 우선한다.
 
 ## 개발
 
@@ -24,12 +24,12 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 - `src/styles/pickorea.css`: `design/` 의 토큰 + `bundle.css`(`pk-` 클래스)를 옮긴 것 (components 레이어). `globals.css` 가 같은 토큰을 Tailwind 테마로 연결
 - `supabase/migrations/`: 스키마, 함수(표기 통일·집계·RPC), 보안(RLS·권한). `supabase/seed.sql`: 로컬 시드
 
-**v2 구조 (A/B)**
-- 화면 배정: `src/proxy.ts` 가 첫 방문에 `pk_variant`(A/C, 1년) 쿠키를 정하고 `devices.variant` 에 저장. `?v=A`/`?v=C` 로 고정, `NEXT_PUBLIC_AB_MODE`(split|A|C) 로 전체 고정. 서버에서는 `readVariant()` (`src/lib/variant-server.ts`)
-- 데이터·규칙은 하나: `src/lib/screens.ts`(화면별 로더), `src/hooks/*`(작성·자동완성·공유·닉네임·첫 방문 안내), 문구는 `src/lib/copy.ts` 한 곳
-- 화면만 두 벌: `src/components/variant-a/*`, `src/components/variant-c/*`. 페이지는 로더 결과를 variant 컴포넌트에 넘기기만 한다
-- C안 스타일은 `src/styles/variant-c.css`(`c-` 클래스, cobalt·lime 토큰). 밀기·스와이프 동작은 언제나 탭·버튼으로도 되게 하고, `prefers-reduced-motion` 이면 움직임을 끈다
-- 라우트 변경: 결과 탭 `/q/[id]/result`(옛 `/top` 은 영구 이동), 결과 카드 `/q/[id]/result-card?style=A|C`, 리스트 카드 `/a/[id]/card?style=A|C`
+**v2 구조**
+- 데이터·규칙: `src/lib/screens.ts`(화면별 로더), `src/hooks/*`(작성·자동완성·공유·닉네임·첫 방문 안내), 문구는 `src/lib/copy.ts` 한 곳
+- 화면: `src/components/screens/*`. 페이지는 로더 결과를 화면 컴포넌트에 넘기기만 한다
+- 로더는 DB 왕복을 줄인다: 서로 기다릴 필요 없는 읽기는 `Promise.all` 한 번에. 서버 함수 지역은 Supabase(서울)와 같은 `icn1` (`vercel.json`)
+- DB 스키마는 `NEXT_PUBLIC_DB_SCHEMA`(public | beta)로 고른다 (`supabase/beta/README.md`)
+- 라우트 변경: 결과 탭 `/q/[id]/result`(옛 `/top` 은 영구 이동), 결과 카드 `/q/[id]/result-card`
 - 금지 문구는 `tests/unit/copy.test.ts` 가 화면 코드 전체에서 찾는다
 
 **지킬 것**
