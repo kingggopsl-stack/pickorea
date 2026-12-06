@@ -49,5 +49,7 @@
 ## 4. 남은 결정 (사람)
 
 1. ~~베타 DB~~ → **결정(2026-12-06)**: 운영 프로젝트 안 `beta` 스키마, 운영 질문·답변까지 복사. 절차는 `supabase/beta/README.md`. 앱은 `NEXT_PUBLIC_DB_SCHEMA=beta`
-2. **베타 주소**: Vercel 의 `v2-ab` 미리보기 주소로 할지, 별도 도메인(예: beta.)으로 할지
+2. **베타 주소** (2026-12-06 설정): `https://pickorea-git-v2-ab-kingggopsl-9573s-projects.vercel.app` (v2-ab 브랜치 고정 주소).
+   Vercel Preview 환경변수 중 `v2-ab` 브랜치 전용: `NEXT_PUBLIC_DB_SCHEMA=beta`, `NEXT_PUBLIC_AB_MODE=split`, `NEXT_PUBLIC_SITE_URL=위 주소`. Production 은 그대로.
+   `beta` 스키마 연결 후 E2E 16개 통과(로컬 dev). **남은 일**: Vercel 미리보기 보호(Vercel Authentication) 때문에 외부인은 로그인 화면이 뜬다 → 보호 해제 또는 별도 도메인 결정 필요
 3. 카드에 적는 주소: 지금은 `NEXT_PUBLIC_SITE_URL` 호스트 (www 제외)
