@@ -375,3 +375,15 @@ returns jsonb language sql stable security definer set search_path = public as $
                   where a.device_id = p_device_id and m.mentions >= 2)
   )
 $$;
+
+-- 10. 홈 '지금 인기': 최근 n시간 답변 수 (숨김·보류 제외)
+create or replace function public.recent_answer_counts(p_hours int default 48)
+returns table (question_id bigint, recent int)
+language sql stable security definer set search_path = public as $$
+  select a.question_id, count(*)::int
+  from answers a
+  join questions q on q.id = a.question_id and q.is_published and q.opens_at <= now()
+  where not a.is_hidden and not a.is_pending
+    and a.created_at > now() - make_interval(hours => least(greatest(p_hours, 1), 24 * 30))
+  group by a.question_id
+$$;

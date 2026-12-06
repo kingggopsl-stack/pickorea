@@ -25,6 +25,7 @@ grant execute on function public.search_items(bigint, text)         to anon, aut
 grant execute on function public.find_similar_item(bigint, text)    to anon, authenticated, service_role;
 grant execute on function public.get_surprises(bigint, int)         to anon, authenticated, service_role;
 grant execute on function public.my_matches(uuid, int)              to anon, authenticated, service_role;
+grant execute on function public.recent_answer_counts(int)          to anon, authenticated, service_role;
 
 -- 서버(service_role) 전용
 revoke all on function public.item_root(bigint)                       from public, anon, authenticated;
@@ -38,6 +39,7 @@ revoke all on function public.vault_stats(uuid)                       from publi
 revoke all on function public.find_similar_item(bigint, text)         from public;
 revoke all on function public.get_surprises(bigint, int)              from public;
 revoke all on function public.my_matches(uuid, int)                   from public;
+revoke all on function public.recent_answer_counts(int)               from public;
 
 grant execute on function public.item_root(bigint)                                           to service_role;
 grant execute on function public.merge_items(bigint, bigint)                                 to service_role;
