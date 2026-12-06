@@ -8,10 +8,10 @@ import { Chip } from "@/components/ui/Chip";
 import { TrackView } from "@/components/ui/TrackView";
 import { AnswerCard } from "@/components/answer/AnswerCard";
 import { ListShareActions } from "@/components/share/ListShareActions";
-import { NicknameA } from "./NicknameA";
+import { Nickname } from "./Nickname";
 
-/** S4 취향 비교 (A안): 나와 겹친 사람(56px) + 내 항목별 전체 언급 순위 → 겹친 답 3장 → 이름 → 공유 */
-export function DoneA({ data }: { data: DoneData }) {
+/** S4 취향 비교: 나와 겹친 사람(56px) + 내 항목별 전체 언급 순위 → 겹친 답 3장 → 이름 → 공유 */
+export function Done({ data }: { data: DoneData }) {
   const { question: q, myAnswer, ranks, matches } = data;
   const visible = !myAnswer.is_pending && !myAnswer.is_hidden;
   return (
@@ -62,11 +62,11 @@ export function DoneA({ data }: { data: DoneData }) {
       )}
 
       <section className="mx-4 rounded-lg border border-line bg-card p-5">
-        <NicknameA initial={data.nickname} />
+        <Nickname initial={data.nickname} />
       </section>
 
       <div className="px-4">
-        <ListShareActions answerId={myAnswer.id} questionTitle={q.title} cardStyle="A" />
+        <ListShareActions answerId={myAnswer.id} questionTitle={q.title} />
       </div>
 
       <nav className="flex flex-col gap-2 px-4" aria-label="다음 행동">

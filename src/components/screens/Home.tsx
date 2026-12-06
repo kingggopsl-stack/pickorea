@@ -4,8 +4,8 @@ import type { HomeData } from "@/lib/screens";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { Icon } from "@/components/ui/Icon";
 import { SiteFooter } from "@/components/ui/SiteFooter";
-import { OnboardingA } from "./OnboardingA";
-import { FeatureCardA, FeedAnswerCardA, QuestionCardA, ResultCardA } from "./cards";
+import { Onboarding } from "./Onboarding";
+import { FeatureCard, FeedAnswerCard, QuestionCard, ResultCard } from "./cards";
 
 function SectionTitle({ title, count }: { title: string; count?: number }) {
   return (
@@ -16,8 +16,8 @@ function SectionTitle({ title, count }: { title: string; count?: number }) {
   );
 }
 
-/** S1 홈 (A안) */
-export function HomeA({ data }: { data: HomeData }) {
+/** S1 홈 */
+export function Home({ data }: { data: HomeData }) {
   const { today } = data;
   return (
     <div className="mx-auto flex min-h-dvh max-w-[960px] flex-col">
@@ -31,7 +31,7 @@ export function HomeA({ data }: { data: HomeData }) {
       </header>
 
       <div className="flex flex-col gap-3 px-4 pt-2 md:max-w-[480px]">
-        <OnboardingA where="home" ctaHref={today ? `/q/${today.question.id}?write=1` : undefined} />
+        <Onboarding where="home" ctaHref={today ? `/q/${today.question.id}?write=1` : undefined} />
 
         {data.resultReady && (
           <Link
@@ -48,7 +48,7 @@ export function HomeA({ data }: { data: HomeData }) {
 
         {today ? (
           <section aria-label={copy.home.today}>
-            <FeatureCardA s={today} />
+            <FeatureCard s={today} />
           </section>
         ) : (
           <p className="py-10 text-body text-ink-muted">{copy.home.empty}</p>
@@ -61,9 +61,9 @@ export function HomeA({ data }: { data: HomeData }) {
           <div className="pk-feed pk-feed-narrow !max-w-none pt-2 md:columns-3">
             {data.popular.map((e) =>
               e.kind === "question" ? (
-                <QuestionCardA key={`q${e.q.question.id}`} s={e.q} />
+                <QuestionCard key={`q${e.q.question.id}`} s={e.q} />
               ) : (
-                <FeedAnswerCardA key={`a${e.answer.id}`} answer={e.answer} question={e.question} overlap={e.overlap} />
+                <FeedAnswerCard key={`a${e.answer.id}`} answer={e.answer} question={e.question} overlap={e.overlap} />
               ),
             )}
           </div>
@@ -75,7 +75,7 @@ export function HomeA({ data }: { data: HomeData }) {
           <SectionTitle title={copy.home.fresh} count={data.fresh.length} />
           <div className="pk-feed pk-feed-narrow !max-w-none pt-2 md:columns-3">
             {data.fresh.map((s) => (
-              <QuestionCardA key={s.question.id} s={s} />
+              <QuestionCard key={s.question.id} s={s} />
             ))}
           </div>
         </>
@@ -86,7 +86,7 @@ export function HomeA({ data }: { data: HomeData }) {
           <SectionTitle title={copy.home.results} count={data.results.length} />
           <div className="pk-feed pk-feed-narrow !max-w-none pt-2 md:columns-3">
             {data.results.map((s) => (
-              <ResultCardA key={s.question.id} s={s} />
+              <ResultCard key={s.question.id} s={s} />
             ))}
           </div>
         </>

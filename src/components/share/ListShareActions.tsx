@@ -4,8 +4,8 @@ import { copy } from "@/lib/copy";
 import { useShare } from "@/hooks/useShare";
 import { Toast } from "./ShareButton";
 
-/** S4 [내 리스트 카드 저장] [링크 복사] [Threads 공유] (A안 모양) */
-export function ListShareActions({ answerId, questionTitle, cardStyle = "A" }: { answerId: string; questionTitle: string; cardStyle?: "A" | "C" }) {
+/** S4 [내 리스트 카드 저장] [링크 복사] [Threads 공유] */
+export function ListShareActions({ answerId, questionTitle }: { answerId: string; questionTitle: string }) {
   const sh = useShare();
   return (
     <div className="flex flex-col gap-2">
@@ -13,7 +13,7 @@ export function ListShareActions({ answerId, questionTitle, cardStyle = "A" }: {
         type="button"
         className="pk-btn pk-btn-primary pk-btn-block"
         disabled={sh.saving}
-        onClick={() => sh.saveImage(`/a/${answerId}/card?style=${cardStyle}`, "pickorea-card.png", "card_save", { answer_id: answerId })}
+        onClick={() => sh.saveImage(`/a/${answerId}/card`, "pickorea-card.png", "card_save", { answer_id: answerId })}
       >
         {sh.saving ? copy.share.saving : copy.share.saveListCard}
       </button>

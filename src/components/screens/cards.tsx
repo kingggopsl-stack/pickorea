@@ -22,8 +22,8 @@ function Preview({ rows, max = 3 }: { rows: RankRow[]; max?: number }) {
   );
 }
 
-/** 오늘의 질문 (A안): 카테고리 색 카드, 답변 수 56px, 시리즈 칩, 상위 3개, [하나만 적어도 좋아요] */
-export function FeatureCardA({ s }: { s: QuestionSummary }) {
+/** 오늘의 질문: 카테고리 색 카드, 답변 수 56px, 시리즈 칩, 상위 3개, [하나만 적어도 좋아요] */
+export function FeatureCard({ s }: { s: QuestionSummary }) {
   const q = s.question;
   return (
     <article className={`pk-qcard pk-qcard-feature ${catClass(q.category)} !min-h-0 !gap-4`}>
@@ -56,8 +56,8 @@ export function FeatureCardA({ s }: { s: QuestionSummary }) {
   );
 }
 
-/** 피드의 질문 카드 (A안). 카드 전체가 링크 */
-export function QuestionCardA({ s }: { s: QuestionSummary }) {
+/** 피드의 질문 카드. 카드 전체가 링크 */
+export function QuestionCard({ s }: { s: QuestionSummary }) {
   const q = s.question;
   const tall = s.top.length > 0;
   return (
@@ -79,8 +79,8 @@ export function QuestionCardA({ s }: { s: QuestionSummary }) {
   );
 }
 
-/** 결과 나온 질문 (A안): 1위를 크게 */
-export function ResultCardA({ s }: { s: QuestionSummary }) {
+/** 결과 나온 질문: 1위를 크게 */
+export function ResultCard({ s }: { s: QuestionSummary }) {
   const q = s.question;
   const first = s.top[0];
   return (
@@ -99,8 +99,8 @@ export function ResultCardA({ s }: { s: QuestionSummary }) {
   );
 }
 
-/** 피드 사이에 섞는 인기 답 카드 (A안). "나와 n개 겹침" 칩 */
-export function FeedAnswerCardA({ answer, question, overlap }: { answer: Answer; question: Question; overlap: number }) {
+/** 피드 사이에 섞는 인기 답 카드. "나와 n개 겹침" 칩 */
+export function FeedAnswerCard({ answer, question, overlap }: { answer: Answer; question: Question; overlap: number }) {
   return (
     <Link href={`/a/${answer.id}`} className={`pk-acard ${catClass(question.category)} !gap-2`}>
       <span className="text-caption text-ink-muted">{question.title}</span>

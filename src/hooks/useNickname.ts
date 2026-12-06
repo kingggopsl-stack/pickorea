@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { setNickname } from "@/app/actions/profile";
 import { track } from "@/lib/analytics";
 
-/** A-02 이름 바꾸기 (A·C 공통) */
+/** A-02 이름 바꾸기 */
 export function useNickname(initial: string) {
   const router = useRouter();
   const [name, setName] = useState(initial);

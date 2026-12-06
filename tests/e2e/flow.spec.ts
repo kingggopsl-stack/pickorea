@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 /**
- * v2 흐름 (A안·C안 각각). 출시 기준(handoff §7): 항목 1개 등록 → 취향 비교 → 카드 저장까지 오류 없음.
+ * v2 흐름. 출시 기준(handoff §7): 항목 1개 등록 → 취향 비교 → 카드 저장까지 오류 없음.
  * 시드가 들어간 로컬 DB(`pnpm db:reset`)와 `pnpm dev` 가 떠 있어야 한다.
- * 테스트마다 새 브라우저 컨텍스트 = 새 기기 ID. 화면은 첫 주소의 ?v= 로 고정한다.
+ * 테스트마다 새 브라우저 컨텍스트 = 새 기기 ID.
  */
 
 // 테스트가 중간에 실패해도 테스트 답이 DB에 남지 않게 지운다 (service_role, .env.local)
@@ -43,7 +43,7 @@ const MATCH_OR_FIRST = /나와 겹친 사람|첫 번째로 적었어요/;
 test("자동완성은 1글자부터 뜬다", async ({ page }) => {
   const p = await itemPrefix();
   test.skip(!p, "항목이 있는 열린 질문이 없음");
-  await page.goto(`/q/${p!.questionId}?v=A&write=1`);
+  await page.goto(`/q/${p!.questionId}?write=1`);
   await page.waitForLoadState("networkidle");
   const sheet = page.getByRole("dialog", { name: "답 작성" });
   await sheet.getByLabel("항목 1").fill(p!.prefix);
@@ -55,11 +55,10 @@ async function closeOnboarding(page: Page) {
   if (await close.isVisible().catch(() => false)) await close.click();
 }
 
-test("A안: 항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → 보관함", async ({ page }, info) => {
-  const mineItem = `E2E A ${info.project.name} ${Date.now()}`;
-  await page.goto("/?v=A");
+test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → 보관함", async ({ page }, info) => {
+  const mineItem = `E2E ${info.project.name} ${Date.now()}`;
+  await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await expect(page.locator("html")).toHaveAttribute("data-variant", "A");
   await expect(page.getByRole("region", { name: "처음 오셨나요" })).toBeVisible();
   await closeOnboarding(page);
   await expect(page.getByRole("region", { name: "처음 오셨나요" })).toHaveCount(0);
@@ -99,61 +98,8 @@ test("A안: 항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과
   await expect(page.getByText("아직 적은 답이 없어요.")).toBeVisible();
 });
 
-test("C안: 손잡이 탭으로 답하기 → 탭으로 등록 → 발권 → 떼어서 공유", async ({ page }, info) => {
-  const mineItem = `E2E C ${info.project.name} ${Date.now()}`;
-  await page.goto("/?v=C");
-  await page.waitForLoadState("networkidle");
-  await expect(page.locator("html")).toHaveAttribute("data-variant", "C");
-  await expect(page.getByText("밀거나 눌러서 답해요")).toBeVisible();
-  await closeOnboarding(page);
-
-  // 덱: 버튼으로도 넘길 수 있다 (쉬운 길 규칙 2)
-  await expect(page.getByText("오늘의 티켓 1/")).toBeVisible();
-  const next = page.getByRole("button", { name: /다음 티켓/ });
-  if (await next.isVisible()) {
-    await next.click();
-    await expect(page.getByText("오늘의 티켓 2/")).toBeVisible();
-  }
-
-  // 밀기 대신 손잡이 탭 (쉬운 길 규칙 1)
-  await page.getByRole("button", { name: /밀어서 답하기 \(눌러도 돼요\)/ }).click();
-  const sheet = page.getByRole("dialog", { name: "답 작성" });
-  await expect(sheet).toBeVisible();
-  await sheet.getByLabel("01").fill(mineItem);
-  await page.getByRole("button", { name: /밀어서 등록하기 \(눌러도 돼요\)/ }).click();
-
-  // S4: 티켓 출력 → 그루터기 [떼어서 공유]
-  await expect(page.getByText(MATCH_OR_FIRST).first()).toBeVisible();
-  await expect(page.getByText("당신이 처음 적었어요")).toBeVisible();
-  await page.getByRole("button", { name: "떼어서 공유" }).click();
-  const share = page.getByRole("dialog", { name: "공유" });
-  await expect(share).toBeVisible();
-  await expect(share.getByRole("button", { name: "내 리스트 카드 저장" })).toBeVisible();
-});
-
-test("C안: 동작 줄이기면 움직임이 없다", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?v=C");
-  await page.waitForLoadState("networkidle");
-  const anim = await page.locator(".c-slide-handle").first().evaluate((el) => getComputedStyle(el).animationName);
-  expect(anim).toBe("none");
-});
-
-test("?v= 고정은 쿠키로 유지된다", async ({ page }) => {
-  await page.goto("/?v=C");
-  await page.waitForLoadState("networkidle");
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  await expect(page.locator("html")).toHaveAttribute("data-variant", "C");
-  await page.goto("/?v=A");
-  await page.waitForLoadState("networkidle");
-  await page.goto("/me");
-  await page.waitForLoadState("networkidle");
-  await expect(page.locator("html")).toHaveAttribute("data-variant", "A");
-});
-
 test("금칙어·연락처는 등록되지 않는다", async ({ page }) => {
-  await page.goto("/?v=A");
+  await page.goto("/");
   await page.waitForLoadState("networkidle");
   await closeOnboarding(page);
   await page.getByRole("link", { name: "하나만 적어도 좋아요" }).first().click();
@@ -164,22 +110,17 @@ test("금칙어·연락처는 등록되지 않는다", async ({ page }) => {
 });
 
 test("결과 탭: 답변이 많은 질문은 TOP 10·집계 기준이 보인다", async ({ page }) => {
-  await page.goto("/q/1/result?v=A");
+  await page.goto("/q/1/result");
   await page.waitForLoadState("networkidle");
   await expect(page.getByText("가장 많이 언급된 항목 TOP 10").first()).toBeVisible();
   await expect(page.getByText(/Pickorea 참여자 답변 집계/)).toBeVisible();
-  await page.goto("/q/1/result?v=C");
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByText("가장 많이 언급된 항목 TOP 10").first()).toBeVisible();
 });
 
 test("링크 미리보기·결과 카드 이미지가 만들어진다", async ({ request }) => {
   const og = await request.get("/q/1/opengraph-image");
   expect(og.status()).toBe(200);
   expect(og.headers()["content-type"]).toContain("image/png");
-  for (const style of ["A", "C"]) {
-    const card = await request.get(`/q/1/result-card?style=${style}`);
-    expect(card.status()).toBe(200);
-    expect(card.headers()["content-type"]).toContain("image/png");
-  }
+  const card = await request.get("/q/1/result-card");
+  expect(card.status()).toBe(200);
+  expect(card.headers()["content-type"]).toContain("image/png");
 });

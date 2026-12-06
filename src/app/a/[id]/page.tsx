@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAnswer, getQuestion } from "@/lib/data/queries";
 import { loadAnswerDetail } from "@/lib/screens";
-import { readVariant } from "@/lib/variant-server";
 import { copy } from "@/lib/copy";
-import { AnswerDetailA } from "@/components/variant-a/AnswerDetailA";
-import { AnswerDetailC } from "@/components/variant-c/AnswerDetailC";
+import { AnswerDetail } from "@/components/screens/AnswerDetail";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -21,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** S5 답 상세 (공유 링크로 들어오는 곳) */
 export default async function AnswerPage({ params }: Props) {
-  const [data, variant] = await Promise.all([loadAnswerDetail((await params).id), readVariant()]);
+  const data = await loadAnswerDetail((await params).id);
   if (!data) notFound();
-  return variant === "C" ? <AnswerDetailC data={data} /> : <AnswerDetailA data={data} />;
+  return <AnswerDetail data={data} />;
 }

@@ -2,11 +2,10 @@ import { ImageResponse } from "next/og";
 import { getAnswer, getQuestion } from "@/lib/data/queries";
 import { CATEGORY_COLORS } from "@/lib/categories";
 import { CategoryPill, INK, INK_MUTED, NumberedItems, ogFonts, Shape, siteHost, WordmarkImg } from "@/lib/og";
-import { ticketCard } from "@/lib/og-ticket";
 
 export const runtime = "nodejs";
 
-/** 리스트 카드 1080×1350 PNG (저장용). ?style=C 면 C안 티켓 모양(내용은 같음). ?download=1 이면 첨부 파일 */
+/** 리스트 카드 1080×1350 PNG (저장용). ?download=1 이면 첨부 파일 */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const answer = await getAnswer((await params).id);
   const q = answer ? await getQuestion(answer.question_id) : null;
@@ -14,13 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const fonts = await ogFonts();
   const items = answer.items.map((i) => i.raw_text);
 
-  const img = new URL(req.url).searchParams.get("style") === "C"
-    ? await ticketCard(q, {
-        label: `@${answer.nickname}`,
-        rows: items.map((t, i) => ({ num: String(i + 1).padStart(2, "0"), text: t })),
-        foot: `${q.series?.name ?? ""}`,
-      }, fonts)
-    : new ImageResponse(
+  const img = new ImageResponse(
     (
       <div
         style={{

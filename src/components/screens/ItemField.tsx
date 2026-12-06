@@ -17,8 +17,8 @@ type Props = {
   onRemove?: () => void;
 };
 
-/** 항목 입력칸 (A안, 52px·17px). 1글자부터 자동완성 + 유사 항목 안내 카드 */
-export function ItemFieldA({ questionId, index, value, placeholder, invalid, autoFocus, removable, onChange, onRemove }: Props) {
+/** 항목 입력칸 (52px·17px). 1글자부터 자동완성 + 유사 항목 안내 카드 */
+export function ItemField({ questionId, index, value, placeholder, invalid, autoFocus, removable, onChange, onRemove }: Props) {
   const id = useId();
   const listId = `${id}-list`;
   const [focused, setFocused] = useState(false);

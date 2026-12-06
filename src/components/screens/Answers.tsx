@@ -5,8 +5,8 @@ import type { AnswerSort } from "@/lib/data/queries";
 import type { AnswersData } from "@/lib/screens";
 import { AnswerCard } from "@/components/answer/AnswerCard";
 
-/** S2 답변 탭 (A안): 최신순·공감순, 내 답 맨 위 고정, 남의 답에 "n개 겹침" */
-export function AnswersA({ data }: { data: AnswersData }) {
+/** S2 답변 탭: 최신순·공감순, 내 답 맨 위 고정, 남의 답에 "n개 겹침" */
+export function Answers({ data }: { data: AnswersData }) {
   const { question, sort, myAnswer, others, liked, canEdit } = data;
   const seg = (value: AnswerSort, label: string) => (
     <Link className="pk-seg inline-flex items-center" href={value === "latest" ? "?" : `?sort=${value}`} aria-pressed={sort === value} replace scroll={false}>

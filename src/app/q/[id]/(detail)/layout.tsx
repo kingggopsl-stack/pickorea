@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getQuestion } from "@/lib/data/queries";
 import { loadQuestionShell } from "@/lib/screens";
-import { readVariant } from "@/lib/variant-server";
 import { TrackView } from "@/components/ui/TrackView";
-import { QuestionShellA } from "@/components/variant-a/QuestionShellA";
-import { QuestionShellC } from "@/components/variant-c/QuestionShellC";
+import { QuestionShell } from "@/components/screens/QuestionShell";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -21,12 +19,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 /** S2 질문 상세: 질문 + [답변][결과] 탭 + 하단 고정 버튼 + S3 답 작성 시트 */
 export default async function QuestionLayout({ params, children }: Params & { children: React.ReactNode }) {
   const id = Number((await params).id);
-  const [data, variant] = await Promise.all([loadQuestionShell(id), readVariant()]);
+  const data = await loadQuestionShell(id);
   if (!data) notFound();
   return (
     <>
       <TrackView event="question_view" params={{ question_id: id }} />
-      {variant === "C" ? <QuestionShellC data={data}>{children}</QuestionShellC> : <QuestionShellA data={data}>{children}</QuestionShellA>}
+      <QuestionShell data={data}>{children}</QuestionShell>
     </>
   );
 }

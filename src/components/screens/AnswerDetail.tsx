@@ -10,8 +10,8 @@ import { QuestionTags } from "@/components/question/QuestionTags";
 import { AnswerCard } from "@/components/answer/AnswerCard";
 import { RankList } from "@/components/rank/RankList";
 
-/** S5 답 상세 (A안): 기존 + 결과 TOP 3 + [나도 적고 비교하기], 답했으면 "이 답과 n개 겹쳐요" */
-export function AnswerDetailA({ data }: { data: AnswerDetailData }) {
+/** S5 답 상세: 기존 + 결과 TOP 3 + [나도 적고 비교하기], 답했으면 "이 답과 n개 겹쳐요" */
+export function AnswerDetail({ data }: { data: AnswerDetailData }) {
   const { answer, question: q, count, top, myAnswer, mine, open, overlap } = data;
   return (
     <div className="mx-auto min-h-dvh max-w-[480px] pb-32">

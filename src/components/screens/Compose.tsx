@@ -6,12 +6,12 @@ import { LIMITS } from "@/lib/validation";
 import type { MyAnswer, Question } from "@/lib/data/types";
 import { useCompose, useComposeOpen } from "@/hooks/useCompose";
 import { Icon } from "@/components/ui/Icon";
-import { ItemFieldA } from "./ItemFieldA";
+import { ItemField } from "./ItemField";
 
 type Props = { question: Question; myAnswer: MyAnswer | null };
 
-/** S3 답 작성 (A안 바텀시트). ?write=1 이면 열린다 */
-export function ComposeA(props: Props) {
+/** S3 답 작성 (바텀시트). ?write=1 이면 열린다 */
+export function Compose(props: Props) {
   return useComposeOpen() ? <Sheet {...props} /> : null;
 }
 
@@ -51,7 +51,7 @@ function Sheet({ question, myAnswer }: Props) {
         </div>
 
         {c.items.map((v, i) => (
-          <ItemFieldA
+          <ItemField
             key={i}
             questionId={question.id}
             index={i}

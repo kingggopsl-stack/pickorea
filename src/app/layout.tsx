@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
-import { readVariant } from "@/lib/variant-server";
 import { readDeviceId } from "@/lib/device";
 import { AnalyticsContext } from "@/components/ui/AnalyticsContext";
 
@@ -31,11 +30,11 @@ export const viewport: Viewport = { themeColor: "#F6F4EF", width: "device-width"
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  const [variant, deviceId] = await Promise.all([readVariant(), readDeviceId()]);
+  const deviceId = await readDeviceId();
   return (
-    <html lang="ko" className={pretendard.variable} data-variant={variant}>
+    <html lang="ko" className={pretendard.variable}>
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased [word-break:keep-all]">
-        <AnalyticsContext variant={variant} deviceId={deviceId} />
+        <AnalyticsContext deviceId={deviceId} />
         {children}
         <Analytics />
       </body>

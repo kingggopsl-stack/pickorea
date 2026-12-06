@@ -101,35 +101,3 @@ export function siteHost(): string {
     return "pickorea";
   }
 }
-
-// ── C안 카드 스타일 (cobalt 바탕 + 흰 티켓) ──────────────
-export const C = { bg: "#1F4BFF", ink: "#111111", muted: "#5C5C5C", lime: "#D7FF3A", perf: "#C9D3FF", track: "#EEF1FF", mine: "#FF3B30" };
-
-const coverCache = new Map<string, string>();
-/** 커버 이미지를 data URL 로 (satori 는 상대 경로를 못 읽는다) */
-export async function coverDataUrl(q: { cover_url: string | null; category: CategoryId }): Promise<string | null> {
-  const { coverOf } = await import("@/lib/covers");
-  const src = coverOf(q);
-  if (/^https?:/.test(src)) return src;
-  const hit = coverCache.get(src);
-  if (hit) return hit;
-  try {
-    const buf = await readFile(path.join(process.cwd(), "public", src));
-    const url = `data:image/jpeg;base64,${buf.toString("base64")}`;
-    coverCache.set(src, url);
-    return url;
-  } catch {
-    return null;
-  }
-}
-
-/** 티켓 절취선 (양옆 노치는 바탕색 원) */
-export function PerfImg({ notch, width }: { notch: number; width: number }) {
-  return (
-    <div style={{ display: "flex", position: "relative", height: notch, width, alignItems: "center" }}>
-      <div style={{ position: "absolute", left: -notch / 2, top: 0, width: notch, height: notch, borderRadius: 999, background: C.bg }} />
-      <div style={{ display: "flex", flex: 1, margin: `0 ${notch}px`, borderTop: `4px dashed ${C.perf}` }} />
-      <div style={{ position: "absolute", right: -notch / 2, top: 0, width: notch, height: notch, borderRadius: 999, background: C.bg }} />
-    </div>
-  );
-}

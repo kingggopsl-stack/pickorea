@@ -9,11 +9,11 @@ import { BottomBar } from "@/components/ui/BottomBar";
 import { ShareButton } from "@/components/share/ShareButton";
 import { QuestionTags } from "@/components/question/QuestionTags";
 import { ResultTabs } from "@/components/question/ResultTabs";
-import { OnboardingA } from "./OnboardingA";
-import { ComposeA } from "./ComposeA";
+import { Onboarding } from "./Onboarding";
+import { Compose } from "./Compose";
 
-/** S2 질문 상세 껍데기 (A안): 질문 카드(태그 3개) → [답변][결과] → 본문 → 하단 고정 [나도 적기]/[내 답 수정] */
-export function QuestionShellA({ data, children }: { data: QuestionShellData; children: React.ReactNode }) {
+/** S2 질문 상세 껍데기: 질문 카드(태그 3개) → [답변][결과] → 본문 → 하단 고정 [나도 적기]/[내 답 수정] */
+export function QuestionShell({ data, children }: { data: QuestionShellData; children: React.ReactNode }) {
   const { question: q, count, open, myAnswer } = data;
   return (
     <div className="mx-auto min-h-dvh max-w-[480px] pb-32">
@@ -32,7 +32,7 @@ export function QuestionShellA({ data, children }: { data: QuestionShellData; ch
         </p>
       </section>
       <div className="px-4 pb-3 empty:hidden">
-        <OnboardingA where="question" />
+        <Onboarding where="question" />
       </div>
       <ResultTabs questionId={q.id} count={count} />
       {children}
@@ -51,7 +51,7 @@ export function QuestionShellA({ data, children }: { data: QuestionShellData; ch
       </BottomBar>
       {open && (
         <Suspense>
-          <ComposeA question={q} myAnswer={myAnswer} />
+          <Compose question={q} myAnswer={myAnswer} />
         </Suspense>
       )}
     </div>

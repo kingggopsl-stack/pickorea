@@ -5,7 +5,7 @@ import { track, type EventName } from "@/lib/analytics";
 import { copy } from "@/lib/copy";
 
 /**
- * 카드 저장·링크 복사·Threads 공유 (A·C 공통).
+ * 카드 저장·링크 복사·Threads 공유.
  * Threads 링크에는 ?v= 를 붙이지 않는다 (무작위 배정 유지, handoff §3).
  */
 export function useShare() {

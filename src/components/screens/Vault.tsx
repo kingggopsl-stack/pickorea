@@ -8,11 +8,11 @@ import { Chip } from "@/components/ui/Chip";
 import { TrackView } from "@/components/ui/TrackView";
 import { QuestionTags } from "@/components/question/QuestionTags";
 import { DeleteAnswerButton } from "@/components/answer/DeleteAnswerButton";
-import { NicknameA } from "./NicknameA";
-import { QuestionCardA } from "./cards";
+import { Nickname } from "./Nickname";
+import { QuestionCard } from "./cards";
 
-/** S6 나의 취향 보관함 (A안): 프로필 + 숫자 3개 → 내 리스트(항목별 현재 전체 언급 순위) → 아직 답하지 않은 질문 2개 */
-export function VaultA({ data }: { data: VaultData }) {
+/** S6 나의 취향 보관함: 프로필 + 숫자 3개 → 내 리스트(항목별 현재 전체 언급 순위) → 아직 답하지 않은 질문 2개 */
+export function Vault({ data }: { data: VaultData }) {
   const stats = [
     [copy.vault.stats.questions, data.stats.questions],
     [copy.vault.stats.items, data.stats.items],
@@ -29,7 +29,7 @@ export function VaultA({ data }: { data: VaultData }) {
       </header>
 
       <section className="mx-4 flex flex-col gap-4 rounded-lg border border-line bg-card p-5" aria-label="프로필">
-        {data.nickname ? <NicknameA initial={data.nickname} mode="profile" /> : null}
+        {data.nickname ? <Nickname initial={data.nickname} mode="profile" /> : null}
         <p className="-mt-2 text-caption text-ink-muted">{copy.vault.deviceNote}</p>
         <dl className="grid grid-cols-3 border-t border-line pt-4">
           {stats.map(([label, n]) => (
@@ -92,7 +92,7 @@ export function VaultA({ data }: { data: VaultData }) {
           <h2 className="px-4 pt-2 text-title">{copy.vault.unanswered}</h2>
           <div className="pk-feed pk-feed-narrow !max-w-none !pt-0">
             {data.unanswered.map((s) => (
-              <QuestionCardA key={s.question.id} s={s} />
+              <QuestionCard key={s.question.id} s={s} />
             ))}
           </div>
         </>

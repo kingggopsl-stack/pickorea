@@ -4,8 +4,8 @@ import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { useOnboarding } from "@/hooks/useOnboarding";
 
-/** O-10 첫 방문 안내 (A안: 검정 카드, 3단계 + [오늘의 질문에 답하기] [닫기]) */
-export function OnboardingA({ where, ctaHref }: { where: "home" | "question"; ctaHref?: string }) {
+/** O-10 첫 방문 안내 (검정 카드, 3단계 + [오늘의 질문에 답하기] [닫기]) */
+export function Onboarding({ where, ctaHref }: { where: "home" | "question"; ctaHref?: string }) {
   const { show, dismiss } = useOnboarding(where);
   if (!show) return null;
   return (

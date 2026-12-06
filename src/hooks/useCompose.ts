@@ -12,7 +12,7 @@ export function useComposeOpen() {
 }
 
 /**
- * A-01 답 작성 상태 (A·C 공통). 입력칸 1개로 시작, [+ 항목 추가]로 최대치까지, 1개만 있어도 등록.
+ * A-01 답 작성 상태. 입력칸 1개로 시작, [+ 항목 추가]로 최대치까지, 1개만 있어도 등록.
  * 한마디는 접힌 상태로 시작. 닉네임 입력 없음.
  */
 export function useCompose(question: Question, myAnswer: MyAnswer | null) {

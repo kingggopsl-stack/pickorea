@@ -7,8 +7,8 @@ import { RankCollecting, RankList } from "@/components/rank/RankList";
 import { TrackView } from "@/components/ui/TrackView";
 import { ResultShareRow } from "@/components/share/ResultShareRow";
 
-/** S2 결과 탭 (A안): 가장 많이 겹친 선택 → TOP 10 → 의외의 선택 → 집계 기준 → [결과 카드 저장] [링크 복사] */
-export function ResultA({ data }: { data: ResultData }) {
+/** S2 결과 탭: 가장 많이 겹친 선택 → TOP 10 → 의외의 선택 → 집계 기준 → [결과 카드 저장] [링크 복사] */
+export function Result({ data }: { data: ResultData }) {
   const { question: q, count, ready, top, first, surprises, myItemIds } = data;
   return (
     <div className={`${catClass(q.category)} flex flex-col gap-4 px-4 pt-4`}>
@@ -45,7 +45,7 @@ export function ResultA({ data }: { data: ResultData }) {
             </section>
           )}
 
-          <ResultShareRow questionId={q.id} variant="A" />
+          <ResultShareRow questionId={q.id} />
         </>
       )}
     </div>

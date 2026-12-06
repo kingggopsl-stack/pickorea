@@ -4,13 +4,12 @@ import { CATEGORY_COLORS } from "@/lib/categories";
 import { copy } from "@/lib/copy";
 import { basisText, fmt, TOP_MIN_ANSWERS } from "@/lib/format";
 import { CategoryPill, INK, INK_MUTED, ogFonts, Shape, siteHost, WordmarkImg } from "@/lib/og";
-import { ticketCard } from "@/lib/og-ticket";
 
 export const runtime = "nodejs";
 
 /**
  * S-03 결과 카드 1080×1350: 질문 + TOP 5 + 답변 수 + 기준일 + 로고 + 주소.
- * ?style=C 면 C안 티켓 모양. 답변 10개 미만이면 만들지 않는다 (결과 비공개 규칙).
+ * 답변 10개 미만이면 만들지 않는다 (결과 비공개 규칙).
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id);
@@ -20,22 +19,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (count < TOP_MIN_ANSWERS || top.length === 0) return new Response("Not ready", { status: 404 });
   const fonts = await ogFonts();
   const max = top[0].mentions;
-  const url = new URL(req.url);
 
-  const img =
-    url.searchParams.get("style") === "C"
-      ? await ticketCard(
-          q,
-          {
-            label: copy.result.topPick,
-            big: "1",
-            rows: top.map((r) => ({ num: String(r.rank), text: r.display_name, sub: `${fmt(r.mentions)}명`, bar: Math.round((r.mentions / max) * 100) })),
-            foot: "",
-            basis: basisText(count),
-          },
-          fonts,
-        )
-      : new ImageResponse(
+  const img = new ImageResponse(
           (
             <div
               style={{
@@ -84,6 +69,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const headers = new Headers(img.headers);
   headers.set("Cache-Control", "public, max-age=60");
-  if (url.searchParams.get("download") === "1") headers.set("Content-Disposition", 'attachment; filename="pickorea-result.png"');
+  if (new URL(req.url).searchParams.get("download") === "1") headers.set("Content-Disposition", 'attachment; filename="pickorea-result.png"');
   return new Response(img.body, { status: 200, headers });
 }

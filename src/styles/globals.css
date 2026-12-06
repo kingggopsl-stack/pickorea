@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "./pickorea.css" layer(components);
-@import "./variant-c.css" layer(components);
 
 /* Tailwind 테마 = Pickorea 토큰.
    간격은 Tailwind 기본 4px 단위가 토큰과 같다: p-1=space-1(4) … p-4=space-4(16), p-5=20, p-6=24, p-8=32, p-10=40. */

@@ -6,7 +6,6 @@ import { findSimilarItem, getQuestion, searchItems } from "@/lib/data/queries";
 import { answerSchema } from "@/lib/validation";
 import { errorMessage } from "@/lib/errors";
 import { normalizeItem } from "@/lib/normalize";
-import { readVariant } from "@/lib/variant-server";
 import type { SimilarItem, Suggestion } from "@/lib/data/types";
 
 export type SubmitResult =
@@ -37,7 +36,6 @@ export async function submitAnswer(input: { questionId: number; items: string[];
     p_nickname: parsed.data.nickname ?? null,
     p_items: parsed.data.items,
     p_note: parsed.data.note,
-    p_variant: await readVariant(),
   });
   if (error) return { ok: false, error: errorMessage(error) };
   const r = data as { answer_id: string; is_edit: boolean; pending: boolean; nickname: string };

@@ -1,5 +1,5 @@
 /**
- * v2 화면 문구 (A·C 공통). 두 화면이 같은 문구를 써야 문구 차이로 결과가 갈리지 않는다 (handoff §3).
+ * v2 화면 문구. 두 화면이 같은 문구를 써야 문구 차이로 결과가 갈리지 않는다 (handoff §3).
  *
  * 금지 문구 — 쓰지 않는다: "내 항목 n위", "한국의 순위", "전국민 1위", 일치율 %, "30초".
  * tests/unit/copy.test.ts 가 이 파일과 화면 컴포넌트에서 금지 문구를 찾는다.
@@ -15,8 +15,6 @@ export const copy = {
     steps: ["하나만 적어도 좋아요", "남의 리스트를 구경해요", "나와 겹친 사람을 봐요"] as const,
     cta: "오늘의 질문에 답하기",
     close: "닫기",
-    /** C안 전용 한 줄 (쉬운 길 규칙 3) */
-    slideHint: "밀거나 눌러서 답해요",
   },
 
   // Q-01 홈
@@ -61,8 +59,6 @@ export const copy = {
     submitEdit: "수정하기",
     submitting: "등록하는 중…",
     nicknameLater: "닉네임은 등록한 뒤에 정할 수 있어요",
-    slideSubmit: "밀어서 등록하기",
-    issued: "발권 완료",
     keepAsIs: (v: string) => `‘${v}’ 그대로 쓰기`,
     people: (n: number) => `${fmt(n)}명`,
     // A-05 유사 항목 안내
@@ -99,7 +95,6 @@ export const copy = {
     seeAll: "결과 전체 보기",
     nextSeries: (name: string) => `다음 ${name}도 기다려 주세요`,
     nextQuestion: "다음 질문",
-    tear: "떼어서 공유",
     seeResult: "결과 보기",
   },
 
@@ -115,7 +110,6 @@ export const copy = {
     collectingNow: (n: number) => `지금 답변 ${fmt(n)}개`,
     noTop: "아직 두 번 이상 언급된 항목이 없어요",
     saveCard: "결과 카드 저장",
-    slideSave: "밀어서 결과 카드 저장",
     people: (n: number) => `${fmt(n)}명`,
   },
 
@@ -154,16 +148,6 @@ export const copy = {
     writeCompare: "나도 적고 비교하기",
   },
 
-  // C안 전용 조작 안내 (쉬운 길 규칙)
-  c: {
-    todayTicket: (i: number, n: number) => `오늘의 티켓 ${i}/${n}`,
-    nextTicket: "다음 티켓",
-    slideAnswer: "밀어서 답하기",
-    tapOk: "눌러도 돼요",
-    participants: "참여",
-    untilClose: "마감까지",
-    closedLabel: "마감",
-  },
 } as const;
 
 /** 모든 결과·결과 카드에 붙는 집계 기준 (format.basisText 와 같음) */

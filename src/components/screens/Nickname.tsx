@@ -4,8 +4,8 @@ import { copy } from "@/lib/copy";
 import { LIMITS } from "@/lib/validation";
 import { useNickname } from "@/hooks/useNickname";
 
-/** A-02 "픽커 2481로 등록됐어요 [이름 바꾸기]" (A안) */
-export function NicknameA({ initial, mode = "registered" }: { initial: string; mode?: "registered" | "profile" }) {
+/** A-02 "픽커 2481로 등록됐어요 [이름 바꾸기]" */
+export function Nickname({ initial, mode = "registered" }: { initial: string; mode?: "registered" | "profile" }) {
   const n = useNickname(initial);
   if (n.editing) {
     return (
