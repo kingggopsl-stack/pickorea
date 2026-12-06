@@ -68,6 +68,7 @@ export function ItemFieldA({ questionId, index, value, placeholder, invalid, aut
           onChange={(e) => {
             onChange(e.target.value);
             setActive(0);
+            setFocused(true); // 입력 중이면 포커스 상태 (focus 이벤트를 놓친 경우 대비)
           }}
           onFocus={() => setFocused(true)}
           onBlur={() =>
