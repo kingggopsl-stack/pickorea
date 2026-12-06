@@ -5,6 +5,7 @@ import { loadQuestionShell } from "@/lib/screens";
 import { readVariant } from "@/lib/variant-server";
 import { TrackView } from "@/components/ui/TrackView";
 import { QuestionShellA } from "@/components/variant-a/QuestionShellA";
+import { QuestionShellC } from "@/components/variant-c/QuestionShellC";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -22,11 +23,10 @@ export default async function QuestionLayout({ params, children }: Params & { ch
   const id = Number((await params).id);
   const [data, variant] = await Promise.all([loadQuestionShell(id), readVariant()]);
   if (!data) notFound();
-  void variant;
   return (
     <>
       <TrackView event="question_view" params={{ question_id: id }} />
-      <QuestionShellA data={data}>{children}</QuestionShellA>
+      {variant === "C" ? <QuestionShellC data={data}>{children}</QuestionShellC> : <QuestionShellA data={data}>{children}</QuestionShellA>}
     </>
   );
 }

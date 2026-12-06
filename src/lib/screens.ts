@@ -37,6 +37,8 @@ export type QuestionSummary = {
   count: number;
   /** 결과 공개(답변 10개 이상)일 때만 상위 항목 */
   top: RankRow[];
+  /** 답 분포 바코드(C안): 상위 20개 항목 언급 수 */
+  bars: number[];
   participated: boolean;
   open: boolean;
 };
@@ -68,13 +70,14 @@ export async function loadHome(): Promise<HomeData> {
   const [counts, recent, mineItems] = await Promise.all([answerCounts(ids), recentCounts(48), myItemsByQuestion(deviceId)]);
   const count = (id: number) => counts.get(id) ?? 0;
   const resultIds = ids.filter((id) => count(id) >= TOP_MIN_ANSWERS);
-  const tops = new Map<number, RankRow[]>(await Promise.all(resultIds.map(async (id) => [id, await getTop(id, 3)] as const)));
+  const tops = new Map<number, RankRow[]>(await Promise.all(resultIds.map(async (id) => [id, await getTop(id, 20)] as const)));
 
   const now = Date.now();
   const summary = (q: Question): QuestionSummary => ({
     question: q,
     count: count(q.id),
-    top: tops.get(q.id) ?? [],
+    top: (tops.get(q.id) ?? []).slice(0, 3),
+    bars: (tops.get(q.id) ?? []).map((r) => r.mentions),
     participated: mineItems.has(q.id),
     open: isOpen(q, now),
   });
@@ -120,6 +123,7 @@ export type QuestionShellData = {
   count: number;
   open: boolean;
   myAnswer: MyAnswer | null;
+  bars: number[];
 };
 
 export async function loadQuestionShell(id: number): Promise<QuestionShellData | null> {
@@ -127,7 +131,8 @@ export async function loadQuestionShell(id: number): Promise<QuestionShellData |
   if (!question) return null;
   const deviceId = await readDeviceId();
   const [count, myAnswer] = await Promise.all([answerCount(id), getMyAnswer(id, deviceId)]);
-  return { question, count, open: isOpen(question), myAnswer };
+  const bars = count >= TOP_MIN_ANSWERS ? (await getTop(id, 20)).map((r) => r.mentions) : [];
+  return { question, count, open: isOpen(question), myAnswer, bars };
 }
 
 // ── S2 답변 탭 ──────────────────────────────────────────
@@ -250,7 +255,7 @@ export async function loadVault(): Promise<VaultData> {
     nickname: device?.nickname ?? null,
     stats,
     lists,
-    unanswered: candidates.map((q) => ({ question: q, count: counts.get(q.id) ?? 0, top: [], participated: false, open: true })),
+    unanswered: candidates.map((q) => ({ question: q, count: counts.get(q.id) ?? 0, top: [], bars: [], participated: false, open: true })),
   };
 }
 

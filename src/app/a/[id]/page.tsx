@@ -5,6 +5,7 @@ import { loadAnswerDetail } from "@/lib/screens";
 import { readVariant } from "@/lib/variant-server";
 import { copy } from "@/lib/copy";
 import { AnswerDetailA } from "@/components/variant-a/AnswerDetailA";
+import { AnswerDetailC } from "@/components/variant-c/AnswerDetailC";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -22,6 +23,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AnswerPage({ params }: Props) {
   const [data, variant] = await Promise.all([loadAnswerDetail((await params).id), readVariant()]);
   if (!data) notFound();
-  void variant;
-  return <AnswerDetailA data={data} />;
+  return variant === "C" ? <AnswerDetailC data={data} /> : <AnswerDetailA data={data} />;
 }

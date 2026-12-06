@@ -1,0 +1,140 @@
+/* C안(3안) 티켓 플레이트 · 밀어서 발권 — handoff §5 토큰. C안 화면에서만 쓰는 c- 클래스.
+   쉬운 길 규칙: 모든 움직임은 prefers-reduced-motion 이면 꺼진다 (맨 아래). */
+
+.c-root {
+  --c-bg: #1F4BFF;        /* cobalt 바탕 */
+  --c-bg-deep: #0B2BB8;   /* 슬롯 */
+  --c-ticket: #FFFFFF;
+  --c-ink: #111111;
+  --c-muted: #5C5C5C;
+  --c-lime: #D7FF3A;      /* 손잡이·주요 버튼 (위 글자는 검정) */
+  --c-perf: #C9D3FF;      /* 절취선 */
+  --c-track: #EEF1FF;     /* 막대 트랙, 자동완성 상자 */
+  --c-mine: #FF3B30;
+  --c-mine-text: #C8281C;
+  --c-glass: rgba(255, 255, 255, 0.16);
+  --c-glass-2: rgba(255, 255, 255, 0.18);
+  --c-radius: 28px;
+  --c-notch: 24px;
+  --c-ease-deck: cubic-bezier(.2, .8, .2, 1);
+  --c-ease-slide: cubic-bezier(.3, .9, .3, 1);
+  --c-ease-print: cubic-bezier(.25, .9, .3, 1);
+
+  min-height: 100dvh;
+  background: var(--c-bg);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+html:has(.c-root), html:has(.c-root) body { background: #1F4BFF; }
+
+.c-num { font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.08em; line-height: .9; }
+.c-label { font-size: 11px; line-height: 14px; font-weight: 800; letter-spacing: .04em; }
+.c-q { font-size: 25px; line-height: 32px; font-weight: 800; letter-spacing: -0.05em; }
+.c-item { font-size: 18px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.c-muted { color: var(--c-muted); }
+.c-on-blue-muted { color: rgba(255, 255, 255, .82); }
+
+/* 워드마크: 점은 lime */
+.c-root .pk-wordmark { color: #FFFFFF; }
+.c-root .pk-wordmark i { background: var(--c-lime); }
+
+/* 버튼 */
+.c-btn { font: inherit; font-size: 15px; font-weight: 800; height: 52px; padding: 0 22px; border-radius: 999px; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-decoration: none; }
+.c-btn-lime { background: var(--c-lime); color: #111111; }
+.c-btn-glass { background: var(--c-glass); color: #FFFFFF; }
+.c-btn-ink { background: #111111; color: #FFFFFF; }
+.c-btn-line { background: #FFFFFF; color: #111111; border: 1.5px solid #111111; }
+.c-btn:disabled { opacity: .5; cursor: default; }
+.c-btn:focus-visible, .c-root a:focus-visible, .c-root button:focus-visible, .c-root input:focus-visible { outline: 2px solid var(--c-lime); outline-offset: 2px; }
+.c-icon-btn { width: 44px; height: 44px; border-radius: 999px; border: 0; background: var(--c-glass); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* 티켓 */
+.c-ticket { position: relative; background: var(--c-ticket); color: var(--c-ink); border-radius: var(--c-radius); overflow: visible; }
+.c-ticket-cover { position: relative; margin: 10px 10px 0; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--c-bg-deep); }
+.c-ticket-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c-ticket-cover .c-tag { position: absolute; left: 10px; top: 10px; }
+.c-ticket-cover .c-date { position: absolute; right: 12px; bottom: 6px; color: #FFFFFF; font-size: 44px; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
+.c-tag { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(17, 17, 17, .82); color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.c-tag-light { background: var(--c-track); color: var(--c-ink); }
+.c-tag-mine { background: var(--c-mine); color: #FFFFFF; }
+.c-tag-lime { background: var(--c-lime); color: #111111; }
+
+/* 절취선 + 양옆 노치(바탕색 반원) */
+.c-perf { position: relative; height: var(--c-notch); margin: 4px 0; }
+.c-perf::before { content: ""; position: absolute; left: 18px; right: 18px; top: 50%; border-top: 2px dashed var(--c-perf); }
+.c-perf::after, .c-perf > i { content: ""; position: absolute; top: 0; width: var(--c-notch); height: var(--c-notch); border-radius: 999px; background: var(--c-bg); }
+.c-perf::after { right: calc(var(--c-notch) / -2); }
+.c-perf > i { left: calc(var(--c-notch) / -2); }
+
+.c-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 22px 0; }
+.c-info dt { color: var(--c-muted); }
+.c-info dd { margin: 2px 0 0; font-size: 22px; line-height: 26px; font-weight: 800; letter-spacing: -0.04em; }
+
+/* 답 분포 바코드: 상위 20개 언급 수, 1위만 cobalt */
+.c-barcode { display: flex; align-items: flex-end; gap: 3px; height: 40px; padding: 12px 22px 20px; box-sizing: content-box; }
+.c-barcode span { flex: 1; min-width: 3px; border-radius: 2px; background: var(--c-ink); }
+.c-barcode span:first-child { background: var(--c-bg); }
+
+/* 티켓 덱 */
+.c-deck { display: grid; padding-bottom: 28px; touch-action: pan-y; user-select: none; }
+.c-deck-card { grid-area: 1 / 1; align-self: start; transition: transform .55s var(--c-ease-deck), opacity .55s var(--c-ease-deck); transform-origin: 50% 90%; }
+.c-deck-card[data-pos="0"] { z-index: 3; }
+.c-deck-card[data-pos="1"] { z-index: 2; transform: rotate(-4deg) scale(.94) translateY(14px); }
+.c-deck-card[data-pos="2"] { z-index: 1; transform: rotate(5deg) scale(.88) translateY(28px); }
+.c-deck-card.is-leaving { transform: translateX(-120%) rotate(-18deg); opacity: 0; }
+
+/* 밀어서 실행 (높이 68px, 손잡이 52px) */
+.c-slide { position: relative; height: 68px; border-radius: 999px; background: var(--c-glass-2); overflow: hidden; touch-action: none; user-select: none; }
+.c-slide-fill { position: absolute; inset: 0 auto 0 0; background: var(--c-lime); border-radius: 999px; width: 0; }
+.c-slide-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 52px; color: #FFFFFF; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; pointer-events: none; }
+.c-slide.is-done .c-slide-label { color: #111111; }
+.c-slide-handle { position: absolute; left: 8px; top: 8px; width: 52px; height: 52px; border-radius: 999px; border: 0; background: var(--c-lime); color: #111111; display: flex; align-items: center; justify-content: center; cursor: grab; font-size: 20px; font-weight: 800; z-index: 1; }
+.c-slide-handle.is-hint { animation: c-hint 1.8s ease-in-out infinite; }
+.c-slide.is-settling .c-slide-handle, .c-slide.is-settling .c-slide-fill { transition: transform .6s var(--c-ease-slide), width .6s var(--c-ease-slide); }
+.c-slide-bubble { position: absolute; left: 0; bottom: calc(100% + 8px); background: #111111; color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 12px; white-space: nowrap; }
+@keyframes c-hint { 0%, 60%, 100% { transform: translateX(0); } 75% { transform: translateX(22px); } }
+
+/* 티켓 출력: 위쪽 슬롯에서 아래로 */
+.c-slot { position: relative; height: 14px; margin: 0 8px; border-radius: 999px; background: var(--c-bg-deep); box-shadow: inset 0 3px 6px rgba(0,0,0,.35); z-index: 2; }
+.c-print-wrap { overflow: hidden; margin-top: -7px; padding: 0 16px 8px; }
+.c-print { animation: c-print .95s var(--c-ease-print) both; }
+@keyframes c-print { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+/* 그루터기 떼기: 아래로 180px + 14° + 투명 */
+.c-stub { transition: transform .6s var(--c-ease-slide), opacity .6s var(--c-ease-slide); transform-origin: 20% 0; }
+.c-stub.is-torn { transform: translateY(180px) rotate(14deg); opacity: 0; }
+
+/* 결과 막대: 0.7s, 80ms 간격으로 차오름 */
+.c-bar { height: 8px; border-radius: 6px; background: var(--c-track); overflow: hidden; }
+.c-bar > span { display: block; height: 100%; border-radius: 6px; background: var(--c-ink); transform-origin: left; animation: c-grow .7s var(--c-ease-print) both; }
+.c-bar.is-mine > span { background: var(--c-mine); }
+@keyframes c-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* 반투명 탭 */
+.c-tabs { display: flex; gap: 4px; padding: 4px; margin: 0 16px; border-radius: 999px; background: var(--c-glass); }
+.c-tab { flex: 1; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #FFFFFF; font-size: 15px; font-weight: 800; text-decoration: none; }
+.c-tab[aria-current="page"] { background: #FFFFFF; color: #111111; }
+
+/* 작은 흰 티켓 (답 카드) */
+.c-mini { background: #FFFFFF; color: var(--c-ink); border-radius: 22px; }
+.c-mini .c-perf { --c-notch: 18px; margin: 2px 0; }
+
+/* 답 작성 입력 (밑줄) */
+.c-line-input { width: 100%; height: 48px; border: 0; border-bottom: 2px solid var(--c-ink); background: transparent; color: var(--c-ink); font: inherit; font-size: 18px; font-weight: 700; padding: 0 36px 0 0; border-radius: 0; }
+.c-line-input::placeholder { color: #8A8A8A; font-weight: 600; }
+.c-line-input.is-error { border-bottom-color: var(--c-mine); }
+.c-suggest { margin: 6px 0 0; padding: 4px; list-style: none; background: var(--c-track); border-radius: 14px; }
+.c-suggest li { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.c-suggest li.is-active { background: #FFFFFF; }
+.c-suggest li small { color: var(--c-muted); font-size: 13px; }
+
+.c-toast { position: fixed; inset: auto 0 112px 0; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
+.c-toast span { background: #111111; color: #FFFFFF; padding: 10px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+
+.c-bottom { position: fixed; inset: auto 0 0 0; z-index: 20; }
+.c-bottom > div { max-width: 480px; margin: 0 auto; padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(31,75,255,0), #1F4BFF 30%); }
+
+/* 쉬운 길 규칙 4: 동작 줄이기면 모든 움직임을 끄고 바로 결과 상태로 */
+@media (prefers-reduced-motion: reduce) {
+  .c-root *, .c-root *::before, .c-root *::after { animation: none !important; transition: none !important; }
+}
