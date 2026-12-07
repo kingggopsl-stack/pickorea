@@ -5,7 +5,7 @@ import { adminDb } from "@/lib/supabase/admin";
 import type { Answer, AnswerItem, Device, ItemRank, Match, MyAnswer, Question, RankRow, SimilarItem, Suggestion, VaultStats } from "./types";
 
 const Q_COLS =
-  "id, category, title, description, placeholder, item_noun, max_items, opens_at, closes_at, qtype, is_sponsored, cover_url, topic:topics(name), series:series(name, weekday)";
+  "id, category, title, description, placeholder, item_noun, max_items, opens_at, closes_at, qtype, is_sponsored, cover_url, topic:topics!questions_topic_id_fkey(name), series:series(name, weekday)";
 const A_COLS = "id, question_id, nickname, note, like_count, created_at, answer_items(raw_text, position, item_id)";
 
 type AnswerRow = Omit<Answer, "items"> & { answer_items: AnswerItem[] };
