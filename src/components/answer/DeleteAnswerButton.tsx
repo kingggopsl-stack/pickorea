@@ -10,7 +10,7 @@ export function DeleteAnswerButton({ answerId }: { answerId: string }) {
   return (
     <button
       type="button"
-      className="pk-btn pk-btn-ghost pk-btn-sm"
+      className="pk-btn pk-btn-ghost pk-btn-sm justify-start"
       disabled={pending}
       onClick={() => {
         if (!confirm("이 답을 삭제할까요? 되돌릴 수 없어요.")) return;

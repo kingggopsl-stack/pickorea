@@ -1,4 +1,5 @@
 import { timeAgo } from "@/lib/format";
+import { copy } from "@/lib/copy";
 import type { Answer } from "@/lib/data/types";
 import { Chip } from "@/components/ui/Chip";
 import { LikeButton } from "./LikeButton";
@@ -13,16 +14,19 @@ type Props = {
   large?: boolean;
   heading?: string;
   showMenu?: boolean;
+  /** v2: 나와 겹친 항목 수 (0이면 칩 없음) */
+  overlap?: number;
 };
 
 /** 한 사람의 리스트. 항목은 번호 없이 카테고리 색 점 (순위가 아니라 목록) */
-export function AnswerCard({ answer, liked, mine = false, canEdit = false, status, large = false, heading, showMenu = true }: Props) {
+export function AnswerCard({ answer, liked, mine = false, canEdit = false, status, large = false, heading, showMenu = true, overlap = 0 }: Props) {
   return (
     <article className={`pk-acard ${mine ? "pk-acard-mine" : ""} ${large ? "!gap-4 !p-6" : ""}`}>
       <div className={`pk-acard-head ${large ? "!text-[15px]" : ""}`}>
         <span className={`pk-avatar ${large ? "!h-9 !w-9 !text-[14px]" : ""}`}>{Array.from(answer.nickname)[0]}</span>
         {heading ?? answer.nickname}
         {mine && <Chip variant="mine">내 답</Chip>}
+        {!mine && overlap > 0 && <Chip variant="sponsor">{copy.match.overlap(overlap)}</Chip>}
       </div>
       <ul className="pk-acard-items">
         {answer.items.map((it) => (

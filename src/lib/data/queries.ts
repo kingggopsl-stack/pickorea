@@ -2,9 +2,10 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
-import type { Answer, AnswerItem, ItemRank, MyAnswer, Question, RankRow, Suggestion } from "./types";
+import type { Answer, AnswerItem, Device, ItemRank, Match, MyAnswer, Question, RankRow, SimilarItem, Suggestion, VaultStats } from "./types";
 
-const Q_COLS = "id, category, title, description, placeholder, item_noun, max_items, opens_at, closes_at";
+const Q_COLS =
+  "id, category, title, description, placeholder, item_noun, max_items, opens_at, closes_at, qtype, is_sponsored, cover_url, topic:topics(name), series:series(name, weekday)";
 const A_COLS = "id, question_id, nickname, note, like_count, created_at, answer_items(raw_text, position, item_id)";
 
 type AnswerRow = Omit<Answer, "items"> & { answer_items: AnswerItem[] };
@@ -23,12 +24,12 @@ function must<T>(res: { data: T | null; error: { message: string } | null }): T 
 
 /** 공개된 질문 전체 (진행 중 + 마감). 최근 공개 순 */
 export async function listQuestions(limit = 40): Promise<Question[]> {
-  return must(await db().from("questions").select(Q_COLS).order("opens_at", { ascending: false }).limit(limit));
+  return must(await db().from("questions").select(Q_COLS).order("opens_at", { ascending: false }).limit(limit)) as unknown as Question[];
 }
 
 export const getQuestion = cache(async (id: number): Promise<Question | null> => {
   if (!Number.isSafeInteger(id) || id <= 0) return null;
-  return must(await db().from("questions").select(Q_COLS).eq("id", id).maybeSingle());
+  return must(await db().from("questions").select(Q_COLS).eq("id", id).maybeSingle()) as unknown as Question | null;
 });
 
 export async function answerCounts(ids: number[]): Promise<Map<number, number>> {
@@ -101,13 +102,28 @@ export async function myQuestionIds(deviceId: string | null): Promise<Set<number
   return new Set(rows.map((r) => r.question_id));
 }
 
-/** 이 기기에서 마지막으로 쓴 닉네임 (닉네임은 처음 한 번만 정한다) */
-export async function myNickname(deviceId: string | null): Promise<string | null> {
+/** 이 기기의 닉네임 (v2: devices 테이블, 없으면 자동 이름이 정해지기 전) */
+export const getMyDevice = cache(async (deviceId: string | null): Promise<Device | null> => {
   if (!deviceId) return null;
+  return must(
+    await adminDb().from("devices").select("nickname, nickname_custom").eq("device_id", deviceId).maybeSingle(),
+  ) as Device | null;
+});
+
+/** 이 기기가 답한 질문별 항목 id (홈·답변 탭의 "나와 n개 겹침" 칩) */
+export const myItemsByQuestion = cache(async (deviceId: string | null): Promise<Map<number, Set<number>>> => {
+  const out = new Map<number, Set<number>>();
+  if (!deviceId) return out;
   const rows = must(
-    await adminDb().from("answers").select("nickname").eq("device_id", deviceId).order("updated_at", { ascending: false }).limit(1),
-  ) as { nickname: string }[];
-  return rows[0]?.nickname ?? null;
+    await adminDb().from("answers").select("question_id, answer_items(item_id)").eq("device_id", deviceId),
+  ) as { question_id: number; answer_items: { item_id: number }[] }[];
+  for (const r of rows) out.set(r.question_id, new Set(r.answer_items.map((i) => i.item_id)));
+  return out;
+});
+
+export async function vaultStats(deviceId: string | null): Promise<VaultStats> {
+  if (!deviceId) return { questions: 0, items: 0, shared: 0 };
+  return must(await adminDb().rpc("vault_stats", { p_device_id: deviceId })) as VaultStats;
 }
 
 export async function likedByMe(answerIds: string[], deviceId: string | null): Promise<Set<string>> {
@@ -131,4 +147,58 @@ export async function myItemRanks(answerId: string): Promise<ItemRank[]> {
 
 export async function searchItems(questionId: number, query: string): Promise<Suggestion[]> {
   return must(await db().rpc("search_items", { p_question_id: questionId, p_query: query })) as Suggestion[];
+}
+
+export async function findSimilarItem(questionId: number, text: string): Promise<SimilarItem | null> {
+  const rows = must(await db().rpc("find_similar_item", { p_question_id: questionId, p_text: text })) as SimilarItem[];
+  return rows[0] ?? null;
+}
+
+/** 의외의 선택: 언급 1~2명, 금칙어·신고 없음, 하루 단위 무작위 */
+export async function getSurprises(questionId: number, limit = 4): Promise<RankRow[]> {
+  const rows = must(await db().rpc("get_surprises", { p_question_id: questionId, p_limit: limit })) as Omit<RankRow, "rank">[];
+  return rows.map((r) => ({ ...r, rank: 0 }));
+}
+
+/** 홈 '지금 인기': 최근 48시간 답변 수 */
+export async function recentCounts(hours = 48): Promise<Map<number, number>> {
+  const rows = must(await db().rpc("recent_answer_counts", { p_hours: hours })) as { question_id: number; recent: number }[];
+  return new Map(rows.map((r) => [r.question_id, r.recent]));
+}
+
+/** 여러 답변을 한 번에 (취향 비교의 겹친 답 카드) */
+export async function getAnswersByIds(ids: string[]): Promise<Answer[]> {
+  if (ids.length === 0) return [];
+  const rows = must(await db().from("answers").select(A_COLS).in("id", ids)) as AnswerRow[];
+  const byId = new Map(rows.map((r) => [r.id, toAnswer(r)]));
+  return ids.map((id) => byId.get(id)).filter((a): a is Answer => !!a);
+}
+
+/** C-01 나와 겹친 답: 겹친 사람 수 + 가장 많이 겹친 답 최대 3개 */
+export async function myMatches(answerId: string, limit = 3): Promise<{ total: number; top: Match[] }> {
+  const rows = must(await db().rpc("my_matches", { p_answer_id: answerId, p_limit: limit })) as {
+    answer_id: string;
+    overlap: number;
+    matched_total: number;
+  }[];
+  const answers = await getAnswersByIds(rows.map((r) => r.answer_id));
+  const overlap = new Map(rows.map((r) => [r.answer_id, r.overlap]));
+  return { total: rows[0]?.matched_total ?? 0, top: answers.map((a) => ({ answer: a, overlap: overlap.get(a.id) ?? 0 })) };
+}
+
+/** 인기 답 (홈 벽돌 피드에 질문 카드와 섞는다): 최근 7일, 공감순 */
+export async function listPopularAnswers(questionIds: number[], limit = 6): Promise<Answer[]> {
+  if (questionIds.length === 0) return [];
+  const since = new Date(Date.now() - 7 * 86400_000).toISOString();
+  const rows = must(
+    await db()
+      .from("answers")
+      .select(A_COLS)
+      .in("question_id", questionIds)
+      .gte("created_at", since)
+      .gt("like_count", 0)
+      .order("like_count", { ascending: false })
+      .limit(limit),
+  ) as AnswerRow[];
+  return rows.map(toAnswer);
 }

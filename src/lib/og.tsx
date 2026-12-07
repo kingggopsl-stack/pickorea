@@ -70,11 +70,11 @@ export function CategoryPill({ category, scale }: { category: CategoryId; scale:
   );
 }
 
-export function WordmarkImg({ size }: { size: number }) {
+export function WordmarkImg({ size, color = INK, dot = PICK }: { size: number; color?: string; dot?: string }) {
   return (
-    <div style={{ display: "flex", alignItems: "baseline", fontSize: size, fontWeight: 800, letterSpacing: "-0.04em", color: INK, lineHeight: 1 }}>
+    <div style={{ display: "flex", alignItems: "baseline", fontSize: size, fontWeight: 800, letterSpacing: "-0.04em", color, lineHeight: 1 }}>
       pickorea
-      <div style={{ width: size * 0.22, height: size * 0.22, borderRadius: 999, background: PICK, marginLeft: size * 0.06 }} />
+      <div style={{ width: size * 0.22, height: size * 0.22, borderRadius: 999, background: dot, marginLeft: size * 0.06 }} />
     </div>
   );
 }
@@ -91,4 +91,13 @@ export function NumberedItems({ items, font, numFont, gap }: { items: string[]; 
       ))}
     </div>
   );
+}
+
+/** 카드에 적는 사이트 주소 (NEXT_PUBLIC_SITE_URL 의 호스트) */
+export function siteHost(): string {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "").host.replace(/^www\./, "") || "pickorea";
+  } catch {
+    return "pickorea";
+  }
 }

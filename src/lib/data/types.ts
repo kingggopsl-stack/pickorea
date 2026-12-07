@@ -10,6 +10,12 @@ export type Question = {
   max_items: number;
   opens_at: string;
   closes_at: string;
+  // v2
+  qtype: "daily" | "taste" | "brand" | "season";
+  is_sponsored: boolean;
+  cover_url: string | null;
+  topic: { name: string } | null;
+  series: { name: string; weekday: number | null } | null;
 };
 
 export type AnswerItem = { raw_text: string; position: number; item_id?: number };
@@ -38,7 +44,17 @@ export type ItemRank = {
   item_position: number;
 };
 
-export type Suggestion = { item_id: number; display_name: string; mentions: number };
+export type Suggestion = { item_id: number; display_name: string; mentions: number; is_prefix?: boolean; similarity?: number };
+
+/** A-05 유사 항목 안내 */
+export type SimilarItem = { item_id: number; display_name: string; mentions: number; similarity: number };
+
+/** C-01 나와 겹친 답 */
+export type Match = { answer: Answer; overlap: number };
+
+export type Device = { nickname: string; nickname_custom: boolean };
+
+export type VaultStats = { questions: number; items: number; shared: number };
 
 export const isOpen = (q: Pick<Question, "opens_at" | "closes_at">, now = Date.now()) =>
   new Date(q.opens_at).getTime() <= now && now < new Date(q.closes_at).getTime();

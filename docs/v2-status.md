@@ -1,0 +1,62 @@
+# Pickorea v2 진행 상황
+
+브랜치 `v2-ab` · 기준 문서 `docs/pickorea-v2-local-handoff.md` · 시작 2026-12-06
+
+`main`(www.fly.or.kr, 운영 v1)은 건드리지 않는다. v2 는 이 브랜치에서만 작업하고, 베타 공개 전에 DB 적용 방식을 정한다(아래 "남은 결정").
+
+## 0. 방향 변경 (2026-12-06 저녁)
+
+- **3안(C) 보류, 1안 단일 화면.** A/B 배정(`pk_variant`, `?v=`, `NEXT_PUBLIC_AB_MODE`)과 C안 코드를 뺐다. 보류 시점 전체는 태그 `v2-ab-c-hold`
+- **1안 UI 시안 v2.1 반영** (캔버스 맨 윗줄 5장: 홈·답 작성·취향 비교·결과·보관함)
+- **속도**: 운영에서 클릭·이동이 느렸던 원인은 서버 함수가 미국 동부(`iad1`)에서 돌고 DB 는 서울(`ap-northeast-2`)에 있어서, 화면마다 3~4번의 DB 왕복이 태평양을 건넌 것. `vercel.json` 에 `regions: ["icn1"]`, 로더 왕복 축소, 탭 전환 스켈레톤
+- 앞으로 확인은 www.fly.or.kr 에서 (운영 전환 절차는 아래 "운영 전환")
+
+## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
+
+| # | 인계 문서 | 기존 DB | 처리 |
+|---|---|---|---|
+| 1 | `items.norm_key` | `items.normalized`, 항목은 질문별(`question_id`) | 이름 유지(v1 코드 호환). `normalized` 를 norm_key 로 사용, pg_trgm GIN 인덱스 추가 |
+| 2 | 병합 시 `items.merged_into` | `merge_items()` 가 항목 행 삭제 | `merged_into` 추가, 행을 지우지 않고 표시 |
+| 3 | 표기 통일: `[]` 제거, 전각→반각 | NFC·trim·소문자·공백·`·-()` 제거만 | 추가. NFKC 는 안 씀(호환 자모 ㅅㅂ 가 바뀌어 금칙어 검사 어긋남) → FF01–FF5E 만 변환. TS·SQL·테스트 표 동시 수정 |
+| 4 | `devices` | 없음 (쿠키 `pk_did` 만) | 신규. 기존 답변의 최신 닉네임으로 채움, created_at = 첫 답변 시각 |
+| 5 | 닉네임 입력 없음, 자동 이름 | `answers.nickname` NOT NULL 2~12자, 등록 때 입력 | 컬럼은 스냅샷으로 유지. RPC 가 기기 이름(없으면 "픽커 1234") 사용 |
+| 6 | `answers.item_count` | 없음 | 추가 + 이관 |
+| 7 | questions: topic·series·qtype·is_sponsored·cover_url | 없음 (`category` enum 있음) | 추가. category 유지 |
+| 8 | 신고 `device_age_ok`, 24시간 미만 기기 제외 | 없음. 기기당 1회는 PK 로 이미 보장 | 추가. 자동 숨김 = age_ok 신고 3건 |
+| 9 | IP 해시 7일, 기기당 하루 30개 | 30일, IP 하루 20개만 | 7일, 기기 30개 보류 추가 |
+| 10 | `search_items` 접두어 + 유사도 | 표시명 부분 일치만 | 별칭·유사도(pg_trgm) 로 재작성 |
+| 11 | answer_items 인덱스 | 이미 있음 | 변경 없음 |
+| 12 | `my_matches`, `merge_candidates`, topics, series | 없음 | 신규. 병합 승인 = 대시보드에서 status 를 `merged` 로 → 트리거가 병합 |
+
+문서에 없지만 유지: `is_pending`(보류), `likes`, `banned_words`, `question_stats` 뷰.
+
+## 2. 한 일
+
+| 주차 항목 | 상태 | 위치 |
+|---|---|---|
+| DB 변경·이관·RPC | 완료 (PGlite 로 v1 시드 위에 적용·동작 확인) | `supabase/migrations/20261206*` |
+| 표기 통일 개정 | 완료 | `src/lib/normalize.ts`, `normalize_item()`, 테스트 |
+| variant 배정 (proxy·쿠키·devices·?v=·AB_MODE) | 완료 + 단위 테스트(50:50) | `src/proxy.ts`, `src/lib/variant.ts` |
+| 공통 로직 (자동완성·유사 항목·겹침·결과·보관함·문구) | 완료 | `src/lib/screens.ts`, `src/hooks`, `src/lib/copy.ts` |
+| A안 S1·S2(답변·결과)·S3·S4·S5·S6 | 완료 | `src/components/variant-a` |
+| C안 컴포넌트 + S1·S2·S3·S4·S5·S6·답변 탭 | 완료 | `src/components/variant-c`, `src/styles/variant-c.css` |
+| 공유 이미지 두 벌 + 결과 카드(S-03) | 완료 (C 카드 렌더 확인) | `/a/[id]/card`, `/q/[id]/result-card`, `src/lib/og-ticket.tsx` |
+| GA4 이벤트 + variant 등 공통 값 | 완료 | `src/lib/analytics.ts`, `AnalyticsContext` |
+| 정책 문구 (수집 항목·IP 7일·신고 규칙) | 완료 (시행일은 미정 그대로) | `src/app/(policy)` |
+| E2E (A·C 흐름, 동작 줄이기, ?v= 고정) | 작성만 함, **아직 못 돌림** | `tests/e2e/flow.spec.ts` |
+
+## 3. 확인 못 한 것 / 남은 일
+
+- **실제 DB + 브라우저로 돌려 보지 못함.** 이 PC 는 BIOS 가상화(SVM)가 꺼져 있어 Docker 엔진이 못 뜬다. 대신 운영 프로젝트의 `beta` 스키마로 확인한다. 확인된 것: 타입 검사, 빌드, 단위 테스트, PGlite 에서 마이그레이션·RPC 동작, C 카드 이미지 렌더. Docker 를 켜고 `pnpm db:reset && pnpm dev` 후 `pnpm test:e2e` 로 확인해야 한다
+- 링크 미리보기(OG)는 한 벌(A 스타일). 크롤러는 화면 배정 쿠키가 없어서 variant 별로 나눌 수 없다
+- 출시 기준(handoff §7) 중 폰 3종 실기기 확인, Threads·카톡 미리보기, 자동완성 300ms 측정, 기존 질문 TOP 10 중복 0개 확인은 DB 연결 후
+- 병합 검토는 Supabase 대시보드에서 `merge_candidates.status` 를 바꾸는 방식. 별도 관리 화면 없음
+- 결과 60초 캐시는 페이지 `revalidate = 60` 으로 걸었지만 쿠키를 읽는 페이지라 실제로는 매 요청 렌더링. 부하가 문제면 결과 데이터만 `unstable_cache` 로 분리
+
+## 4. 남은 결정 (사람)
+
+1. ~~베타 DB~~ → **결정(2026-12-06)**: 운영 프로젝트 안 `beta` 스키마, 운영 질문·답변까지 복사. 절차는 `supabase/beta/README.md`. 앱은 `NEXT_PUBLIC_DB_SCHEMA=beta`
+2. **베타 주소** (2026-12-06 설정): `https://pickorea-git-v2-ab-kingggopsl-9573s-projects.vercel.app` (v2-ab 브랜치 고정 주소).
+   Vercel Preview 환경변수 중 `v2-ab` 브랜치 전용: `NEXT_PUBLIC_DB_SCHEMA=beta`, `NEXT_PUBLIC_AB_MODE=split`, `NEXT_PUBLIC_SITE_URL=위 주소`. Production 은 그대로.
+   `beta` 스키마 연결 후 E2E 16개 통과(로컬 dev). **남은 일**: Vercel 미리보기 보호(Vercel Authentication) 때문에 외부인은 로그인 화면이 뜬다 → 보호 해제 또는 별도 도메인 결정 필요
+3. 카드에 적는 주소: 지금은 `NEXT_PUBLIC_SITE_URL` 호스트 (www 제외)
