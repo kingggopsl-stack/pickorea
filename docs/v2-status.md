@@ -28,6 +28,9 @@
 | DB | `20261207000001_v23.sql`: featured_on, question_topics(+RLS), answers(question_id, created_at) 인덱스, `kst_today_start`·`live_stats`·`today_answer_counts`·`topic_trends`. 운영 beta 에는 `supabase/beta/beta_v23.sql` (추가만, 두 번 실행해도 됨, PGlite 로 확인) |
 | 이벤트 | onboarding_cta, help_open, carousel_swipe/click, hot_click, hot_tab_click, live_line_view, result_rail_click, keyword_click, list_view, vault_filter, vault_sort, ticket_save |
 
+운영 반영: 2026-12-07 `beta_v23.sql` 실행 → main 병합(9c708fe) → 운영 배포, www.fly.or.kr 확인.
+사고: `question_topics` 가 생기자 운영 코드의 `topic:topics(name)` 임베드가 모호해져(PostgREST "more than one relationship") 운영이 약 20~30분 오류 화면. `topics!questions_topic_id_fkey(name)` 핫픽스(5dba63c)로 복구. 교훈: 운영 DB SQL 은 실행 전에 지금 운영 코드의 읽기를 새 스키마로 확인한다.
+
 E2E 는 이제 로컬도 운영 DB(beta)를 읽으므로 쓰기 테스트(답 등록·삭제)는 돌리지 않았다. 읽기 테스트(자동완성·결과 탭·S8·이미지)만 통과 확인.
 
 ## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
