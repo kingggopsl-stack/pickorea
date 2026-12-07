@@ -9,7 +9,9 @@
 - **3안(C) 보류, 1안 단일 화면.** A/B 배정(`pk_variant`, `?v=`, `NEXT_PUBLIC_AB_MODE`)과 C안 코드를 뺐다. 보류 시점 전체는 태그 `v2-ab-c-hold`
 - **1안 UI 시안 v2.1 반영** (캔버스 맨 윗줄 5장: 홈·답 작성·취향 비교·결과·보관함)
 - **속도**: 운영에서 클릭·이동이 느렸던 원인은 서버 함수가 미국 동부(`iad1`)에서 돌고 DB 는 서울(`ap-northeast-2`)에 있어서, 화면마다 3~4번의 DB 왕복이 태평양을 건넌 것. `vercel.json` 에 `regions: ["icn1"]`, 로더 왕복 축소, 탭 전환 스켈레톤
-- 앞으로 확인은 www.fly.or.kr 에서 (운영 전환 절차는 아래 "운영 전환")
+- **운영 전환 완료 (2026-12-07)**: beta 를 운영 최신 데이터로 다시 복사(`beta_refresh.sql`, 답변 175개 일치 확인) → `v2-ab` 를 `main` 에 병합(cb37f76) → 운영 배포. Production env `NEXT_PUBLIC_DB_SCHEMA=beta`. 서버 icn1, 페이지 응답 0.2~0.3초(전 1.3~2.0초)
+- 되돌리기: Production env 를 `public` 으로 + main 되돌림 → v1 (public 데이터는 그대로)
+- 주의: Vercel 프로젝트의 Git 자동 배포가 꺼져 있다(`createDeployments: disabled`). main 푸시만으로는 운영 배포가 안 됨
 
 ## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
 
