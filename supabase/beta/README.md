@@ -26,6 +26,7 @@
 마이그레이션을 추가하면 `build.mjs` 에 추가분 파일을 만들게 하고, 그 파일만 SQL Editor 에서 실행한다 (추가만, 기존 데이터 유지).
 
 - v2.3: `beta_v23.sql` (featured_on, question_topics + 초기 주제 태그, 실시간·오늘·키워드 함수)
+- 표기 가이드: `beta_similar.sql` (한글 오타 추천, 표시 이름 = 가장 많이 쓰인 표기). 표시 이름 고정은 beta.items 의 `display_locked` 를 true 로
 - 오늘의 질문 지정: Table Editor → beta.questions → `featured_on` 에 날짜(한국 날짜) 입력
 - 주제 태그: beta.topics 에 주제, beta.question_topics 에 (question_id, topic_id). 질문당 1~3개
 

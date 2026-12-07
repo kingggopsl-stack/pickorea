@@ -37,6 +37,7 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 **지킬 것**
 - 쓰기 RPC(`submit_answer`, `toggle_like`, `report_answer`, `delete_answer`)는 service_role 전용이다. 브라우저에서 Supabase를 직접 부르지 않는다
 - anon 은 `answers.device_id`, `ip_hash`, `item_aliases`, `likes`, `reports` 를 읽지 못한다. 컬럼을 추가하면 `..._security.sql` 의 컬럼 권한도 함께 고친다
+- "혹시 ○○인가요?" 추천·병합 검토 기준은 DB `item_closeness()` (글자 유사도 + 한글 자모 편집 거리). 순위 표시 이름은 트리거가 가장 많이 쓰인 표기로 맞춘다
 - 표기 통일 규칙을 바꾸면 `src/lib/normalize.ts` 와 DB `normalize_item()` 을 같이 고치고 `tests/unit/normalize.test.ts` 표에 사례를 추가한다
 - OG·카드 이미지(satori)는 woff2 를 못 읽는다. `public/fonts/*.ttf` (Pretendard 한글 서브셋)를 쓴다
 

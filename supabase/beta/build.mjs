@@ -93,6 +93,7 @@ insert into beta.series (name, weekday) values ('월요 추억픽', 1), ('수요
 `,
   toBeta(mig("20261207000001_v23.sql")),
   TOPICS,
+  toBeta(mig("20261207000002_similar_display.sql")),
   `
 
 -- Data API(PostgREST) 가 새 스키마를 다시 읽게
@@ -130,3 +131,20 @@ commit;
   ].join("\n"),
 );
 console.log("wrote supabase/beta/beta_v23.sql");
+
+// 표기 가이드 추가분: 한글 오타 안내(자모 비교) + 표시 이름 = 가장 많이 쓰인 표기
+writeFileSync(
+  path.join(here, "beta_similar.sql"),
+  [
+    `-- Pickorea 표기 가이드 추가분 (자동 생성: node supabase/beta/build.mjs). 운영 중인 beta 스키마에 한 번 실행.
+-- 기존 함수의 이름·인자·반환 열은 그대로라 지금 운영 코드에 영향 없음. 두 번 실행해도 됨
+begin;
+`,
+    toBeta(mig("20261207000002_similar_display.sql")),
+    `
+notify pgrst, 'reload schema';
+commit;
+`,
+  ].join("\n"),
+);
+console.log("wrote supabase/beta/beta_similar.sql");
