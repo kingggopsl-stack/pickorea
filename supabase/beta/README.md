@@ -21,6 +21,17 @@
 - 복사 시점 이후 운영에 들어온 답변은 베타에 없다 (베타·운영 데이터는 따로 쌓인다)
 - 베타가 끝나면: 고른 안을 main 에 합치고 public 용 마이그레이션을 정식 적용 → `drop schema beta cascade;` + Exposed schemas 에서 beta 해제
 
-## 다시 복사 (운영 전환 직전 등)
+## 운영 중 변경 (2026-12-07부터 beta = 운영 DB)
+
+마이그레이션을 추가하면 `build.mjs` 에 추가분 파일을 만들게 하고, 그 파일만 SQL Editor 에서 실행한다 (추가만, 기존 데이터 유지).
+
+- v2.3: `beta_v23.sql` (featured_on, question_topics + 초기 주제 태그, 실시간·오늘·키워드 함수)
+- 오늘의 질문 지정: Table Editor → beta.questions → `featured_on` 에 날짜(한국 날짜) 입력
+- 주제 태그: beta.topics 에 주제, beta.question_topics 에 (question_id, topic_id). 질문당 1~3개
+
+## 다시 복사 (운영 전환 직전 등) — 지금은 쓰지 않는다
+
+**주의: beta 가 운영 DB 가 된 뒤로 `beta_refresh.sql` 을 실행하면 운영 v2 답변이 모두 사라진다.**
+
 
 `beta_refresh.sql` = 같은 트랜잭션 안에서 `drop schema beta cascade` 후 `beta_setup.sql` 전체. 운영 public 의 최신 질문·답변으로 beta 를 새로 만든다. beta 에만 있던 데이터는 사라진다. 실패하면 아무것도 바뀌지 않는다.

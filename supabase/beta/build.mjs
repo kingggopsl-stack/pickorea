@@ -40,6 +40,36 @@ select setval(pg_get_serial_sequence('beta.questions', 'id'), coalesce((select m
 select setval(pg_get_serial_sequence('beta.items', 'id'), coalesce((select max(id) from beta.items), 0) + 1, false);
 `;
 
+// v2.3 많이 찾는 키워드용 주제 태그 (질문 제목으로 연결, 질문당 1~3개). 운영자가 대시보드에서 바꿔도 된다
+const TOPIC_MAP = [
+  ["music", "음악", ["나의 인생 플레이리스트는?", "학창 시절 가장 많이 들은 노래는?", "노래방 18번은?"]],
+  ["food", "음식", ["비 오는 날 무조건 생각나는 음식은?", "해장할 때 먹는 음식은?", "여름에 꼭 먹는 것은?"]],
+  ["travel", "여행", ["다시 가고 싶은 국내 여행지는?"]],
+  ["routine", "일상루틴", ["쉬는 날 꼭 하는 일은?", "출근길에 꼭 하는 일은?", "잠 안 올 때 하는 일은?"]],
+  ["items", "생활꿀템", ["내돈내산 후회 없는 생활 꿀템은?"]],
+  ["buy", "내돈내산", ["내돈내산 후회 없는 생활 꿀템은?", "자꾸 재구매하는 화장품은?", "선물로 받고 싶은 것은?"]],
+  ["late-night", "야식", ["야식으로 제일 자주 먹는 것은?", "최애 라면은?"]],
+  ["rainy", "비오는날", ["비 오는 날 무조건 생각나는 음식은?"]],
+  ["drama", "다시보고싶은드라마", ["여러 번 다시 본 드라마는?", "인생 영화는?"]],
+  ["cvs", "편의점", ["편의점에서 꼭 사는 것은?", "최애 라면은?"]],
+  ["stress", "스트레스해소", ["스트레스 받을 때 하는 일은?", "잠 안 올 때 하는 일은?"]],
+  ["karaoke", "노래방", ["노래방 18번은?"]],
+  ["book", "책추천", ["추천하고 싶은 책은?"]],
+  ["school", "학창시절", ["학창 시절 가장 많이 들은 노래는?"]],
+];
+const q = (t) => `'${t.replace(/'/g, "''")}'`;
+const TOPICS = `
+-- v2.3 주제 태그 (많이 찾는 키워드). 이미 있는 주제는 이름만 맞춘다
+${TOPIC_MAP.map(([slug, name]) => `insert into beta.topics (slug, name) values (${q(slug)}, ${q(name)}) on conflict (slug) do update set name = excluded.name;`).join("\n")}
+${TOPIC_MAP.map(([slug, , titles]) => `insert into beta.question_topics (question_id, topic_id)
+  select qq.id, t.id from beta.questions qq, beta.topics t
+  where t.slug = ${q(slug)} and qq.title in (${titles.map(q).join(", ")})
+  on conflict do nothing;`).join("\n")}
+-- 대표 주제(questions.topic_id)가 비어 있으면 첫 주제로
+update beta.questions qq set topic_id = (select min(topic_id) from beta.question_topics qt where qt.question_id = qq.id)
+  where qq.topic_id is null;
+`;
+
 const parts = [
   `-- Pickorea v2 베타 스키마 (자동 생성: node supabase/beta/build.mjs). 직접 고치지 말고 build.mjs 를 고친다.
 -- Supabase SQL Editor 에서 한 번에 실행. 운영 public 스키마는 바꾸지 않는다 (읽어서 복사만).
@@ -60,6 +90,10 @@ grant usage on schema beta to anon, authenticated, service_role;
 -- 주제·시리즈 예시 (대시보드에서 바꿔도 됨)
 insert into beta.topics (slug, name) values ('music', '음악'), ('food', '음식'), ('travel', '여행'), ('routine', '일상 루틴'), ('items', '살림템');
 insert into beta.series (name, weekday) values ('월요 추억픽', 1), ('수요 맛픽', 3), ('금요 소비픽', 5);
+`,
+  toBeta(mig("20261207000001_v23.sql")),
+  TOPICS,
+  `
 
 -- Data API(PostgREST) 가 새 스키마를 다시 읽게
 notify pgrst, 'reload schema';
@@ -75,6 +109,24 @@ writeFileSync(
   path.join(here, "beta_refresh.sql"),
   parts
     .join("\n")
-    .replace(/^begin;$/m, "begin;\n-- 기존 beta 를 지우고 운영 public 에서 새로 복사한다 (beta 에만 있던 데이터는 사라진다)\ndrop schema if exists beta cascade;"),
+    .replace(/^begin;$/m, "begin;\n-- [주의] 2026-12-07부터 beta 가 운영 DB 다. 이 파일을 실행하면 운영 v2 답변이 모두 사라진다. 쓰지 말 것\n-- 기존 beta 를 지우고 운영 public 에서 새로 복사한다 (beta 에만 있던 데이터는 사라진다)\ndrop schema if exists beta cascade;"),
 );
 console.log("wrote supabase/beta/beta_refresh.sql");
+
+// v2.3 추가분만: 이미 운영 중인 beta 에 실행 (추가만 함, 기존 데이터 유지)
+writeFileSync(
+  path.join(here, "beta_v23.sql"),
+  [
+    `-- Pickorea v2.3 추가분 (자동 생성: node supabase/beta/build.mjs). 운영 중인 beta 스키마에 한 번 실행.
+-- 추가만 한다: questions.featured_on, question_topics, 인덱스, live_stats/today_answer_counts/topic_trends, 주제 태그
+begin;
+`,
+    toBeta(mig("20261207000001_v23.sql")),
+    TOPICS,
+    `
+notify pgrst, 'reload schema';
+commit;
+`,
+  ].join("\n"),
+);
+console.log("wrote supabase/beta/beta_v23.sql");

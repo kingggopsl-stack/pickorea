@@ -186,19 +186,86 @@ export async function myMatches(answerId: string, limit = 3): Promise<{ total: n
   return { total: rows[0]?.matched_total ?? 0, top: answers.map((a) => ({ answer: a, overlap: overlap.get(a.id) ?? 0 })) };
 }
 
-/** 인기 답 (홈 벽돌 피드에 질문 카드와 섞는다): 최근 7일, 공감순 */
-export async function listPopularAnswers(questionIds: number[], limit = 6): Promise<Answer[]> {
-  if (questionIds.length === 0) return [];
-  const since = new Date(Date.now() - 7 * 86400_000).toISOString();
-  const rows = must(
-    await db()
-      .from("answers")
-      .select(A_COLS)
-      .in("question_id", questionIds)
-      .gte("created_at", since)
-      .gt("like_count", 0)
-      .order("like_count", { ascending: false })
-      .limit(limit),
-  ) as AnswerRow[];
-  return rows.map(toAnswer);
+// ── v2.3 홈·질문 모음 ───────────────────────────────────
+// 아래 읽기는 화면 장식(실시간 줄·+n 오늘·키워드·지정 질문)이라, DB 에 v2.3 SQL 이 아직 없거나 실패해도 홈은 뜨게 한다.
+
+function soft<T>(fallback: T) {
+  return (e: unknown): T => {
+    console.warn("[v2.3 read]", (e as Error)?.message ?? e);
+    return fallback;
+  };
+}
+
+/** 한국 날짜 "2026-12-07" */
+function kstDate(now = Date.now()): string {
+  return new Date(now + 9 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** 운영자가 오늘(한국 날짜)로 지정한 질문 id (questions.featured_on) */
+export async function featuredQuestionId(): Promise<number | null> {
+  return db()
+    .from("questions")
+    .select("id")
+    .eq("featured_on", kstDate())
+    .order("opens_at", { ascending: false })
+    .limit(1)
+    .then((r) => (r.error ? Promise.reject(r.error) : ((r.data as { id: number }[])[0]?.id ?? null)))
+    .then((v) => v, soft<number | null>(null));
+}
+
+export type LiveStats = { active1h: number; answersToday: number };
+
+/** 실시간 참여 줄: 최근 1시간 답한 기기 수 · 오늘 답변 수 */
+export async function liveStats(): Promise<LiveStats | null> {
+  return db()
+    .rpc("live_stats")
+    .then((r) => {
+      if (r.error) return Promise.reject(r.error);
+      const row = (r.data as { active_1h: number; answers_today: number }[])[0];
+      return row ? { active1h: row.active_1h, answersToday: row.answers_today } : null;
+    })
+    .then((v) => v, soft<LiveStats | null>(null));
+}
+
+/** 질문별 오늘(한국 시간) 답변 수 ("+n 오늘") */
+export async function todayCounts(): Promise<Map<number, number>> {
+  return db()
+    .rpc("today_answer_counts")
+    .then((r) => (r.error ? Promise.reject(r.error) : new Map((r.data as { question_id: number; today: number }[]).map((x) => [x.question_id, x.today]))))
+    .then((v) => v, soft(new Map<number, number>()));
+}
+
+export type TopicTrend = { slug: string; name: string; answers7d: number };
+
+/** 많이 찾는 키워드: 최근 7일 그 주제 질문의 답변 수 순 */
+export async function topicTrends(limit = 10): Promise<TopicTrend[]> {
+  return db()
+    .rpc("topic_trends", { p_limit: limit })
+    .then((r) =>
+      r.error
+        ? Promise.reject(r.error)
+        : (r.data as { slug: string; name: string; answers_7d: number }[]).map((x) => ({ slug: x.slug, name: x.name, answers7d: x.answers_7d })),
+    )
+    .then((v) => v, soft<TopicTrend[]>([]));
+}
+
+/** S8: 주제(slug)와 그 주제가 붙은 질문 id */
+export async function topicWithQuestions(slug: string): Promise<{ name: string; questionIds: number[] } | null> {
+  if (!/^[a-z0-9-]{1,40}$/.test(slug)) return null;
+  const row = must(
+    await db().from("topics").select("name, question_topics(question_id)").eq("slug", slug).maybeSingle(),
+  ) as { name: string; question_topics: { question_id: number }[] } | null;
+  return row ? { name: row.name, questionIds: row.question_topics.map((x) => x.question_id) } : null;
+}
+
+/** 티켓 번호: 이 질문에서 몇 번째 답인지 (공개 답 기준) */
+export async function answerSeq(questionId: number, createdAt: string): Promise<number> {
+  const r = await db().from("answers").select("id", { count: "exact", head: true }).eq("question_id", questionId).lte("created_at", createdAt);
+  return r.error ? 0 : (r.count ?? 0);
+}
+
+/** 나와 겹친 사람 수만 (티켓 이미지) */
+export async function matchTotal(answerId: string): Promise<number> {
+  const rows = must(await db().rpc("my_matches", { p_answer_id: answerId, p_limit: 1 })) as { matched_total: number }[];
+  return rows[0]?.matched_total ?? 0;
 }

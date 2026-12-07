@@ -161,3 +161,23 @@ a.pk-btn-primary { color: var(--on-ink); }
 .pk-tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
 .pk-seg { height: 32px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .pk-seg[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+
+/* v2.3 ─ 실시간 점, 가로 레일, 시트 등장, 말풍선, 티켓 */
+@keyframes pk-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 75, 62, .55); } 70% { box-shadow: 0 0 0 8px rgba(255, 75, 62, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 75, 62, 0); } }
+.pk-live { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--pick); animation: pk-pulse 1.6s infinite; }
+.pk-rail { display: flex; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--space-4) 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pk-rail::-webkit-scrollbar { display: none; }
+.pk-rail > * { scroll-snap-align: start; flex: none; }
+@keyframes pk-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pk-fade-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.pk-sheet-up { animation: pk-sheet-up .4s cubic-bezier(.2, .8, .2, 1) both; }
+.pk-tip { animation: pk-fade-in .3s ease-out both; }
+.pk-ticket-cut { position: relative; height: 0; border-top: 2px dashed var(--line); }
+.pk-ticket-cut::before, .pk-ticket-cut::after { content: ""; position: absolute; top: -14px; width: 26px; height: 26px; border-radius: var(--radius-pill); background: var(--paper); }
+.pk-ticket-cut::before { left: -13px; }
+.pk-ticket-cut::after { right: -13px; }
+.pk-tag { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--card); border: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.pk-tag.is-top { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.pk-pill-tab { flex: none; height: 36px; padding: 0 14px; border-radius: var(--radius-pill); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.pk-pill-tab[aria-selected="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .pk-live, .pk-sheet-up, .pk-tip { animation: none; } }

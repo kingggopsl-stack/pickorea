@@ -1,15 +1,51 @@
 import Link from "next/link";
 import { CATEGORIES, catClass } from "@/lib/categories";
 import { copy } from "@/lib/copy";
-import { fmt } from "@/lib/format";
+import { daysLeft, fmt } from "@/lib/format";
 import type { VaultData } from "@/lib/screens";
 import { Icon } from "@/components/ui/Icon";
 import { TrackView } from "@/components/ui/TrackView";
-import { ListMenu } from "@/components/answer/ListMenu";
 import { Nickname } from "./Nickname";
+import { VaultLists, type VaultCard } from "./VaultLists";
+
+const DAY = 86400_000;
 
 /** S6 나의 취향 보관함: 프로필 + 숫자 3개 → 내 리스트(항목별 현재 전체 언급 순위) → 아직 답하지 않은 질문 2개 */
 export function Vault({ data }: { data: VaultData }) {
+  const now = Date.now();
+  const cards: VaultCard[] = data.lists.map((a) => {
+    const status = a.is_hidden
+      ? copy.vault.hiddenChip
+      : a.is_pending
+        ? copy.vault.pendingChip
+        : a.open
+          ? copy.vault.statusOpen(daysLeft(a.question.closes_at))
+          : copy.vault.statusClosed;
+    const created = new Date(a.created_at).getTime();
+    return {
+      id: a.id,
+      questionId: a.question_id,
+      catClass: catClass(a.question.category),
+      catName: CATEGORIES[a.question.category].name,
+      title: a.question.title,
+      open: a.open,
+      status,
+      closesAt: new Date(a.question.closes_at).getTime(),
+      createdAt: created,
+      meta: `${copy.vault.joined(Math.floor((now - created) / DAY))} · ${copy.vault.shared(a.shared)}`,
+      shared: a.shared,
+      items: a.ranks.map((r) => {
+        const first = r.mentions <= 1 || r.rank == null;
+        return {
+          key: r.item_id,
+          name: r.raw_text,
+          rank: first ? copy.match.firstShort : copy.match.rankN(r.rank!),
+          first,
+          count: first ? copy.vault.alone : copy.result.people(r.mentions),
+        };
+      }),
+    };
+  });
   const stats = [
     [copy.vault.stats.questions, data.stats.questions],
     [copy.vault.stats.items, data.stats.items],
@@ -46,34 +82,7 @@ export function Vault({ data }: { data: VaultData }) {
           </Link>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {data.lists.map((a) => {
-            const status = a.is_hidden ? copy.vault.hiddenChip : a.is_pending ? copy.vault.pendingChip : a.open ? copy.home.inProgress : copy.home.closed;
-            return (
-              <li key={a.id} className="flex flex-col gap-2.5 rounded-lg border border-line bg-card p-5">
-                <div className="flex items-center justify-between text-caption text-ink-muted">
-                  <span>
-                    {CATEGORIES[a.question.category].name} · {status}
-                  </span>
-                  <ListMenu answerId={a.id} editHref={a.open ? `/q/${a.question_id}?write=1` : null} />
-                </div>
-                <Link href={`/a/${a.id}`} className="text-[17px] font-bold leading-6">
-                  {a.question.title}
-                </Link>
-                <ul>
-                  {a.ranks.map((r) => (
-                    <li key={r.item_id} className="flex items-baseline justify-between gap-3 py-1.5">
-                      <span className="text-[16px] font-semibold">{r.raw_text}</span>
-                      <span className="pk-num flex-none text-caption text-ink-muted">
-                        {r.mentions <= 1 || r.rank == null ? copy.match.firstChip : copy.match.itemRankShort(r.rank)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            );
-          })}
-        </ul>
+        <VaultLists cards={cards} />
       )}
 
       {data.unanswered.length > 0 && (

@@ -11,16 +11,41 @@ export const SLOGAN = "사람들의 취향이 모이는 곳";
 export const copy = {
   // O-10 첫 방문 안내
   onboarding: {
-    kicker: "처음 오셨나요",
+    kicker: "처음 오셨나요?",
     /** 두 줄 (줄바꿈 문자에서 나눈다) */
     title: "당신이 좋아하는 것,\n다른 사람들도 좋아할까요?",
-    steps: ["하나만 적기", "남의 리스트 구경", "겹친 사람 보기"] as const,
+    steps: [
+      ["하나만 적어요", "정답 없는 질문에 떠오르는 것 하나면 충분해요"],
+      ["남의 리스트를 구경해요", "사람들이 가장 많이 적은 것도 볼 수 있어요"],
+      ["나와 겹친 사람을 확인해요", "같은 걸 고른 사람이 몇 명인지 바로 알려 드려요"],
+    ] as const,
     cta: "오늘의 질문에 답하기",
-    close: "닫기",
+    close: "먼저 둘러볼게요",
+    help: "이용 방법",
+    tip: "이용 방법은 여기서 언제든 다시 볼 수 있어요",
   },
 
   // Q-01 홈
   home: {
+    /** Q-08 실시간 참여 줄 (10명 미만이면 숫자 없이) */
+    liveFew: "지금 사람들이 고르는 중",
+    liveMany: (n: number) => `${fmt(n)}명`,
+    liveToday: (n: number) => `오늘 답변 ${fmt(n)}개`,
+    swipeHint: "옆으로 넘겨 보세요 →",
+    slots: { today: "오늘의 질문", hot: "인기 1위", new: "새 질문", closing: "마감 임박" },
+    topAnswers: "지금 많이 적힌 답: ",
+    hotTabs: { all: "전체", memory: "추억과 취향", food: "먹고 마시는", daily: "공감과 일상", shop: "소비와 브랜드", hobby: "취미와 여행" },
+    hotLive: "실시간 1위",
+    hotTopAnswer: "지금 1위 답",
+    hotCollecting: "답변 모으는 중",
+    plusToday: (n: number) => `+${fmt(n)} 오늘`,
+    hotMoreAll: "카테고리별 질문 모두 보기 →",
+    hotMore: (name: string) => `${name} 질문 모두 보기 →`,
+    hotEmpty: "이 카테고리에 진행 중인 질문이 아직 없어요",
+    resultsHint: "마감 · 결과 공개",
+    resultOpen: "결과 공개",
+    keywords: "많이 찾는 키워드",
+    keywordsHint: "이번 주",
     today: "오늘의 질문",
     popular: "지금 인기",
     popularHint: "48시간 답변 순",
@@ -112,6 +137,18 @@ export const copy = {
     seeAllArrow: "결과 전체 보기 →",
     nextQuestion: "다음 질문",
     seeResult: "결과 보기",
+    // S4 취향 티켓 (v2.3)
+    ticket: "나의 취향 티켓",
+    ticketSub: (total: number) => `답변 ${fmt(total)}개 중 내 항목을 하나 이상 함께 적었어요`,
+    ticketNo: (n: number) => `No. ${String(n).padStart(4, "0")}`,
+    myItems: "내가 적은 항목",
+    rankHeader: "전체 언급 순위",
+    rankN: (rank: number) => `${rank}위`,
+    pickedShort: (n: number) => `${fmt(n)}명이 선택`,
+    firstShort: "처음",
+    overlapUnit: "개 겹침",
+    overlapLabel: "겹친 항목",
+    otherLabel: "다른 항목",
   },
 
   // R-01 결과 탭
@@ -139,6 +176,8 @@ export const copy = {
     threads: "Threads 공유",
     threadsText: (title: string) => `${title} 내 리스트`,
     copyPrompt: "이 링크를 복사하세요",
+    saveTicket: "이 티켓 저장하기",
+    threadsShort: "Threads",
   },
 
   // P-01 보관함
@@ -154,6 +193,25 @@ export const copy = {
     delete: "삭제",
     hiddenChip: "숨겨짐",
     pendingChip: "확인 중",
+    // v2.3 상태 탭·정렬
+    filters: { all: "전체", open: "진행 중", closed: "결과 나옴" },
+    sortLabel: "정렬",
+    sorts: { recent: "최근 참여순", overlap: "많이 겹친 순", deadline: "마감 임박순" },
+    statusOpen: (left: string) => `진행 중 · ${left}`,
+    statusClosed: "결과 나옴",
+    joined: (days: number) => (days <= 0 ? "오늘 참여" : `${days}일 전 참여`),
+    shared: (n: number) => `남과 ${n}개 겹침`,
+    alone: "나 혼자",
+    noMatch: "이 조건에 맞는 리스트가 없어요",
+    seeResult: "결과 보기 →",
+  },
+
+  // T-01 질문 모음 (S8)
+  list: {
+    count: (n: number) => `질문 ${fmt(n)}개`,
+    tabs: { open: "진행 중", closed: "결과 나옴" },
+    empty: "곧 새 질문이 열려요",
+    others: "다른 카테고리",
   },
 
   // S5 답 상세

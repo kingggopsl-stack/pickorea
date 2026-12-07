@@ -51,7 +51,7 @@ test("자동완성은 1글자부터 뜬다", async ({ page }) => {
 });
 
 async function closeOnboarding(page: Page) {
-  const close = page.getByRole("button", { name: "닫기" }).first();
+  const close = page.getByRole("button", { name: "먼저 둘러볼게요" });
   if (await close.isVisible().catch(() => false)) await close.click();
 }
 
@@ -59,9 +59,21 @@ test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → �
   const mineItem = `E2E ${info.project.name} ${Date.now()}`;
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("region", { name: "처음 오셨나요" })).toBeVisible();
-  await closeOnboarding(page);
-  await expect(page.getByRole("region", { name: "처음 오셨나요" })).toHaveCount(0);
+  // O-10 첫 방문 팝업 → [먼저 둘러볼게요] → ? 말풍선 → ?로 다시 열림
+  const onboard = page.getByRole("dialog", { name: "처음 오셨나요?" });
+  await expect(onboard).toBeVisible();
+  await onboard.getByRole("button", { name: "먼저 둘러볼게요" }).click();
+  await expect(onboard).toHaveCount(0);
+  await expect(page.getByText("이용 방법은 여기서 언제든 다시 볼 수 있어요")).toBeVisible();
+  await page.getByRole("button", { name: "이용 방법" }).click();
+  await expect(onboard).toBeVisible();
+  await onboard.getByRole("button", { name: "먼저 둘러볼게요" }).click();
+
+  // 홈 v2.3: 실시간 줄, 지금 인기 카테고리 탭
+  await expect(page.getByRole("heading", { name: /사람들의 취향이/ })).toBeVisible();
+  await page.getByRole("tab", { name: "먹고 마시는" }).click();
+  await expect(page.getByRole("link", { name: "먹고 마시는 질문 모두 보기 →" })).toBeVisible();
+  await page.getByRole("tab", { name: "전체" }).click();
 
   // S1 → S3: 입력칸 1개로 시작, 닉네임 칸 없음
   await page.getByRole("link", { name: "하나만 적어도 좋아요" }).first().click();
@@ -77,11 +89,14 @@ test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → �
   // S4 취향 비교
   await expect(page.getByText(MATCH_OR_FIRST).first()).toBeVisible();
   await expect(page.getByText("당신이 처음 적었어요")).toBeVisible();
-  await expect(page.getByText(/픽커 \d{4}(으로|로) 등록됐어요/)).toBeVisible();
+  // 취향 티켓: 맨 아래 "픽커 이름 · 날짜", [이 티켓 저장하기], [이름 바꾸기]
+  const ticket = page.getByRole("article", { name: "나의 취향 티켓" });
+  await expect(ticket.getByText(/픽커 \d{4} · \d{4}\.\d{2}\.\d{2}/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "이 티켓 저장하기" })).toBeVisible();
   await page.getByRole("button", { name: "이름 바꾸기" }).click();
   await page.getByLabel("닉네임").fill("E2E봇");
   await page.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(page.getByText("E2E봇으로 등록됐어요")).toBeVisible();
+  await expect(ticket.getByText(/E2E봇 · /)).toBeVisible();
 
   // 결과 탭
   await page.getByRole("link", { name: "결과 전체 보기" }).click();
@@ -93,6 +108,9 @@ test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → �
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: "나의 취향 보관함" })).toBeVisible();
   await expect(page.getByText(mineItem)).toBeVisible();
+  await page.getByRole("tab", { name: /결과 나옴/ }).click();
+  await expect(page.getByText(mineItem)).toHaveCount(0);
+  await page.getByRole("tab", { name: /전체/ }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByText("···").click();
   await page.getByRole("button", { name: "삭제" }).click();
@@ -115,6 +133,17 @@ test("결과 탭: 답변이 많은 질문은 TOP 10·집계 기준이 보인다"
   await page.waitForLoadState("networkidle");
   await expect(page.getByText("가장 많이 언급된 항목 TOP 10").first()).toBeVisible();
   await expect(page.getByText(/Pickorea 참여자 답변 집계/)).toBeVisible();
+});
+
+test("질문 모음(S8): 카테고리·전체 목록과 상태 탭", async ({ page }) => {
+  await page.goto("/c/all");
+  await expect(page.getByRole("heading", { name: "전체 질문" })).toBeVisible();
+  await page.getByRole("link", { name: /결과 나옴/ }).click();
+  await expect(page).toHaveURL(/s=closed/);
+  await page.goto("/c/food");
+  await expect(page.getByRole("heading", { name: "먹고 마시는 일상" })).toBeVisible();
+  await page.goto("/c/nope");
+  await expect(page.getByText("찾는 페이지가 없어요")).toBeVisible();
 });
 
 test("링크 미리보기·결과 카드 이미지가 만들어진다", async ({ request }) => {

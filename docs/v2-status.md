@@ -13,6 +13,23 @@
 - 되돌리기: Production env 를 `public` 으로 + main 되돌림 → v1 (public 데이터는 그대로)
 - 주의: Vercel 프로젝트의 Git 자동 배포가 꺼져 있다(`createDeployments: disabled`). main 푸시만으로는 운영 배포가 안 됨
 
+## 0-1. v2.3 반영 (2026-12-07)
+
+인계 문서가 v2.3으로 바뀜([v2.3] > [v2.2]). 결정: 오늘의 질문은 `questions.featured_on`(날짜) 지정, 없으면 가장 최근에 열린 질문 / 티켓 저장은 기존 리스트 카드(`/a/[id]/card`)를 티켓 모양으로 교체 / 주제 태그는 `question_topics` 로 옮기고 초기 태그 14개를 질문 제목으로 연결(`build.mjs` 의 `TOPIC_MAP`, 운영에서 Supabase 표로 수정).
+
+| 영역 | 한 일 |
+| --- | --- |
+| 홈 | 슬로건 h1 + 실시간 참여 줄(10명 미만이면 숫자 없음) → 캐러셀 4슬롯(오늘의 질문·인기 1위 24h·새 질문·마감 임박 24h, 겹치면 다음 후보) → 결과 알림 → 지금 인기(카테고리 탭, 1위 큰 카드 "+n 오늘", 2~5위 판, 모두 보기 → S8, 협찬 제외) → 결과 나온 질문(흰 카드 가로) → 많이 찾는 키워드(상위 3개 검정) |
+| 첫 방문 | 검정 카드 → 바텀시트 팝업, [먼저 둘러볼게요] 후 ? 말풍선 1회, ?로 다시 열기 |
+| S4 | 취향 티켓(No. = 질문 내 몇 번째 답, 84px 겹친 사람, 절취선, 내 항목 순위·막대, 이름·날짜) + [이 티켓 저장하기][링크 복사][Threads][이름 바꾸기], 겹친 답 카드 = 왼쪽 개수 + 겹친/다른 항목 칩 |
+| S6 | 상태 탭(전체·진행 중·결과 나옴) + 정렬(최근 참여·많이 겹친·마감 임박), 표 카드, "n일 전 참여 · 남과 n개 겹침"(남과 겹침 = 내 항목 중 2명 이상 적은 항목 수), ··· 메뉴(수정·삭제)는 유지 |
+| S8 | 신규 `/c/[id]`, `/t/[slug]` |
+| 삭제 | 새 질문 섹션, 홈 인기 답 카드 섞기(`listPopularAnswers`), FeatureCard, 첫 방문 검정 카드, S4 레드 테두리 카드, `ListShareActions`. 카테고리 타일 영역·`category_counts` 는 만들지 않음 |
+| DB | `20261207000001_v23.sql`: featured_on, question_topics(+RLS), answers(question_id, created_at) 인덱스, `kst_today_start`·`live_stats`·`today_answer_counts`·`topic_trends`. 운영 beta 에는 `supabase/beta/beta_v23.sql` (추가만, 두 번 실행해도 됨, PGlite 로 확인) |
+| 이벤트 | onboarding_cta, help_open, carousel_swipe/click, hot_click, hot_tab_click, live_line_view, result_rail_click, keyword_click, list_view, vault_filter, vault_sort, ticket_save |
+
+E2E 는 이제 로컬도 운영 DB(beta)를 읽으므로 쓰기 테스트(답 등록·삭제)는 돌리지 않았다. 읽기 테스트(자동완성·결과 탭·S8·이미지)만 통과 확인.
+
 ## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
 
 | # | 인계 문서 | 기존 DB | 처리 |

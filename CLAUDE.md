@@ -2,7 +2,7 @@
 
 정답 없는 질문에 사람들이 리스트(항목 1~5개)를 적고, 남의 리스트를 구경하고, 많이 언급된 항목의 순위를 보는 모바일 웹 서비스. MVP(P0) 개발 중. 개발 계획은 `docs/dev-plan.md`.
 
-**v2 개선판 (브랜치 `v2-ab`)**: 기준 문서는 `docs/pickorea-v2-local-handoff.md`, 진행 상황·결정은 `docs/v2-status.md`. 화면은 **1안**(UI 시안 v2.1 맨 윗줄, 정적 카드) 하나로 간다. 3안(C, 티켓·밀어서 발권) A/B 는 보류했고 그 상태는 태그 `v2-ab-c-hold` 에 있다. 아래 v1 설명 중 v2에서 바뀐 것은 `docs/v2-status.md` 가 우선한다.
+**v2 개선판 (브랜치 `v2-ab`)**: 기준 문서는 `docs/pickorea-v2-local-handoff.md`, 진행 상황·결정은 `docs/v2-status.md`. 화면은 **1안** 하나로 가고, 기준은 인계 문서 **v2.3**(시안 캔버스 맨 아랫줄 "1안 수정 2차")이다. 2026-12-07부터 운영(www.fly.or.kr)이 v2이고 DB 는 `beta` 스키마다. 3안(C, 티켓·밀어서 발권) A/B 는 보류했고 그 상태는 태그 `v2-ab-c-hold` 에 있다. 아래 v1 설명 중 v2에서 바뀐 것은 `docs/v2-status.md` 가 우선한다.
 
 ## 개발
 
@@ -29,7 +29,9 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 - 화면: `src/components/screens/*`. 페이지는 로더 결과를 화면 컴포넌트에 넘기기만 한다
 - 로더는 DB 왕복을 줄인다: 서로 기다릴 필요 없는 읽기는 `Promise.all` 한 번에. 서버 함수 지역은 Supabase(서울)와 같은 `icn1` (`vercel.json`)
 - DB 스키마는 `NEXT_PUBLIC_DB_SCHEMA`(public | beta)로 고른다 (`supabase/beta/README.md`)
-- 라우트 변경: 결과 탭 `/q/[id]/result`(옛 `/top` 은 영구 이동), 결과 카드 `/q/[id]/result-card`
+- 라우트 변경: 결과 탭 `/q/[id]/result`(옛 `/top` 은 영구 이동), 결과 카드 `/q/[id]/result-card`, 질문 모음(S8) `/c/[category|all]`·`/t/[topic slug]` (`?s=closed` = 결과 나옴 탭). `/a/[id]/card` 는 v2.3부터 취향 티켓 이미지
+- 홈 v2.3 읽기(실시간 줄 `live_stats`, `today_answer_counts`, 키워드 `topic_trends`, 오늘의 질문 `questions.featured_on`)는 실패해도 홈이 뜨게 `queries.ts` 에서 기본값으로 넘긴다
+- 운영 DB(beta) 변경은 `supabase/beta/build.mjs` 가 만드는 추가분 SQL(`beta_v23.sql` 등)을 SQL Editor 에서 실행한다. `beta_refresh.sql` 은 운영 데이터를 지우므로 쓰지 않는다
 - 금지 문구는 `tests/unit/copy.test.ts` 가 화면 코드 전체에서 찾는다
 
 **지킬 것**
