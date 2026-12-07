@@ -15,16 +15,24 @@ import {
   likedByMe,
   listAnswers,
   listMyAnswers,
-  listPopularAnswers,
+  answerSeq,
+  featuredQuestionId,
   listQuestions,
+  liveStats,
+  todayCounts,
+  topicTrends,
+  topicWithQuestions,
   myItemRanks,
   myItemsByQuestion,
   myMatches,
   recentCounts,
   vaultStats,
   type AnswerSort,
+  type LiveStats,
   type MyAnswerWithQuestion,
+  type TopicTrend,
 } from "@/lib/data/queries";
+import { CATEGORIES, CATEGORY_IDS, type CategoryId } from "@/lib/categories";
 import { isOpen, type Answer, type ItemRank, type Match, type MyAnswer, type Question, type RankRow } from "@/lib/data/types";
 import { readDeviceId } from "@/lib/device";
 import { TOP_MIN_ANSWERS } from "@/lib/format";
@@ -41,36 +49,46 @@ export type QuestionSummary = {
   open: boolean;
 };
 
-export type FeedEntry = { kind: "question"; q: QuestionSummary } | { kind: "answer"; answer: Answer; question: Question; overlap: number };
-
 function overlapCount(items: Answer["items"], mine: Set<number> | undefined): number {
   if (!mine || mine.size === 0) return 0;
   return items.filter((i) => i.item_id != null && mine.has(i.item_id)).length;
 }
 
-// ── S1 홈 ───────────────────────────────────────────────
+// ── S1 홈 (v2.3) ────────────────────────────────────────
+
+export type CarouselSlot = "today" | "hot" | "new" | "closing";
+export type HotEntry = { s: QuestionSummary; today: number };
+export type HotTab = "all" | CategoryId;
 
 export type HomeData = {
-  today: QuestionSummary | null;
-  popular: FeedEntry[];
-  fresh: QuestionSummary[];
+  live: LiveStats | null;
+  /** 캐러셀: 오늘의 질문 / 인기 1위 / 새 질문 / 마감 임박 (후보가 없으면 그 슬롯 생략) */
+  carousel: { slot: CarouselSlot; s: QuestionSummary }[];
+  /** 지금 인기: 탭별 5개 (48시간 답변 순, 협찬 질문 제외) */
+  hot: Record<HotTab, HotEntry[]>;
   results: QuestionSummary[];
+  keywords: TopicTrend[];
   /** 재방문자: 내가 답한 질문 중 결과가 공개된 것 1개 */
   resultReady: QuestionSummary | null;
   isReturning: boolean;
 };
 
+const HOUR = 3600_000;
+
 export async function loadHome(): Promise<HomeData> {
   const [questions, deviceId] = await Promise.all([listQuestions(), readDeviceId()]);
   const ids = questions.map((q) => q.id);
   const now = Date.now();
-  const openIds = questions.filter((q) => isOpen(q, now)).map((q) => q.id);
   // 서로 기다릴 필요 없는 읽기는 한 번에 (DB 왕복 횟수 = 화면 대기 시간)
-  const [counts, recent, mineItems, popularAnswers] = await Promise.all([
+  const [counts, recent48, recent24, today, mineItems, featuredId, live, keywords] = await Promise.all([
     answerCounts(ids),
     recentCounts(48),
+    recentCounts(24),
+    todayCounts(),
     myItemsByQuestion(deviceId),
-    listPopularAnswers(openIds, 3),
+    featuredQuestionId(),
+    liveStats(),
+    topicTrends(10),
   ]);
   const count = (id: number) => counts.get(id) ?? 0;
   const resultIds = ids.filter((id) => count(id) >= TOP_MIN_ANSWERS);
@@ -84,32 +102,92 @@ export async function loadHome(): Promise<HomeData> {
     open: isOpen(q, now),
   });
   const all = questions.map(summary);
-  const open = all.filter((s) => s.open);
+  const open = all.filter((s) => s.open); // 최근 공개 순
   const closed = all.filter((s) => !s.open);
-  const [today, ...rest] = open;
 
-  // 지금 인기: 48시간 답변 수 순. 인기 답 카드를 사이사이 섞는다
-  const popularQs = [...rest].sort((a, b) => (recent.get(b.question.id) ?? 0) - (recent.get(a.question.id) ?? 0)).slice(0, 6);
-  const qById = new Map(questions.map((q) => [q.id, q]));
-  const popular: FeedEntry[] = [];
-  popularQs.forEach((q, i) => {
-    popular.push({ kind: "question", q });
-    const a = popularAnswers[i];
-    if (i % 2 === 1 && a) popular.push({ kind: "answer", answer: a, question: qById.get(a.question_id)!, overlap: overlapCount(a.items, mineItems.get(a.question_id)) });
-  });
+  // 캐러셀: 같은 질문이 겹치면 다음 후보
+  const used = new Set<number>();
+  const carousel: HomeData["carousel"] = [];
+  const take = (slot: CarouselSlot, cands: QuestionSummary[]) => {
+    const s = cands.find((c) => !used.has(c.question.id));
+    if (s) {
+      used.add(s.question.id);
+      carousel.push({ slot, s });
+    }
+  };
+  take("today", [...open.filter((s) => s.question.id === featuredId), ...open]);
+  take("hot", [...open].filter((s) => (recent24.get(s.question.id) ?? 0) > 0).sort((a, b) => (recent24.get(b.question.id) ?? 0) - (recent24.get(a.question.id) ?? 0)));
+  take("new", open);
+  take(
+    "closing",
+    open
+      .filter((s) => new Date(s.question.closes_at).getTime() - now <= 24 * HOUR)
+      .sort((a, b) => new Date(a.question.closes_at).getTime() - new Date(b.question.closes_at).getTime()),
+  );
 
-  const popularIds = new Set(popularQs.map((s) => s.question.id));
-  const fresh = rest.filter((s) => !popularIds.has(s.question.id)).slice(0, 6);
-  const results = closed.filter((s) => s.count >= TOP_MIN_ANSWERS).slice(0, 6);
-  const resultReady = all.find((s) => s.participated && s.count >= TOP_MIN_ANSWERS && s.question.id !== today?.question.id) ?? null;
+  // 지금 인기: 48시간 답변 수 순 (같으면 전체 답변 수), 협찬 질문은 넣지 않는다
+  const ranked = open
+    .filter((s) => !s.question.is_sponsored)
+    .sort((a, b) => (recent48.get(b.question.id) ?? 0) - (recent48.get(a.question.id) ?? 0) || b.count - a.count)
+    .map((s) => ({ s, today: today.get(s.question.id) ?? 0 }));
+  const hot = { all: ranked.slice(0, 5) } as HomeData["hot"];
+  for (const c of CATEGORY_IDS) hot[c] = ranked.filter((e) => e.s.question.category === c).slice(0, 5);
 
+  const results = closed.filter((s) => s.count >= TOP_MIN_ANSWERS && s.top.length > 0).slice(0, 6);
+  const resultReady = all.find((s) => s.participated && !s.open && s.count >= TOP_MIN_ANSWERS) ?? null;
+
+  return { live, carousel, hot, results, keywords, resultReady, isReturning: mineItems.size > 0 };
+}
+
+// ── S8 질문 모음 ────────────────────────────────────────
+
+export type ListStatus = "open" | "closed";
+export type QuestionListData = {
+  /** 카테고리 id 또는 "all", 주제면 topic slug */
+  kind: "category" | "topic";
+  key: string;
+  name: string;
+  status: ListStatus;
+  counts: Record<ListStatus, number>;
+  items: QuestionSummary[];
+};
+
+export async function loadQuestionList(kind: "category" | "topic", key: string, status: ListStatus): Promise<QuestionListData | null> {
+  const [questions, deviceId, topic] = await Promise.all([
+    listQuestions(200),
+    readDeviceId(),
+    kind === "topic" ? topicWithQuestions(key) : Promise.resolve(null),
+  ]);
+  let name: string;
+  let picked: Question[];
+  if (kind === "topic") {
+    if (!topic) return null;
+    const set = new Set(topic.questionIds);
+    name = `#${topic.name}`;
+    picked = questions.filter((q) => set.has(q.id));
+  } else if (key === "all") {
+    name = "전체 질문";
+    picked = questions;
+  } else if ((CATEGORY_IDS as readonly string[]).includes(key)) {
+    name = CATEGORIES[key as CategoryId].name;
+    picked = questions.filter((q) => q.category === key);
+  } else return null;
+
+  const now = Date.now();
+  const ids = picked.map((q) => q.id);
+  const [counts, mine] = await Promise.all([answerCounts(ids), myItemsByQuestion(deviceId)]);
+  const inTab = picked.filter((q) => (status === "open" ? isOpen(q, now) : !isOpen(q, now) && new Date(q.opens_at).getTime() <= now));
+  const tops = new Map<number, RankRow[]>(
+    await Promise.all(inTab.filter((q) => (counts.get(q.id) ?? 0) >= TOP_MIN_ANSWERS).map(async (q) => [q.id, await getTop(q.id, 2)] as const)),
+  );
+  const openCount = picked.filter((q) => isOpen(q, now)).length;
   return {
-    today: today ?? null,
-    popular,
-    fresh,
-    results,
-    resultReady,
-    isReturning: mineItems.size > 0,
+    kind,
+    key,
+    name,
+    status,
+    counts: { open: openCount, closed: picked.length - openCount },
+    items: inTab.map((q) => ({ question: q, count: counts.get(q.id) ?? 0, top: tops.get(q.id) ?? [], participated: mine.has(q.id), open: isOpen(q, now) })),
   };
 }
 
@@ -199,6 +277,10 @@ export type DoneData = {
   matches: { total: number; top: Match[] } | null;
   nickname: string;
   nicknameCustom: boolean;
+  /** 티켓 번호: 이 질문의 몇 번째 답 */
+  seq: number;
+  /** 1위 항목의 언급 수 (내 항목 막대의 기준) */
+  topMentions: number;
   edited: boolean;
   next: Question | null;
 };
@@ -216,9 +298,11 @@ export async function loadDone(id: number, edited: boolean): Promise<DoneData | 
   if (!question) return "no-question";
   if (!myAnswer) return "no-answer";
   const visible = !myAnswer.is_hidden && !myAnswer.is_pending;
-  const [ranks, matches] = await Promise.all([
+  const [ranks, matches, seq, top1] = await Promise.all([
     myItemRanks(myAnswer.id),
     visible && count >= MATCH_MIN_ANSWERS ? myMatches(myAnswer.id, 3) : Promise.resolve(null),
+    visible ? answerSeq(id, myAnswer.created_at) : Promise.resolve(0),
+    getTop(id, 1),
   ]);
   const next = questions.find((q) => q.id !== id && isOpen(q) && !mineItems.has(q.id)) ?? null;
   return {
@@ -229,6 +313,8 @@ export async function loadDone(id: number, edited: boolean): Promise<DoneData | 
     matches,
     nickname: device?.nickname ?? myAnswer.nickname,
     nicknameCustom: device?.nickname_custom ?? false,
+    seq,
+    topMentions: top1[0]?.mentions ?? 0,
     edited,
     next,
   };
@@ -239,7 +325,8 @@ export async function loadDone(id: number, edited: boolean): Promise<DoneData | 
 export type VaultData = {
   nickname: string | null;
   stats: { questions: number; items: number; shared: number };
-  lists: (MyAnswerWithQuestion & { ranks: ItemRank[]; open: boolean })[];
+  /** shared = 내 항목 중 남도 적은 항목 수 */
+  lists: (MyAnswerWithQuestion & { ranks: ItemRank[]; open: boolean; shared: number })[];
   unanswered: QuestionSummary[];
 };
 
@@ -249,7 +336,12 @@ export async function loadVault(): Promise<VaultData> {
   const answered = new Set(answers.map((a) => a.question_id));
   const candidates = questions.filter((q) => isOpen(q) && !answered.has(q.id)).slice(0, 2);
   const [lists, counts] = await Promise.all([
-    Promise.all(answers.slice(0, 30).map(async (a) => ({ ...a, ranks: await myItemRanks(a.id), open: isOpen(a.question) }))),
+    Promise.all(
+      answers.slice(0, 30).map(async (a) => {
+        const ranks = await myItemRanks(a.id);
+        return { ...a, ranks, open: isOpen(a.question), shared: ranks.filter((r) => r.mentions >= 2).length };
+      }),
+    ),
     answerCounts(candidates.map((q) => q.id)),
   ]);
   return {

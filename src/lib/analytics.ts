@@ -24,7 +24,21 @@ export type EventName =
   | "link_copy"
   | "threads_share"
   | "vault_view"
-  | "nickname_set";
+  | "nickname_set"
+  // v2.2·v2.3 홈 탐색
+  | "onboarding_cta"
+  | "help_open"
+  | "carousel_swipe"
+  | "carousel_click"
+  | "hot_click"
+  | "hot_tab_click"
+  | "live_line_view"
+  | "result_rail_click"
+  | "keyword_click"
+  | "list_view"
+  | "vault_filter"
+  | "vault_sort"
+  | "ticket_save";
 
 type Params = Record<string, string | number | boolean | undefined>;
 type Gtag = (cmd: "event" | "set", name: string | Params, params?: Params) => void;
