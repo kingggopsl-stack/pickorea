@@ -44,7 +44,7 @@ E2E 는 이제 로컬도 운영 DB(beta)를 읽으므로 쓰기 테스트(답 �
 | 다른 말·줄임말 (아아/아이스 아메리카노) | 운영자 병합 (merge_candidates) |
 | 표시 이름 | answer_items 가 바뀔 때마다 그 항목에서 가장 많이 쓰인 원문(같으면 먼저 쓴 것). `items.display_locked = true` 면 고정 |
 
-DB: `20261207000002_similar_display.sql` (`edit_distance`, `hangul_jamo`, `item_closeness`, find_similar_item·queue_merge_candidates 교체, refresh_display_name + answer_items 트리거). 트리거·검토 목록은 실패해도 답 등록을 막지 않게 예외를 삼킨다. 운영 beta 는 `beta_similar.sql`. 이 PC 메모리 부족으로 PGlite 검증을 못 해, 실행 후 운영 DB 에서 읽기 호출로 확인한다. 규칙 표본 검사(JS 동등 구현): 오타 10쌍 모두 잡힘, 따로여야 할 22쌍 중 치즈볼/치즈롤만 추천됨.
+DB: `20261207000002_similar_display.sql` (`edit_distance`, `hangul_jamo`, `item_closeness`, find_similar_item·queue_merge_candidates 교체, refresh_display_name + answer_items 트리거). 트리거·검토 목록은 실패해도 답 등록을 막지 않게 예외를 삼킨다. 운영 beta 는 `beta_similar.sql`. 2026-12-07 운영 beta 에 실행. 읽기 호출로 확인: 김치젼 → 김치전 추천(0.88), 떡볶이/떡뽁이 0.75, 피자/비자 0, 사이트 정상. 답 등록 시 트리거는 운영 쓰기가 필요해 아직 미확인(실패해도 등록은 막지 않음). 규칙 표본 검사(JS 동등 구현): 오타 10쌍 모두 잡힘, 따로여야 할 22쌍 중 치즈볼/치즈롤만 추천됨.
 
 ## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
 
