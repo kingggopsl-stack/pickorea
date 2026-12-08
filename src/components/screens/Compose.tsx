@@ -68,7 +68,11 @@ function Sheet({ question, myAnswer }: Props) {
             onRemove={() => c.removeItem(i)}
           />
         ))}
-        {c.error?.field === "items" && <p className="pk-hint is-error -mt-2">{c.error.message}</p>}
+        {c.error?.field === "items" ? (
+          <p className="pk-hint is-error -mt-2">{c.error.message}</p>
+        ) : (
+          <p className="-mt-2 text-caption text-ink-muted">{copy.compose.spacingHint}</p>
+        )}
 
         <div className="grid grid-cols-2 gap-2">
           {c.items.length < c.max && (

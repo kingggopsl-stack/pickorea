@@ -85,6 +85,7 @@ export const copy = {
     lead: "하나만 적어도 좋아요. 최대 5개까지",
     leadMax: (max: number) => `하나만 적어도 좋아요. 최대 ${max}개까지`,
     itemsLabel: "항목",
+    spacingHint: "띄어쓰기가 달라도 같은 항목으로 모여요 · 목록에 있으면 골라 주세요",
     addItem: "항목 추가",
     addNote: "한마디 남기기",
     notePlaceholder: "이 리스트에 붙일 한 줄",

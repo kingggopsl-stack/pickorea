@@ -46,6 +46,8 @@ E2E 는 이제 로컬도 운영 DB(beta)를 읽으므로 쓰기 테스트(답 �
 
 DB: `20261207000002_similar_display.sql` (`edit_distance`, `hangul_jamo`, `item_closeness`, find_similar_item·queue_merge_candidates 교체, refresh_display_name + answer_items 트리거). 트리거·검토 목록은 실패해도 답 등록을 막지 않게 예외를 삼킨다. 운영 beta 는 `beta_similar.sql`. 2026-12-07 운영 beta 에 실행. 읽기 호출로 확인: 김치젼 → 김치전 추천(0.88), 떡볶이/떡뽁이 0.75, 피자/비자 0, 사이트 정상. 답 등록 시 트리거는 운영 쓰기가 필요해 아직 미확인(실패해도 등록은 막지 않음). 규칙 표본 검사(JS 동등 구현): 오타 10쌍 모두 잡힘, 따로여야 할 22쌍 중 치즈볼/치즈롤만 추천됨.
 
+후속 (2026-12-08): 작성 시트 항목 칸 아래 안내 한 줄 `copy.compose.spacingHint`("띄어쓰기가 달라도 같은 항목으로 모여요 · 목록에 있으면 골라 주세요", 오류가 있으면 오류 문구가 대신 보임). 운영자 기준 문서 `docs/merge-guide.md`. 운영 읽기 점검: 항목 63개 중 표기가 여럿인 것 4개(모두 정리값 같음), 소문자로 바뀐 이름은 `ditto - newjeans` 1개 → `supabase/beta/beta_fix_names.sql` 로 `Ditto - NewJeans` 고정. 병합 검토 목록은 비어 있음.
+
 ## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
 
 | # | 인계 문서 | 기존 DB | 처리 |

@@ -46,6 +46,7 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 | 경로 | 내용 |
 | --- | --- |
 | `docs/spec.md` | **기획·디자인 결정사항 (단일 기준 문서)**. Part 1 기획(범위, 정책, 집계, 데이터·기술, 일정), Part 2 디자인(원칙, 토큰, 컴포넌트, 공유 이미지). 결정에 의문이 생기면 여기부터 본다 |
+| `docs/merge-guide.md` | 항목 병합(merge_candidates)·표시 이름 고정(display_locked) 운영 기준 |
 | `design/index.html` | 모든 화면 시안을 원래 크기로 한 페이지에 모아 보기 |
 | `design/*.html` | 화면별 정적 시안 (아래 화면 목록) |
 | `design/pk-tokens.css` | 토큰 CSS 변수(라이트 테마) + `@font-face` + 시안용 보조 클래스(`pk-icon-btn`, `pk-tab`, `pk-seg`) |
