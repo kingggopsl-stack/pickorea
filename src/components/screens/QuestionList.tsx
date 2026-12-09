@@ -11,7 +11,7 @@ export function QuestionList({ data }: { data: QuestionListData }) {
   const base = data.kind === "topic" ? `/t/${data.key}` : `/c/${data.key}`;
   const total = data.counts.open + data.counts.closed;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col gap-3 px-4 pb-10">
+    <div className="mx-auto flex max-w-[480px] flex-col gap-3 px-4">
       <TrackView event="list_view" params={{ [data.kind]: data.key, status: data.status }} />
       <header className="grid h-14 grid-cols-[44px_1fr_44px] items-center">
         <Link className="pk-icon-btn" href="/" aria-label="뒤로">

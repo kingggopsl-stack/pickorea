@@ -10,7 +10,7 @@ import { VaultLists, type VaultCard } from "./VaultLists";
 
 const DAY = 86400_000;
 
-/** S6 나의 취향 보관함: 프로필 + 숫자 3개 → 내 리스트(항목별 현재 전체 언급 순위) → 아직 답하지 않은 질문 2개 */
+/** S6 내 페이지 (v2.4, 옛 나의 취향 보관함): 프로필 + 숫자 3개 → 내 리스트(항목별 현재 전체 언급 순위) → 아직 답하지 않은 질문 2개 */
 export function Vault({ data }: { data: VaultData }) {
   const now = Date.now();
   const cards: VaultCard[] = data.lists.map((a) => {
@@ -52,13 +52,13 @@ export function Vault({ data }: { data: VaultData }) {
     [copy.vault.stats.shared, data.stats.shared],
   ] as const;
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col gap-3 px-4 pb-10">
+    <div className="mx-auto flex max-w-[480px] flex-col gap-3 px-4">
       <TrackView event="vault_view" params={{ lists: data.lists.length }} />
-      <header className="grid h-14 grid-cols-[44px_1fr_44px] items-center">
-        <Link className="pk-icon-btn" href="/" aria-label="뒤로">
-          <Icon name="back" />
+      <header className="-mr-2 flex h-14 items-center justify-between">
+        <h1 className="text-[22px] leading-7 font-extrabold tracking-[-0.02em]">{copy.me.title}</h1>
+        <Link className="pk-icon-btn" href="/me/settings" aria-label={copy.me.settings}>
+          <Icon name="gear" size={22} />
         </Link>
-        <h1 className="text-center text-label !font-bold">{copy.vault.title}</h1>
       </header>
 
       <section className="flex flex-col gap-4 rounded-lg border border-line bg-card p-6" aria-label="프로필">

@@ -11,6 +11,9 @@
   --shop-soft: #FFF0B3; --shop: #E3A600;
   --hobby-soft: #E2DAFF; --hobby: #6E56F5;
   --focus: #3D6BF2;
+  /* v2.4 캐릭터(픽키·다섯 친구) 색과 소개 띠 점선. 캐릭터 그림에만 쓴다 */
+  --friend-memory: #7FA2FF; --friend-food: #FF9A5C; --friend-daily: #5FD9AE; --friend-shop: #FFC933; --friend-hobby: #A897FF;
+  --cheek: #FF9E94; --cheek-strong: #FF6B5E; --line-dashed: #CFC9BC;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
 }
 

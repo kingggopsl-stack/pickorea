@@ -5,7 +5,7 @@ import { LIMITS } from "@/lib/validation";
 import { useNickname } from "@/hooks/useNickname";
 
 /** A-02 "픽커 2481로 등록됐어요 [이름 바꾸기]" */
-export function Nickname({ initial, mode = "registered", note }: { initial: string; mode?: "registered" | "profile"; note?: string }) {
+export function Nickname({ initial, mode = "registered", note }: { initial: string; mode?: "registered" | "profile" | "setting"; note?: string }) {
   const n = useNickname(initial);
   if (n.editing) {
     return (
@@ -39,7 +39,12 @@ export function Nickname({ initial, mode = "registered", note }: { initial: stri
   }
   return (
     <div className="flex items-center justify-between gap-3">
-      {mode === "profile" ? (
+      {mode === "setting" ? (
+        <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
+          <span className="text-body-lg">{copy.settings.nickname}</span>
+          <span className="truncate text-[15px] text-ink-muted">{n.name}</span>
+        </span>
+      ) : mode === "profile" ? (
         <span className="flex min-w-0 flex-1 items-center gap-2.5">
           <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-pill bg-card-sunken text-[16px] font-extrabold" aria-hidden="true">
             {Array.from(n.name)[0]}

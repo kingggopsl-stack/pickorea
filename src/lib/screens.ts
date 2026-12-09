@@ -350,6 +350,13 @@ export async function loadVault(): Promise<VaultData> {
   };
 }
 
+// ── 설정 (v2.4) ─────────────────────────────────────────
+
+export async function loadSettings(): Promise<{ nickname: string | null }> {
+  const device = await getMyDevice(await readDeviceId());
+  return { nickname: device?.nickname ?? null };
+}
+
 // ── S10 결과 목록 (v2.4) ─────────────────────────────────
 
 export type ResultChip = "mine" | "all";

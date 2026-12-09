@@ -5,12 +5,13 @@ import { useEffect, useRef } from "react";
 import { copy } from "@/lib/copy";
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { Icon } from "@/components/ui/Icon";
+import { HelpSheet } from "./HelpSheet";
 
 const STEP_BG = ["pk-cat-memory", "pk-cat-food", "pk-cat-daily"];
 
-/** O-10 헤더 ? 버튼 + 첫 방문 팝업(바텀시트) + 닫은 뒤 말풍선 1회 */
+/** O-10 헤더 ? 버튼 + 첫 방문 팝업(바텀시트) + 닫은 뒤 말풍선 1회. ?는 이용 방법 시트(v2.4)를 연다 */
 export function HelpOnboarding({ ctaHref }: { ctaHref?: string }) {
-  const { show, tip, dismiss, open } = useOnboarding();
+  const { show, tip, help, dismiss, open, closeHelp } = useOnboarding();
   const ctaRef = useRef<HTMLAnchorElement>(null);
   const [l1, l2] = copy.onboarding.title.split("\n");
 
@@ -38,6 +39,8 @@ export function HelpOnboarding({ ctaHref }: { ctaHref?: string }) {
           </span>
         )}
       </span>
+
+      {help && <HelpSheet onClose={closeHelp} />}
 
       {show && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40" onClick={() => dismiss("close")}>
