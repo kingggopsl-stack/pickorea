@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { copy } from "@/lib/copy";
-import { track } from "@/lib/analytics";
+import { LIST_FILTERS, LIST_SORTS, type ListFilter, type ListSort } from "@/lib/subnav";
+import { SubnavLine } from "@/components/ui/SubnavLine";
 import { ListMenu } from "@/components/answer/ListMenu";
 
 export type VaultCard = {
@@ -22,14 +22,19 @@ export type VaultCard = {
   items: { key: number; name: string; rank: string; first: boolean; count: string }[];
 };
 
-type Filter = "all" | "open" | "closed";
-type Sort = "recent" | "overlap" | "deadline";
-
-/** P-01 (v2.3) 내 리스트: 상태 탭(전체·진행 중·결과 나옴) + 정렬 → 리스트 카드(표) */
-export function VaultLists({ cards }: { cards: VaultCard[] }) {
-  const [f, setF] = useState<Filter>("all");
-  const [s, setS] = useState<Sort>("recent");
-  const counts = { all: cards.length, open: cards.filter((c) => c.open).length, closed: cards.filter((c) => !c.open).length };
+/** P-01 내 리스트 (v2.4): 상태(전체·진행 중·결과 나옴)·정렬은 칩 아래 작은 글자 줄 → 리스트 카드(표) */
+export function VaultLists({
+  cards,
+  filter: f,
+  sort: s,
+  onChange,
+}: {
+  cards: VaultCard[];
+  filter: ListFilter;
+  sort: ListSort;
+  onChange: (next: { s: ListFilter; sort: ListSort }) => void;
+}) {
+  const M = copy.subnav.me;
   let shown = cards.filter((c) => f === "all" || (f === "open" ? c.open : !c.open));
   shown = [...shown].sort((a, b) =>
     s === "overlap"
@@ -40,35 +45,22 @@ export function VaultLists({ cards }: { cards: VaultCard[] }) {
   );
   return (
     <>
-      <div className="rounded-[16px] border border-line bg-card p-1.5">
-        <div role="tablist" aria-label="상태" className="grid grid-cols-3 gap-1">
-          {(["all", "open", "closed"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={k === f}
-              onClick={() => (setF(k), track("vault_filter", { status: k }))}
-              className={`h-10 rounded-md text-[14px] font-bold ${k === f ? "bg-ink text-on-ink" : "text-ink-muted"}`}
-            >
-              {copy.vault.filters[k]} {counts[k]}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="-mt-0.5 flex items-center gap-1.5">
-        <span className="mr-0.5 text-[12px] font-bold text-ink-muted">{copy.vault.sortLabel}</span>
-        {(["recent", "overlap", "deadline"] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={k === s}
-            onClick={() => (setS(k), track("vault_sort", { sort: k }))}
-            className={`h-8 rounded-pill border px-2.5 text-[12px] font-bold ${k === s ? "border-ink bg-card text-ink" : "border-transparent text-ink-muted"}`}
-          >
-            {copy.vault.sorts[k]}
-          </button>
-        ))}
+      <div className="-mx-4 -mt-1">
+        <SubnavLine
+          tab="me"
+          left={{
+            label: M.statusLabel,
+            options: LIST_FILTERS.map((id) => ({ id, label: copy.vault.filters[id] })),
+            selected: f,
+            onSelect: (next) => onChange({ s: next, sort: s }),
+          }}
+          right={{
+            label: M.sortLabel,
+            options: LIST_SORTS.map((id) => ({ id, label: M.sorts[id] })),
+            selected: s,
+            onSelect: (next) => onChange({ s: f, sort: next }),
+          }}
+        />
       </div>
 
       {shown.length === 0 ? (

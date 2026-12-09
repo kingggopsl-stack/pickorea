@@ -180,7 +180,6 @@ export const copy = {
   // P-01 보관함
   vault: {
     title: "나의 취향 보관함",
-    deviceNote: "이 기기에 저장돼요 · 로그인은 곧 열려요",
     stats: { questions: "참여 질문", items: "적은 항목", shared: "겹친 취향" },
     myLists: "내 리스트",
     unanswered: "아직 답하지 않은 질문",
@@ -192,8 +191,6 @@ export const copy = {
     pendingChip: "확인 중",
     // v2.3 상태 탭·정렬
     filters: { all: "전체", open: "진행 중", closed: "결과 나옴" },
-    sortLabel: "정렬",
-    sorts: { recent: "최근 참여순", overlap: "많이 겹친 순", deadline: "마감 임박순" },
     statusOpen: (left: string) => `진행 중 · ${left}`,
     statusClosed: "결과 나옴",
     joined: (days: number) => (days <= 0 ? "오늘 참여" : `${days}일 전 참여`),

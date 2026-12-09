@@ -36,6 +36,7 @@ import { CATEGORIES, CATEGORY_IDS, type CategoryId } from "@/lib/categories";
 import { isOpen, type Answer, type ItemRank, type Match, type MyAnswer, type Question, type RankRow } from "@/lib/data/types";
 import { readDeviceId } from "@/lib/device";
 import { TOP_MIN_ANSWERS } from "@/lib/format";
+import { tasteSummary, type TasteSummary } from "@/lib/taste";
 
 /** 나와 겹친 사람은 답변 2개부터 (그 전에는 "첫 번째로 적었어요") */
 export const MATCH_MIN_ANSWERS = 2;
@@ -334,6 +335,8 @@ export type VaultData = {
   /** shared = 내 항목 중 남도 적은 항목 수 */
   lists: (MyAnswerWithQuestion & { ranks: ItemRank[]; open: boolean; shared: number })[];
   unanswered: QuestionSummary[];
+  /** 취향 요약 (항목 수치는 최근 30개 답 기준, 카테고리는 모든 답) */
+  taste: TasteSummary;
 };
 
 export async function loadVault(): Promise<VaultData> {
@@ -355,6 +358,7 @@ export async function loadVault(): Promise<VaultData> {
     stats,
     lists,
     unanswered: candidates.map((q) => ({ question: q, count: counts.get(q.id) ?? 0, top: [], participated: false, open: true })),
+    taste: tasteSummary({ answered: stats.questions, lists, categories: answers.map((a) => a.question.category) }),
   };
 }
 

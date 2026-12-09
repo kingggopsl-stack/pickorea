@@ -35,8 +35,6 @@ export type EventName =
   | "live_line_view"
   | "keyword_click"
   | "list_view"
-  | "vault_filter"
-  | "vault_sort"
   | "ticket_save"
   // v2.4 하단 메뉴·결과 탭·서비스 소개
   | "gnb_click"

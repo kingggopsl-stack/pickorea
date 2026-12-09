@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { loadVault } from "@/lib/screens";
+import { parseMe } from "@/lib/subnav";
 import { Vault } from "@/components/screens/Vault";
 
 export const metadata: Metadata = { title: "내 페이지", robots: { index: false } };
 
-/** S6 내 페이지 (P-01 보관함 = 내 리스트) */
-export default async function VaultPage() {
-  const data = await loadVault();
-  return <Vault data={data} />;
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+/** S6 내 페이지 (?tab=list|questions|taste, 내 리스트는 &s=&sort=) */
+export default async function MePage({ searchParams }: Props) {
+  const [q, data] = await Promise.all([searchParams, loadVault()]);
+  return <Vault data={data} initial={parseMe(q)} />;
 }
