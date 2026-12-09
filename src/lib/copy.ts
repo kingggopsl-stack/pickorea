@@ -279,6 +279,81 @@ export const copy = {
     ok: "확인",
   },
 
+  // v2.4 서비스 소개 /about (숫자·예시 답변은 시안의 예시값)
+  about: {
+    metaTitle: "Pickorea 서비스 소개",
+    metaDescription: "사람들의 취향이 모이는 곳. 정답 없는 질문에 나만의 리스트를 적고, 나와 겹친 사람을 만나요.",
+    back: "뒤로",
+    hero: {
+      title: "사람들의 취향이 모이는 곳",
+      sub: "정답 없는 질문에 나만의 리스트를 적고, 나와 겹친 사람을 만나요",
+      pickyBubble: "오늘의 질문 나왔어!",
+      friendBubble: "나도 파전!",
+      note: "가입 없이 바로 참여할 수 있어요",
+    },
+    story: {
+      kicker: "Background",
+      title: ["“비 오는 날, 다들 뭐 먹지?”", "정답 없는 질문이 제일 궁금해요"],
+      body: "투표는 정해진 보기 안에서만 고르게 해요. 그런데 진짜 궁금한 건 사람들이 떠올리는 답 그 자체예요. Pickorea는 각자 적은 리스트를 모아 취향의 순위를 만들고, 나와 같은 걸 고른 사람을 찾아 줘요.",
+      bubbles: ["내 플레이리스트, 나만 아나?", "남들 루틴 궁금해"],
+      chipsTitle: "이런 궁금증에서 시작했어요",
+      chips: ["남들은 비 오는 날 뭐 먹을까?", "다시 사도 또 살 물건, 다들 뭐야?", "내가 고른 1위, 나만 고른 걸까?", "주말 루틴 남들은 어때?"],
+    },
+    band: { kicker: "궁금하면, 직접 적어 보면 돼요", title: "그럼, 나의 리스트를 적어 볼까요?" },
+    write: {
+      kicker: "01 · Write",
+      title: ["보기 없이,", "떠오르는 대로 적어요"],
+      body: "질문마다 1~5개를 적어요. 자동완성이 다른 사람이 적은 항목을 보여 줘서 빠르게 쓰고, 같은 뜻의 항목은 하나로 묶여 순위가 깔끔해져요.",
+      en: "Write 1–5 items freely. Autocomplete suggests what others wrote, and similar items are merged so the ranking stays clean.",
+      notes: [
+        ["자동완성", "다른 사람이 적은 항목이 몇 명인지 함께 보여요"],
+        ["하나만 적어도 OK", "1개부터 등록할 수 있어요"],
+        ["비슷한 항목 묶기", "‘떡볶이’와 ‘떡뽁이’는 같은 항목으로 세요"],
+      ],
+      friendBubble: "김치부침개 추천!",
+    },
+    ticket: {
+      kicker: "02 · Taste ticket",
+      title: ["답하자마자,", "나와 겹친 사람이 보여요"],
+      body: "등록하면 바로 취향 티켓을 받아요. 나와 겹친 사람 수, 내 항목의 전체 순위, 나만 적은 항목이 한 장에 담겨서 저장하고 공유하기 좋아요.",
+      en: "Right after you post, you get a taste ticket: how many people overlap with you, where your items rank, and what only you wrote.",
+      notes: [
+        ["나와 겹친 사람", "사람마다 다른 숫자라 결과가 나에게 돌아와요"],
+        ["처음 적은 항목", "아무도 안 적은 답은 ‘처음’ 배지를 받아요"],
+      ],
+      pickyBubble: "84명이나 겹쳤어!",
+      sample: "화면 속 숫자는 예시예요",
+    },
+    explore: {
+      kicker: "03 · Explore",
+      title: ["다섯 친구가 사는 카테고리를", "둘러봐요"],
+      body: "하단 메뉴의 둘러보기에서 카테고리별 질문을 찾아요. 마감된 질문의 1위는 결과 탭에서 모아 볼 수 있어요.",
+      en: "Browse questions by category, and find every closed question's winner in the Results tab.",
+      friendBubble: "주말엔 이거지!",
+    },
+    characters: {
+      kicker: "Characters",
+      title: "픽키와 다섯 친구를 소개해요",
+      body: "취향 티켓에서 태어난 픽키와, 카테고리마다 사는 친구들이에요. 친구들의 모양은 카테고리 도형에서 왔어요.",
+      en: "Picky was born from a taste ticket. Each friend lives in one category and takes its shape.",
+      picky: { name: "픽키", role: "브랜드 대표 · 취향 티켓", desc: "자기 취향은 확실하지만 남의 리스트 구경을 제일 좋아해요. “오, 나도 그거 적었는데!”" },
+      friends: {
+        memory: { name: "모리", shape: "아치", desc: "옛날 노래와 만화 주제가를 다 외워요. “그 노래 나도 알아!”" },
+        food: { name: "냠냠", shape: "꽃", desc: "하루 세 끼 메뉴 고민이 취미예요. “오늘 뭐 먹지?”" },
+        daily: { name: "동글", shape: "원", desc: "누구 얘기든 고개를 끄덕여요. “완전 공감!”" },
+        shop: { name: "구니", shape: "사다리꼴", desc: "장바구니를 늘 꽉 채워 둬요. “이거 내돈내산이야.”" },
+        hobby: { name: "하비", shape: "마름모", desc: "주말마다 새 취미를 시작해요. “주말엔 이거지!”" },
+      },
+      note: "캐릭터 이름은 가안이에요",
+    },
+    outro: {
+      slogan: "Pick your taste!",
+      title: "오늘의 질문, 하나만 적어도 좋아요",
+      note: "가입 없이 바로 참여할 수 있어요",
+    },
+    cta: "오늘의 질문에 답하기",
+  },
+
   // v2.4 서비스 소개 진입·푸터
   aboutEntry: {
     kicker: "Pickorea가 처음이라면",
