@@ -6,9 +6,9 @@ import { Icon } from "@/components/ui/Icon";
 import { TrackView } from "@/components/ui/TrackView";
 import { ListQuestionCard } from "./cards";
 
-/** S8 질문 모음 (T-01): 이름 + 질문 수 → [진행 중] [결과 나옴] → 질문 카드. 0개면 "곧 새 질문이 열려요" + 다른 카테고리 */
+/** 키워드 질문 모음 /t/[slug] (T-01): 이름 + 질문 수 → [진행 중] [결과 나옴] → 질문 카드. 0개면 "곧 새 질문이 열려요" + 다른 카테고리 */
 export function QuestionList({ data }: { data: QuestionListData }) {
-  const base = data.kind === "topic" ? `/t/${data.key}` : `/c/${data.key}`;
+  const base = `/t/${data.key}`;
   const total = data.counts.open + data.counts.closed;
   return (
     <div className="mx-auto flex max-w-[480px] flex-col gap-3 px-4">

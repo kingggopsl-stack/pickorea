@@ -137,12 +137,35 @@ export async function loadHome(): Promise<HomeData> {
   return { live, carousel, hot, keywords, resultReady, isReturning: mineItems.size > 0 };
 }
 
-// ── S8 질문 모음 ────────────────────────────────────────
+// ── S8 둘러보기 (v2.4 칩 한 줄) ─────────────────────────
+
+export type BrowseItem = { s: QuestionSummary; recent48: number };
+export type BrowseData = { items: BrowseItem[] };
+
+/** 열린 질문 전체를 한 번에 읽는다. 카테고리 칩·정렬은 화면 안에서 바꾼다 (서버 왕복 없음) */
+export async function loadBrowse(): Promise<BrowseData> {
+  const [questions, deviceId] = await Promise.all([listQuestions(200), readDeviceId()]);
+  const now = Date.now();
+  const open = questions.filter((q) => isOpen(q, now));
+  const ids = open.map((q) => q.id);
+  const [counts, recent48, mine] = await Promise.all([answerCounts(ids), recentCounts(48), myItemsByQuestion(deviceId)]);
+  const tops = new Map<number, RankRow[]>(
+    await Promise.all(open.filter((q) => (counts.get(q.id) ?? 0) >= TOP_MIN_ANSWERS).map(async (q) => [q.id, await getTop(q.id, 2)] as const)),
+  );
+  return {
+    items: open.map((q) => ({
+      s: { question: q, count: counts.get(q.id) ?? 0, top: tops.get(q.id) ?? [], participated: mine.has(q.id), open: true },
+      recent48: recent48.get(q.id) ?? 0,
+    })),
+  };
+}
+
+// ── 키워드 질문 모음 /t/[slug] ──────────────────────────
 
 export type ListStatus = "open" | "closed";
 export type QuestionListData = {
-  /** 카테고리 id 또는 "all", 주제면 topic slug */
-  kind: "category" | "topic";
+  /** 주제 topic slug */
+  kind: "topic";
   key: string;
   name: string;
   status: ListStatus;
@@ -150,26 +173,11 @@ export type QuestionListData = {
   items: QuestionSummary[];
 };
 
-export async function loadQuestionList(kind: "category" | "topic", key: string, status: ListStatus): Promise<QuestionListData | null> {
-  const [questions, deviceId, topic] = await Promise.all([
-    listQuestions(200),
-    readDeviceId(),
-    kind === "topic" ? topicWithQuestions(key) : Promise.resolve(null),
-  ]);
-  let name: string;
-  let picked: Question[];
-  if (kind === "topic") {
-    if (!topic) return null;
-    const set = new Set(topic.questionIds);
-    name = `#${topic.name}`;
-    picked = questions.filter((q) => set.has(q.id));
-  } else if (key === "all") {
-    name = "전체 질문";
-    picked = questions;
-  } else if ((CATEGORY_IDS as readonly string[]).includes(key)) {
-    name = CATEGORIES[key as CategoryId].name;
-    picked = questions.filter((q) => q.category === key);
-  } else return null;
+export async function loadTopicList(slug: string, status: ListStatus): Promise<QuestionListData | null> {
+  const [questions, deviceId, topic] = await Promise.all([listQuestions(200), readDeviceId(), topicWithQuestions(slug)]);
+  if (!topic) return null;
+  const set = new Set(topic.questionIds);
+  const picked = questions.filter((q) => set.has(q.id));
 
   const now = Date.now();
   const ids = picked.map((q) => q.id);
@@ -180,9 +188,9 @@ export async function loadQuestionList(kind: "category" | "topic", key: string, 
   );
   const openCount = picked.filter((q) => isOpen(q, now)).length;
   return {
-    kind,
-    key,
-    name,
+    kind: "topic",
+    key: slug,
+    name: `#${topic.name}`,
     status,
     counts: { open: openCount, closed: picked.length - openCount },
     items: inTab.map((q) => ({ question: q, count: counts.get(q.id) ?? 0, top: tops.get(q.id) ?? [], participated: mine.has(q.id), open: isOpen(q, now) })),

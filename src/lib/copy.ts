@@ -227,6 +227,53 @@ export const copy = {
     newResult: "새 결과",
   },
 
+  // v2.4 N-05 탭별 소메뉴 (칩 한 줄 + 작은 글자 줄)
+  subnav: {
+    all: "전체",
+    browse: {
+      title: "둘러보기",
+      chipsLabel: "카테고리",
+      count: (n: number) => `열린 질문 ${fmt(n)}개`,
+      sortLabel: "정렬",
+      sorts: { hot: "인기", new: "새 질문", closing: "마감 임박" },
+      empty: "곧 새 질문이 열려요",
+    },
+    results: {
+      chipsLabel: "결과 고르기",
+      mine: "내가 답한",
+      newLabel: (n: number) => `새 결과 ${n}개`,
+      count: (n: number) => `결과 나온 질문 ${fmt(n)}개`,
+      sortLabel: "정렬",
+      sorts: { new: "최신", popular: "참여 많은" },
+      emptyCategory: "이 카테고리에 결과 나온 질문이 아직 없어요",
+    },
+    me: {
+      chipsLabel: "내 페이지",
+      tabs: { list: "내 리스트", questions: "내 질문", taste: "취향 요약" },
+      statusLabel: "상태",
+      sortLabel: "정렬",
+      sorts: { recent: "최근 답한", overlap: "많이 겹친", deadline: "마감 순" },
+      deviceOnly: "이 기기에만 저장돼요",
+      loginSoon: "로그인은 곧 열려요",
+      questionsSoon: "곧 질문을 제안할 수 있어요",
+    },
+  },
+
+  // v2.4 내 페이지 · 취향 요약
+  taste: {
+    answered: "답한 질문",
+    maxOverlap: "가장 많이 겹친 사람",
+    alone: "나만 적은 항목",
+    avgRank: "평균 내 항목 순위",
+    people: (n: number) => `${fmt(n)}명`,
+    items: (n: number) => `${fmt(n)}개`,
+    rank: (n: number) => `${n}위`,
+    categories: "많이 답한 카테고리",
+    barHint: "막대를 누르면 둘러보기의 그 카테고리로 가요",
+    empty: "질문에 답하면 여기에 내 취향이 모여요",
+    cta: "오늘의 질문에 답하기",
+  },
+
   // v2.4 S9 질문 제안 (준비 중)
   ask: {
     title: "질문하기",
