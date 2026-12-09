@@ -52,31 +52,6 @@ export function CarouselCard({ slot, s, index }: { slot: CarouselSlot; s: Questi
   );
 }
 
-/** Q-01c 결과 나온 질문 (흰 카드 230px): "결과 공개" → 질문 → 1 + 1위 항목 → "n명 중 m명이 선택" */
-export function ResultRailCard({ s }: { s: QuestionSummary }) {
-  const first = s.top[0];
-  return (
-    <TrackLink
-      href={`/q/${s.question.id}/result`}
-      event="result_rail_click"
-      params={{ question_id: s.question.id }}
-      className="flex min-h-[200px] w-[230px] flex-col gap-2 rounded-lg border border-line bg-card p-4"
-    >
-      <span className="self-start">
-        <Chip variant="quiet">{copy.home.resultOpen}</Chip>
-      </span>
-      <span className="text-[14px] leading-5 font-bold">{s.question.title}</span>
-      {first && (
-        <span className="mt-auto flex items-baseline gap-2 border-t border-card-sunken pt-3">
-          <b className="pk-num text-[40px] leading-[38px] font-extrabold">1</b>
-          <b className="text-[18px] leading-6 font-extrabold">{first.display_name}</b>
-        </span>
-      )}
-      {first && <span className="pk-num text-[12px] text-ink-muted">{copy.result.ofTotal(s.count, first.mentions)}</span>}
-    </TrackLink>
-  );
-}
-
 /** S8 질문 모음 카드: 카테고리 점 → 답변 수(40px) → 질문 → 상위 항목 2개 · 참여함 */
 export function ListQuestionCard({ s }: { s: QuestionSummary }) {
   const q = s.question;

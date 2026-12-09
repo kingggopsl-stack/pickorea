@@ -33,7 +33,6 @@ export type EventName =
   | "hot_click"
   | "hot_tab_click"
   | "live_line_view"
-  | "result_rail_click"
   | "keyword_click"
   | "list_view"
   | "vault_filter"

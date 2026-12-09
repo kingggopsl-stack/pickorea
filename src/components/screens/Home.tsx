@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { TrackLink } from "@/components/ui/TrackLink";
 import { HelpOnboarding } from "./Onboarding";
-import { CarouselCard, ResultRailCard } from "./cards";
+import { CarouselCard } from "./cards";
 import { CarouselRail, HotSection, LiveLine } from "./HomeParts";
 
 function SectionTitle({ title, hint }: { title: string; hint?: string }) {
@@ -20,7 +20,7 @@ function SectionTitle({ title, hint }: { title: string; hint?: string }) {
   );
 }
 
-/** S1 홈 (v2.3): 슬로건 + 실시간 줄 → 캐러셀 → 결과 알림 → 지금 인기(카테고리 탭) → 결과 나온 질문 → 많이 찾는 키워드 */
+/** S1 홈 (v2.4): 슬로건 + 실시간 줄 → 캐러셀 → 결과 알림 → 지금 인기(카테고리 탭) → 많이 찾는 키워드 → 소개 띠·푸터. 결과 나온 질문은 결과 탭(S10)으로 옮김 */
 export function Home({ data }: { data: HomeData }) {
   const { carousel, resultReady } = data;
   const todayQ = carousel[0]?.s.question;
@@ -83,17 +83,6 @@ export function Home({ data }: { data: HomeData }) {
 
       <SectionTitle title={copy.home.popular} hint={copy.home.popularHint} />
       <HotSection hot={data.hot} />
-
-      {data.results.length > 0 && (
-        <>
-          <SectionTitle title={copy.home.results} hint={copy.home.resultsHint} />
-          <div className="pk-rail">
-            {data.results.map((s) => (
-              <ResultRailCard key={s.question.id} s={s} />
-            ))}
-          </div>
-        </>
-      )}
 
       {data.keywords.length > 0 && (
         <>

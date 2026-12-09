@@ -66,7 +66,6 @@ export type HomeData = {
   carousel: { slot: CarouselSlot; s: QuestionSummary }[];
   /** 지금 인기: 탭별 5개 (48시간 답변 순, 협찬 질문 제외) */
   hot: Record<HotTab, HotEntry[]>;
-  results: QuestionSummary[];
   keywords: TopicTrend[];
   /** 재방문자: 내가 답한 질문 중 결과가 공개된 것 1개 */
   resultReady: QuestionSummary | null;
@@ -91,7 +90,8 @@ export async function loadHome(): Promise<HomeData> {
     topicTrends(10),
   ]);
   const count = (id: number) => counts.get(id) ?? 0;
-  const resultIds = ids.filter((id) => count(id) >= TOP_MIN_ANSWERS);
+  // 상위 항목 미리보기는 진행 중 질문에만 쓴다 (마감된 질문의 결과는 결과 탭 S10)
+  const resultIds = questions.filter((q) => isOpen(q, now) && count(q.id) >= TOP_MIN_ANSWERS).map((q) => q.id);
   const tops = new Map<number, RankRow[]>(await Promise.all(resultIds.map(async (id) => [id, await getTop(id, 3)] as const)));
 
   const summary = (q: Question): QuestionSummary => ({
@@ -103,7 +103,6 @@ export async function loadHome(): Promise<HomeData> {
   });
   const all = questions.map(summary);
   const open = all.filter((s) => s.open); // 최근 공개 순
-  const closed = all.filter((s) => !s.open);
 
   // 캐러셀: 같은 질문이 겹치면 다음 후보
   const used = new Set<number>();
@@ -133,10 +132,9 @@ export async function loadHome(): Promise<HomeData> {
   const hot = { all: ranked.slice(0, 5) } as HomeData["hot"];
   for (const c of CATEGORY_IDS) hot[c] = ranked.filter((e) => e.s.question.category === c).slice(0, 5);
 
-  const results = closed.filter((s) => s.count >= TOP_MIN_ANSWERS && s.top.length > 0).slice(0, 6);
   const resultReady = all.find((s) => s.participated && !s.open && s.count >= TOP_MIN_ANSWERS) ?? null;
 
-  return { live, carousel, hot, results, keywords, resultReady, isReturning: mineItems.size > 0 };
+  return { live, carousel, hot, keywords, resultReady, isReturning: mineItems.size > 0 };
 }
 
 // ── S8 질문 모음 ────────────────────────────────────────
