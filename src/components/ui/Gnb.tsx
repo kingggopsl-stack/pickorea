@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { copy } from "@/lib/copy";
 import { track } from "@/lib/analytics";
 import { useNewResults } from "@/hooks/useNewResults";
 import { gnbTabFor, type GnbTab } from "@/lib/gnb";
+import { recalledSubnav } from "@/lib/subnav";
 import { Icon, type IconName } from "./Icon";
 
 const TABS: { id: GnbTab; href: string; icon: IconName }[] = [
@@ -21,6 +23,15 @@ export function Gnb() {
   const pathname = usePathname();
   const current = gnbTabFor(pathname);
   const newCount = useNewResults(current != null);
+  // v2.4 소메뉴: 다른 탭에 갔다 돌아오면 그 탭의 마지막 칩·정렬로 (세션 동안)
+  const [recalled, setRecalled] = useState<Partial<Record<GnbTab, string>>>({});
+  useEffect(() => {
+    setRecalled({
+      browse: recalledSubnav("browse") ?? undefined,
+      results: recalledSubnav("results") ?? undefined,
+      me: recalledSubnav("me") ?? undefined,
+    });
+  }, [pathname]);
   if (!current) return null;
   return (
     <>
@@ -32,7 +43,7 @@ export function Gnb() {
           return (
             <Link
               key={t.id}
-              href={t.href}
+              href={recalled[t.id] ?? t.href}
               aria-current={on ? "page" : undefined}
               className="pk-gnb-tab"
               data-tab={t.id}

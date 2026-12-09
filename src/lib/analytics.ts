@@ -41,7 +41,9 @@ export type EventName =
   // v2.4 하단 메뉴·결과 탭·서비스 소개
   | "gnb_click"
   | "about_view"
-  | "about_cta_click";
+  | "about_cta_click"
+  | "subnav_click"
+  | "subnav_sort";
 
 type Params = Record<string, string | number | boolean | undefined>;
 type Gtag = (cmd: "event" | "set", name: string | Params, params?: Params) => void;

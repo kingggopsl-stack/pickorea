@@ -5,6 +5,7 @@
   --paper: #F6F4EF; --card: #FFFFFF; --card-sunken: #F1EEE7; --line: #E5E1D8;
   --ink: #1A1A1A; --ink-muted: #5E5A53; --ink-faint: #A8A398; --on-ink: #FFFFFF;
   --pick: #FF4B3E; --pick-text: #C8281C; --pick-soft: #FFE4E1;
+  --pick-on-ink: #FF6155; /* ink 채움 위 레드 숫자 (소메뉴 선택 칩 배지) */
   --memory-soft: #CFE7FF; --memory: #3D6BF2;
   --food-soft: #FFE0CC; --food: #F56B1F;
   --daily-soft: #C9F0E3; --daily: #10A57A;
@@ -21,7 +22,7 @@
 [data-theme="dark"] {
   --paper: #121212; --card: #1C1C1E; --card-sunken: #26262A; --line: #2E2E32;
   --ink: #F2F2F2; --ink-muted: #A3A3A8; --ink-faint: #5C5C62; --on-ink: #121212;
-  --pick: #FF6155; --pick-text: #FF7A70; --pick-soft: #3A1E1C;
+  --pick: #FF6155; --pick-text: #FF7A70; --pick-soft: #3A1E1C; --pick-on-ink: #C8281C;
   --memory-soft: #1B2F45; --memory: #6E95FF;
   --food-soft: #43281A; --food: #FF8A4C;
   --daily-soft: #15372D; --daily: #3FD3A5;
@@ -217,3 +218,15 @@ a.pk-btn-primary { color: var(--on-ink); }
 .pk-about-bubble { position: relative; display: inline-block; padding: 7px 13px; border-radius: var(--radius-pill); background: var(--bubble, var(--pick-text)); color: var(--bubble-text, var(--on-ink)); font-size: 13px; line-height: 18px; font-weight: 800; white-space: nowrap; }
 .pk-about-bubble::after { content: ""; position: absolute; left: 22px; bottom: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
 .pk-about-note { display: inline-block; padding: 5px 12px; border-radius: var(--radius-pill); background: var(--pick-text); color: var(--on-ink); font-size: 13px; font-weight: 800; }
+
+/* v2.4 ─ 탭별 소메뉴 "칩 한 줄" (둘러보기·결과·내 페이지 공통) */
+.pk-subnav { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--line); }
+.pk-subnav-rail { display: flex; gap: 6px; overflow-x: auto; padding: 4px 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pk-subnav-rail::-webkit-scrollbar { display: none; }
+.pk-subnav-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; margin: 4px 0; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pk-subnav-chip[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); font-weight: 800; }
+.pk-subnav-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pk-subnav-dot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--cat); flex: none; }
+.pk-subnav-badge { color: var(--pick-text); font-weight: 800; }
+.pk-subnav-chip[aria-selected="true"] .pk-subnav-badge { color: var(--pick-on-ink); }
+.pk-subnav-fade { position: absolute; top: 0; right: 0; bottom: 0; width: 32px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--paper)); }
