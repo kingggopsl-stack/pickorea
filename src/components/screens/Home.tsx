@@ -31,12 +31,7 @@ export function Home({ data }: { data: HomeData }) {
         <Link href="/" aria-label="pickorea 홈">
           <Wordmark size={22} />
         </Link>
-        <div className="flex">
-          <HelpOnboarding ctaHref={todayQ ? `/q/${todayQ.id}?write=1` : undefined} />
-          <Link className="pk-icon-btn" href="/me" aria-label={copy.home.vault}>
-            <Icon name="box" size={22} />
-          </Link>
-        </div>
+        <HelpOnboarding ctaHref={todayQ ? `/q/${todayQ.id}?write=1` : undefined} />
       </header>
 
       <div className="px-4 pt-1">

@@ -181,3 +181,11 @@ a.pk-btn-primary { color: var(--on-ink); }
 .pk-pill-tab { flex: none; height: 36px; padding: 0 14px; border-radius: var(--radius-pill); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
 .pk-pill-tab[aria-selected="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .pk-live, .pk-sheet-up, .pk-tip { animation: none; } }
+
+/* v2.4 ─ 하단 메뉴 B안 (N-01): 떠 있는 둥근 카드, 5칸 균등. 질문하기도 다른 탭과 같은 모양 */
+.pk-gnb { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: 456px; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-menu); }
+.pk-gnb-tab { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 0 6px; border-radius: 18px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; text-decoration: none; }
+.pk-gnb-tab[aria-current="page"] { background: var(--card-sunken); color: var(--ink); font-weight: 800; }
+.pk-gnb-dot { position: absolute; top: -1px; right: -3px; width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--pick); }
+/* 바 높이(6+52+6+2) + 아래 14 + 여유 16 */
+.pk-gnb-space { height: calc(96px + env(safe-area-inset-bottom)); flex: none; }

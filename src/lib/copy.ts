@@ -224,7 +224,81 @@ export const copy = {
     writeCompare: "나도 적고 비교하기",
   },
 
+  // v2.4 N-01 하단 메뉴
+  gnb: {
+    label: "하단 메뉴",
+    tabs: { home: "홈", browse: "둘러보기", results: "결과", ask: "질문하기", me: "내 페이지" },
+    newResult: "새 결과",
+  },
+
+  // v2.4 S9 질문 제안 (준비 중)
+  ask: {
+    title: "질문하기",
+    soonTitle: "질문 제안은 준비 중이에요",
+    soon: "궁금한 질문을 직접 올리는 기능을 만들고 있어요. 그동안 오늘의 질문에 답해 보세요.",
+    cta: "오늘의 질문 보기",
+  },
+
+  // v2.4 S10 결과 목록
+  results: {
+    title: "결과",
+    chips: { mine: "내가 답한 질문", all: "모든 결과" },
+    ready: "결과 나왔어요",
+    closedAgo: (days: number) => (days <= 0 ? "오늘 마감" : `${days}일 전 마감`),
+    ofTotal: (total: number, n: number) => `${fmt(total)}명 중 ${fmt(n)}명`,
+    myItems: "내 항목: ",
+    itemRank: (name: string, rank: number) => `${name} ${rank}위`,
+    itemAlone: (name: string) => `${name} 나만`,
+    emptyMine: "아직 결과가 나온 질문이 없어요",
+    emptyAll: "아직 마감된 질문이 없어요",
+    seeAll: "모든 결과 보기",
+  },
+
+  // v2.4 내 페이지·설정
+  me: {
+    title: "내 페이지",
+    settings: "설정",
+  },
+  settings: {
+    title: "설정",
+    groups: { account: "계정", pickorea: "Pickorea", terms: "약관" },
+    nickname: "닉네임",
+    about: "서비스 소개",
+    howTo: "이용 방법",
+    contact: "문의하기",
+    terms: "이용약관",
+    privacy: "개인정보처리방침",
+    rules: "운영 원칙",
+  },
+
+  // v2.4 이용 방법 시트 (? 버튼)
+  help: {
+    title: "Pickorea, 이렇게 써요",
+    steps: [
+      ["적기", "정답 없는 질문에 하나만 적어도 돼요"],
+      ["구경", "남들은 뭘 적었는지, 마감 후 1위는 뭔지 봐요"],
+      ["비교", "나와 겹친 사람이 몇 명인지 바로 알려 드려요"],
+    ] as const,
+    aboutLink: "Pickorea 소개 전체 보기",
+    ok: "확인",
+  },
+
+  // v2.4 서비스 소개 진입·푸터
+  aboutEntry: {
+    kicker: "Pickorea가 처음이라면",
+    title: "서비스 소개 보기",
+  },
+  footer: {
+    about: "서비스 소개",
+    terms: "이용약관",
+    privacy: "개인정보처리방침",
+    contact: "문의",
+    copyright: "© Pickorea",
+  },
 } as const;
+
+/** 문의 메일 (이용약관·개인정보처리방침에 적힌 주소와 같음) */
+export const CONTACT_EMAIL = "kingggopsl@gmail.com";
 
 /** 모든 결과·결과 카드에 붙는 집계 기준 (format.basisText 와 같음) */
 export { basisText } from "./format";

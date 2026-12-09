@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "@/styles/globals.css";
 import { readDeviceId } from "@/lib/device";
 import { AnalyticsContext } from "@/components/ui/AnalyticsContext";
+import { Gnb } from "@/components/ui/Gnb";
 
 const pretendard = localFont({
   src: [
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased [word-break:keep-all]">
         <AnalyticsContext deviceId={deviceId} />
         {children}
+        <Gnb />
         <Analytics />
       </body>
       {gaId ? <GoogleAnalytics gaId={gaId} /> : null}

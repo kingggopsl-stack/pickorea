@@ -38,7 +38,11 @@ export type EventName =
   | "list_view"
   | "vault_filter"
   | "vault_sort"
-  | "ticket_save";
+  | "ticket_save"
+  // v2.4 하단 메뉴·결과 탭·서비스 소개
+  | "gnb_click"
+  | "about_view"
+  | "about_cta_click";
 
 type Params = Record<string, string | number | boolean | undefined>;
 type Gtag = (cmd: "event" | "set", name: string | Params, params?: Params) => void;
