@@ -126,14 +126,14 @@ test("결과 탭 빨간 점: 새 결과가 없으면 없음", async ({ page }) =
   await expect(gnb(page).getByRole("img", { name: "새 결과" })).toHaveCount(0);
 });
 
-test("결과 탭(S10): 칩 2개, 모든 결과는 마감된 질문의 1위", async ({ page }) => {
+test("결과 탭(S10): 내가 답한(기본) → 모든 결과 보기 = 전체 칩, 마감된 질문의 1위", async ({ page }) => {
   await page.goto("/results");
-  await expect(page.getByRole("link", { name: /내가 답한 질문/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("tab", { name: /내가 답한/ })).toHaveAttribute("aria-selected", "true");
   // 새 기기라 내가 답한 질문이 없다
   await expect(page.getByText("아직 결과가 나온 질문이 없어요")).toBeVisible();
-  await page.getByRole("link", { name: "모든 결과 보기" }).click();
-  await expect(page).toHaveURL(/chip=all/);
-  await expect(page.getByRole("link", { name: "모든 결과" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "모든 결과 보기" }).click();
+  await expect(page).toHaveURL(/f=all/);
+  await expect(page.getByRole("tab", { name: "전체" })).toHaveAttribute("aria-selected", "true");
   const card = page.getByTestId("result-card").first();
   if (await card.count()) {
     await expect(card).toContainText(/\d+명 중 \d+명/);

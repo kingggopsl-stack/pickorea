@@ -109,9 +109,9 @@ test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → �
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { name: "내 페이지" })).toBeVisible();
   await expect(page.getByText(mineItem)).toBeVisible();
-  await page.getByRole("tab", { name: /결과 나옴/ }).click();
+  await page.getByRole("group", { name: "상태" }).getByRole("button", { name: "결과 나옴" }).click();
   await expect(page.getByText(mineItem)).toHaveCount(0);
-  await page.getByRole("tab", { name: /전체/ }).click();
+  await page.getByRole("group", { name: "상태" }).getByRole("button", { name: "전체" }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByText("···").click();
   await page.getByRole("button", { name: "삭제" }).click();
@@ -136,13 +136,14 @@ test("결과 탭: 답변이 많은 질문은 TOP 10·집계 기준이 보인다"
   await expect(page.getByText(/Pickorea 참여자 답변 집계/)).toBeVisible();
 });
 
-test("질문 모음(S8): 카테고리·전체 목록과 상태 탭", async ({ page }) => {
+test("둘러보기(S8): 카테고리 칩, 옛 결과 나옴 탭은 결과 탭으로, 없는 카테고리는 404", async ({ page }) => {
   await page.goto("/c/all");
-  await expect(page.getByRole("heading", { name: "전체 질문" })).toBeVisible();
-  await page.getByRole("link", { name: /결과 나옴/ }).click();
-  await expect(page).toHaveURL(/s=closed/);
+  await expect(page.getByRole("heading", { name: "둘러보기" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "전체" })).toHaveAttribute("aria-selected", "true");
   await page.goto("/c/food");
-  await expect(page.getByRole("heading", { name: "먹고 마시는 일상" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /먹고 마시는 일상/ })).toHaveAttribute("aria-selected", "true");
+  await page.goto("/c/all?s=closed");
+  await expect(page).toHaveURL(/\/results\?f=all/);
   await page.goto("/c/nope");
   await expect(page.getByText("찾는 페이지가 없어요")).toBeVisible();
 });

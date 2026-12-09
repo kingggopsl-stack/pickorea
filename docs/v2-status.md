@@ -65,6 +65,19 @@ DB: `20261207000002_similar_display.sql` (`edit_distance`, `hangul_jamo`, `item_
 | 이벤트 | gnb_click{tab}, result_tab_view{chip,new_count}(결과 탭), about_view{source}, about_cta_click. result_rail_click 삭제 |
 | 테스트 | `tests/e2e/v24.spec.ts` (읽기 전용 14개 × 2기기), `tests/unit/resultsSeen.test.ts` |
 
+## 0-4. v2.4 탭별 소메뉴 · 내 페이지 탭 3개 (2026-12-09, 브랜치 `feat/v2.4-subnav`, `feat/v2.4-gnb` 위)
+
+기준: `pickorea-v2.4-subnav-handoff/HANDOFF-subnav.md`. DB 변경 없음. 하단 메뉴는 링크가 마지막 칩·정렬 주소를 기억하는 것만 바뀜.
+
+| 영역 | 한 일 |
+| --- | --- |
+| 공통 | `SubnavChips`(칩 한 줄: tablist, sticky, 가로 넘김 + 오른쪽 32px 흐림, 선택 칩 자동 스크롤) · `SubnavLine`(작은 글자 줄). 세 탭 모두 한 번에 읽고 칩·정렬은 화면 안에서 바꾼 뒤 `history.replaceState` 로 주소만 맞춘다. query 해석은 `src/lib/subnav.ts`(잘못된 값 → 기본), 세션 기억 `pk_subnav:<tab>` |
+| 둘러보기 | `/c/[all|카테고리]?sort=hot|new|closing`, 제목 "둘러보기"(뒤로 없음), "열린 질문 n개". 옛 `?s=closed` → `/results?f=`. 검색은 앱에 없어 아이콘 없음. `/t/[slug]` 는 그대로 |
+| 결과 | `/results?f=mine|all|<카테고리>&sort=new|popular`. "내가 답한 n" = 안 본 새 결과 수(하단 메뉴 점과 같은 `unseenIds`·`myReadyIds`). 전체 결과는 최신 마감 40개 |
+| 내 페이지 | `/me?tab=list|questions|taste` (내 리스트는 `&s=&sort=`). 점선 띠는 로그인이 없어 안내만(사용자 결정). 내 질문 = 빈 화면. 취향 요약 = `src/lib/taste.ts`(겹친 사람·나만·평균 순위는 최근 30개 답, 카테고리 막대는 모든 답) |
+| 이벤트 | subnav_click{tab,chip}, subnav_sort{tab,sort}, result_tab_view.chip = mine·all·카테고리. vault_filter·vault_sort 삭제 |
+| 테스트 | `tests/e2e/subnav.spec.ts`(읽기 전용 12개 × 2기기), `tests/unit/subnav.test.ts` |
+
 ## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
 
 | # | 인계 문서 | 기존 DB | 처리 |
