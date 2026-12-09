@@ -285,7 +285,6 @@ export const copy = {
   // v2.4 S10 결과 목록
   results: {
     title: "결과",
-    chips: { mine: "내가 답한 질문", all: "모든 결과" },
     ready: "결과 나왔어요",
     closedAgo: (days: number) => (days <= 0 ? "오늘 마감" : `${days}일 전 마감`),
     ofTotal: (total: number, n: number) => `${fmt(total)}명 중 ${fmt(n)}명`,

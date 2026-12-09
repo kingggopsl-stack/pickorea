@@ -367,7 +367,6 @@ export async function loadSettings(): Promise<{ nickname: string | null }> {
 
 // ── S10 결과 목록 (v2.4) ─────────────────────────────────
 
-export type ResultChip = "mine" | "all";
 export type ResultCard = {
   question: Question;
   count: number;
@@ -376,8 +375,10 @@ export type ResultCard = {
   mine: { name: string; rank: number | null }[] | null;
 };
 export type ResultsData = {
-  chip: ResultChip;
-  cards: ResultCard[];
+  /** 내가 답한 질문의 결과 (최신 마감순) */
+  mine: ResultCard[];
+  /** 마감된 전체 결과 최신 마감순 40개 (카테고리 칩은 이것을 거른다) */
+  all: ResultCard[];
   /** 내가 답한 질문 중 결과가 나온 질문 id (빨간 점·새 결과 수) */
   myReadyIds: number[];
 };
@@ -403,41 +404,44 @@ export async function loadMyResultIds(): Promise<number[]> {
 
 const byClosedDesc = (a: Question, b: Question) => new Date(b.closes_at).getTime() - new Date(a.closes_at).getTime();
 
-export async function loadResults(chip: ResultChip): Promise<ResultsData> {
+/** S10 결과: 내가 답한 결과 + 전체 결과를 한 번에 읽고, 칩·정렬은 화면 안에서 바꾼다 */
+export async function loadResults(): Promise<ResultsData> {
   const now = Date.now();
   const deviceId = await readDeviceId();
-  const [mine, questions] = await Promise.all([myReadyAnswers(deviceId, now), chip === "all" ? listQuestions(200) : Promise.resolve([])]);
+  const [mine, questions] = await Promise.all([myReadyAnswers(deviceId, now), listQuestions(200)]);
   const myByQ = new Map(mine.answers.map((a) => [a.question_id, a]));
-  const myReadyIds = mine.answers.map((a) => a.question).sort(byClosedDesc).map((q) => q.id);
+  const myQs = mine.answers.map((a) => a.question).sort(byClosedDesc);
 
-  let picked: Question[];
-  let counts = mine.counts;
-  if (chip === "all") {
-    const closed = questions.filter((q) => !isOpen(q, now) && new Date(q.opens_at).getTime() <= now);
-    counts = await answerCounts(closed.map((q) => q.id));
-    picked = closed.filter((q) => isResultReady(q, counts.get(q.id) ?? 0, now)).sort(byClosedDesc).slice(0, 30);
-  } else {
-    picked = mine.answers.map((a) => a.question).sort(byClosedDesc);
-  }
+  const closed = questions.filter((q) => !isOpen(q, now) && new Date(q.opens_at).getTime() <= now);
+  const counts = new Map([...(await answerCounts(closed.map((q) => q.id))), ...mine.counts]);
+  const allQs = closed.filter((q) => isResultReady(q, counts.get(q.id) ?? 0, now)).sort(byClosedDesc).slice(0, 40);
 
-  const cards = await Promise.all(
-    picked.map(async (q): Promise<ResultCard | null> => {
-      const a = myByQ.get(q.id);
-      const [top, ranks] = await Promise.all([getTop(q.id, 1), a ? myItemRanks(a.id) : Promise.resolve(null)]);
-      if (!top[0]) return null;
-      return {
-        question: q,
-        count: counts.get(q.id) ?? 0,
-        first: top[0],
-        mine: ranks
-          ? [...ranks]
-              .sort((x, y) => x.item_position - y.item_position)
-              .map((r) => ({ name: r.raw_text, rank: r.mentions <= 1 || r.rank == null ? null : r.rank }))
-          : null,
-      };
-    }),
+  // 두 목록에 같은 질문이 있어도 한 번만 읽는다
+  const uniq = new Map([...myQs, ...allQs].map((q) => [q.id, q]));
+  const built = new Map(
+    await Promise.all(
+      [...uniq.values()].map(async (q): Promise<[number, ResultCard | null]> => {
+        const a = myByQ.get(q.id);
+        const [top, ranks] = await Promise.all([getTop(q.id, 1), a ? myItemRanks(a.id) : Promise.resolve(null)]);
+        if (!top[0]) return [q.id, null];
+        return [
+          q.id,
+          {
+            question: q,
+            count: counts.get(q.id) ?? 0,
+            first: top[0],
+            mine: ranks
+              ? [...ranks]
+                  .sort((x, y) => x.item_position - y.item_position)
+                  .map((r) => ({ name: r.raw_text, rank: r.mentions <= 1 || r.rank == null ? null : r.rank }))
+              : null,
+          },
+        ];
+      }),
+    ),
   );
-  return { chip, cards: cards.filter((c): c is ResultCard => c != null), myReadyIds };
+  const cards = (qs: Question[]) => qs.map((q) => built.get(q.id)).filter((c): c is ResultCard => c != null);
+  return { mine: cards(myQs), all: cards(allQs), myReadyIds: myQs.map((q) => q.id) };
 }
 
 // ── S5 답 상세 ──────────────────────────────────────────
