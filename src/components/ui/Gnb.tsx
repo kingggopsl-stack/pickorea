@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import { copy } from "@/lib/copy";
 import { track } from "@/lib/analytics";
 import { useNewResults } from "@/hooks/useNewResults";
+import { gnbTabFor, type GnbTab } from "@/lib/gnb";
 import { Icon, type IconName } from "./Icon";
-
-export type GnbTab = "home" | "browse" | "results" | "ask" | "me";
 
 const TABS: { id: GnbTab; href: string; icon: IconName }[] = [
   { id: "home", href: "/", icon: "home" },
@@ -16,16 +15,6 @@ const TABS: { id: GnbTab; href: string; icon: IconName }[] = [
   { id: "ask", href: "/ask", icon: "ask" },
   { id: "me", href: "/me", icon: "user" },
 ];
-
-/** 하단 메뉴를 띄우는 화면 (탭 화면만). 질문 상세·답 상세·정책·/about 에서는 숨긴다 */
-export function gnbTabFor(pathname: string): GnbTab | null {
-  if (pathname === "/") return "home";
-  if (pathname.startsWith("/c/") || pathname.startsWith("/t/")) return "browse";
-  if (pathname === "/results") return "results";
-  if (pathname === "/ask") return "ask";
-  if (pathname === "/me" || pathname === "/me/settings") return "me";
-  return null;
-}
 
 /** N-01 하단 메뉴 B안: 홈 · 둘러보기 · 결과 · 질문하기 · 내 페이지. 질문하기도 다른 탭과 똑같이 그린다 */
 export function Gnb() {

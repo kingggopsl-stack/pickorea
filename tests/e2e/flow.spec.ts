@@ -55,19 +55,20 @@ async function closeOnboarding(page: Page) {
   if (await close.isVisible().catch(() => false)) await close.click();
 }
 
-test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → 보관함", async ({ page }, info) => {
+test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → 내 페이지", async ({ page }, info) => {
   const mineItem = `E2E ${info.project.name} ${Date.now()}`;
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  // O-10 첫 방문 팝업 → [먼저 둘러볼게요] → ? 말풍선 → ?로 다시 열림
+  // O-10 첫 방문 팝업 → [먼저 둘러볼게요] → ? 말풍선 → ?는 이용 방법 시트(v2.4)
   const onboard = page.getByRole("dialog", { name: "처음 오셨나요?" });
   await expect(onboard).toBeVisible();
   await onboard.getByRole("button", { name: "먼저 둘러볼게요" }).click();
   await expect(onboard).toHaveCount(0);
   await expect(page.getByText("이용 방법은 여기서 언제든 다시 볼 수 있어요")).toBeVisible();
   await page.getByRole("button", { name: "이용 방법" }).click();
-  await expect(onboard).toBeVisible();
-  await onboard.getByRole("button", { name: "먼저 둘러볼게요" }).click();
+  const help = page.getByRole("dialog", { name: "Pickorea, 이렇게 써요" });
+  await expect(help).toBeVisible();
+  await help.getByRole("button", { name: "확인" }).click();
 
   // 홈 v2.3: 실시간 줄, 지금 인기 카테고리 탭
   await expect(page.getByRole("heading", { name: /사람들의 취향이/ })).toBeVisible();
@@ -103,10 +104,10 @@ test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → �
   // 답변 10개부터 공개: 그 전에는 "아직 모으는 중이에요"
   await expect(page.getByText(/Pickorea 참여자 답변 집계|아직 모으는 중이에요/).first()).toBeVisible();
 
-  // S6 보관함
+  // S6 내 페이지 (보관함)
   await page.goto("/me");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { name: "나의 취향 보관함" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "내 페이지" })).toBeVisible();
   await expect(page.getByText(mineItem)).toBeVisible();
   await page.getByRole("tab", { name: /결과 나옴/ }).click();
   await expect(page.getByText(mineItem)).toHaveCount(0);

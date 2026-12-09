@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     "/q/[id]/opengraph-image": ["./public/fonts/**"],
     "/a/[id]/opengraph-image": ["./public/fonts/**"],
     "/a/[id]/card": ["./public/fonts/**"],
+    "/about/opengraph-image": ["./public/fonts/**"],
   },
 };
 

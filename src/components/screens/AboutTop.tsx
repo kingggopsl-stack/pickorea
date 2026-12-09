@@ -21,7 +21,11 @@ export function aboutSource(from: string | null): (typeof SOURCES)[number] | "di
 export function AboutTop() {
   const router = useRouter();
   const inApp = useRef(false);
+  const seen = useRef(false);
   useEffect(() => {
+    // 개발 모드(StrictMode)에서 두 번 돌아도 한 번만: 두 번째에는 from 이 이미 지워져 있다
+    if (seen.current) return;
+    seen.current = true;
     const url = new URL(window.location.href);
     const source = aboutSource(url.searchParams.get("from"));
     inApp.current = source !== "direct" || (document.referrer !== "" && new URL(document.referrer).origin === url.origin);

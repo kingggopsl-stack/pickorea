@@ -48,6 +48,23 @@ DB: `20261207000002_similar_display.sql` (`edit_distance`, `hangul_jamo`, `item_
 
 후속 (2026-12-08): 작성 시트 항목 칸 아래 안내 한 줄 `copy.compose.spacingHint`("띄어쓰기가 달라도 같은 항목으로 모여요 · 목록에 있으면 골라 주세요", 오류가 있으면 오류 문구가 대신 보임). 운영자 기준 문서 `docs/merge-guide.md`. 운영 읽기 점검: 항목 63개 중 표기가 여럿인 것 4개(모두 정리값 같음), 소문자로 바뀐 이름은 `ditto - newjeans` 1개 → `supabase/beta/beta_fix_names.sql` 로 `Ditto - NewJeans` 고정. 병합 검토 목록은 비어 있음.
 
+## 0-3. v2.4 하단 메뉴 B안 · 결과 탭 · 서비스 소개 (2026-12-09, 브랜치 `feat/v2.4-gnb`)
+
+기준: `pickorea-v2.4-handoff/HANDOFF.md` (두 가지만. 로그인·질문 제안 검수·관리자는 범위 밖). DB 변경 없음.
+
+| 영역 | 한 일 |
+| --- | --- |
+| 하단 메뉴 | `Gnb` (홈 `/` · 둘러보기 `/c/all` · 결과 `/results` · 질문하기 `/ask` · 내 페이지 `/me`). 탭 화면(`/`, `/c/*`, `/t/*`, `/results`, `/ask`, `/me`, `/me/settings`)에만 보이고 질문 상세·답 상세·정책·`/about` 에서는 숨김(사용자 결정). 규칙은 `src/lib/gnb.ts` |
+| 결과 점 | 내가 답한 질문 중 결과 공개(마감 + 답변 10개 이상, 홈 resultReady 와 같은 규칙) 중 결과 탭에서 안 본 것. 서버 `GET /api/me/results` → 기기 저장소 `pk_results_seen` 와 비교(세션 5분 캐시). 로그인 전이라 기기 기준 |
+| 결과 탭 S10 | `/results` (내가 답한 질문, 기본) · `/results?chip=all` (마감된 질문 최신 마감순 30개). 홈의 "결과 나온 질문" 레일은 삭제 |
+| 질문하기 | 질문 제안(S9)이 없어 `/ask` 는 "준비 중" 화면 |
+| 내 페이지 | 보관함 제목만 "내 페이지" + 설정 아이콘. 탭(내 리스트·내 질문·취향 요약)은 질문 제안이 생길 때(사용자 결정) |
+| 설정 | `/me/settings`: 계정(닉네임) / Pickorea(서비스 소개·이용 방법·문의하기) / 약관(+운영 원칙). 로그인·알림·로그아웃은 로그인 기능 때 |
+| 소개 | `/about` (메타·OG 이미지, 하단 메뉴 없음, 뒤로 = 앱 안에서 왔으면 이전 화면·아니면 홈). 시안의 "가입 없이 3개 질문까지", "[질문하기]로 제안" 문구는 지금 동작에 맞게 바꿈. 시안 색은 `.pk-about` 변수 |
+| 진입 3곳 | 홈 맨 아래 점선 띠·푸터(`?from=home_footer`), ? 이용 방법 시트(`help_sheet`), 설정(`settings`). ? 는 이제 이용 방법 시트를 열고 첫 방문 팝업은 그대로 |
+| 이벤트 | gnb_click{tab}, result_tab_view{chip,new_count}(결과 탭), about_view{source}, about_cta_click. result_rail_click 삭제 |
+| 테스트 | `tests/e2e/v24.spec.ts` (읽기 전용 14개 × 2기기), `tests/unit/resultsSeen.test.ts` |
+
 ## 1. 스키마 차이 보고 (작업 전, 2026-12-06)
 
 | # | 인계 문서 | 기존 DB | 처리 |
