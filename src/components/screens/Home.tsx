@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { TrackLink } from "@/components/ui/TrackLink";
 import { HelpOnboarding } from "./Onboarding";
+import { AboutEntry } from "./AboutEntry";
 import { CarouselCard } from "./cards";
 import { CarouselRail, HotSection, LiveLine } from "./HomeParts";
 
@@ -99,8 +100,9 @@ export function Home({ data }: { data: HomeData }) {
         </>
       )}
 
-      <div className="mt-12">
-        <SiteFooter />
+      <div className="mt-auto pt-12">
+        <AboutEntry />
+        <SiteFooter aboutFrom="home_footer" />
       </div>
     </div>
   );
