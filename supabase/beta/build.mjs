@@ -169,6 +169,17 @@ commit;
 );
 console.log("wrote supabase/beta/beta_v3.sql");
 
+// 코리아픽 사진 저장소: dev 프로젝트에 한 번 실행. 표는 건드리지 않는다
+writeFileSync(
+  path.join(here, "beta_pick_images.sql"),
+  [
+    "-- 코리아픽 사진 저장소 (자동 생성: node supabase/beta/build.mjs). dev 프로젝트의 SQL Editor 에서 한 번 실행\nbegin;\n",
+    toBeta(mig("20261217000002_pick_images.sql")),
+    "\ncommit;\n",
+  ].join("\n"),
+);
+console.log("wrote supabase/beta/beta_pick_images.sql");
+
 // 기초 데이터(주제·금칙어)를 dev 의 beta 스키마용으로
 writeFileSync(
   path.join(here, "beta_seed_base.sql"),

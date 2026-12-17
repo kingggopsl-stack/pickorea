@@ -1,8 +1,12 @@
 import "server-only";
 import { authClient } from "@/lib/supabase/auth";
+import { db } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { CATEGORY_IDS, type CategoryId } from "@/lib/categories";
 import { addDays, kstDate, openOnDate, statusNow, type QType, type Status } from "@/lib/admin/question";
+import { questionNow, type AdminPick, type Quote } from "@/lib/admin/pick";
+import { answerCount, getSurprises, getTop } from "./queries";
+import type { RankRow } from "./types";
 
 /** 관리자 화면 읽기. 모두 로그인한 관리자의 세션으로 읽는다 (RLS is_admin()) */
 
@@ -97,12 +101,14 @@ export async function adminDashboard() {
   const questions = await adminQuestions();
   const db = await session();
   const active = questions.filter((q) => q.status === "open" || q.status === "scheduled");
-  const [metrics, reports, merges, picks] = await Promise.all([
+  const [metrics, reports, merges, picks, written] = await Promise.all([
     db.rpc("admin_real_metrics", { p_days: 8 }),
     db.rpc("admin_report_queue", { p_limit: 500 }),
     db.from("merge_candidates").select("id").eq("status", "pending").limit(1000),
     adminEditorPicks(active.map((q) => q.id)),
+    db.from("korea_picks").select("question_id, status").limit(1000),
   ]);
+  const koreaPicks = must<{ question_id: number; status: string }[]>(written);
   const days = must<Metric[]>(metrics).filter((m) => m.day !== null);
   const today = kstDate();
   const tomorrow = addDays(today, 1);
@@ -121,6 +127,76 @@ export async function adminDashboard() {
     emptyPicks: active.filter((q) => !picks.has(q.id)).length,
     reports: must<unknown[]>(reports).length,
     merges: must<unknown[]>(merges).length,
+    pickDrafts: koreaPicks.filter((p) => p.status === "draft").length,
+    pickCandidates: questions.filter((q) => q.status === "closed" && q.korea_pick_candidate && !koreaPicks.some((p) => p.question_id === q.id)).length,
     openBy: CATEGORY_IDS.map((id) => ({ id, count: open.filter((q) => q.category === id).length })),
+  };
+}
+
+// ── 코리아픽 ────────────────────────────────────────────
+
+const PICK_Q = "id, category, title, status, opens_at, closes_at";
+const pickCols = (items: string) =>
+  `id, slug, status, published_at, sample_n, as_of, pick_type, theme, title, subtitle, intro, next_question_id, is_sponsored, sponsor_name, cover_url, surprise_items, question:questions!korea_picks_question_id_fkey(${PICK_Q}), next:questions!korea_picks_next_question_id_fkey(${PICK_Q}), items:korea_pick_items(${items})`;
+
+type PickRow = Omit<AdminPick, "picked" | "items" | "subtitle" | "intro" | "sponsor_name"> & {
+  subtitle: string | null;
+  intro: string | null;
+  sponsor_name: string | null;
+  items: (Omit<AdminPick["items"][number], "body"> & { rank: number; body: string | null; picked_n: number | null })[];
+};
+
+function toPick(r: PickRow): AdminPick {
+  const rows = [...r.items].sort((a, b) => a.rank - b.rank);
+  return {
+    ...r,
+    subtitle: r.subtitle ?? "",
+    intro: r.intro ?? "",
+    sponsor_name: r.sponsor_name ?? "",
+    question: questionNow(r.question),
+    next: r.next && questionNow(r.next),
+    picked: Object.fromEntries(rows.map((i) => [i.rank, i.picked_n])),
+    items: rows.map((i) => ({ item_id: i.item_id, headline: i.headline, body: i.body ?? "", quote_answer_id: i.quote_answer_id, image_url: i.image_url, links: i.links })),
+  };
+}
+const ITEM_COLS = "rank, item_id, headline, body, quote_answer_id, links, image_url, picked_n";
+
+/** 모든 편. 초안이 먼저, 그다음 최근 발행 순 */
+export async function adminPicks(): Promise<AdminPick[]> {
+  const db = await session();
+  const rows = must<PickRow[]>(await db.from("korea_picks").select(pickCols(ITEM_COLS)).order("id", { ascending: false }).limit(500)).map(toPick);
+  const key = (p: AdminPick) => (p.status === "draft" ? Infinity : Date.parse(p.published_at!));
+  return rows.sort((a, b) => (key(a) === key(b) ? 0 : key(b) - key(a)));
+}
+
+export async function adminPick(id: number): Promise<AdminPick | null> {
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const db = await session();
+  const row = must<PickRow | null>(await db.from("korea_picks").select(pickCols(ITEM_COLS)).eq("id", id).maybeSingle());
+  return row && toPick(row);
+}
+
+/** 작성에 쓰는 실제 답: 답 수, 순위, 한두 명만 적은 항목, 인용할 수 있는 한마디. 사이트에 보이는 답만 읽는다 (에디터 픽·숨긴 답 제외) */
+export async function pickMaterial(questionId: number): Promise<{ count: number; top: RankRow[]; surprises: string[]; quotes: Quote[] }> {
+  await requireAdmin();
+  const [count, top, surprises, notes] = await Promise.all([
+    answerCount(questionId),
+    getTop(questionId, 10),
+    getSurprises(questionId, 20),
+    db()
+      .from("answers")
+      .select("id, nickname, note, answer_items(item_id)")
+      .eq("question_id", questionId)
+      .eq("source", "user")
+      .not("note", "is", null)
+      .order("like_count", { ascending: false })
+      .limit(1000),
+  ]);
+  const quotes = must<{ id: string; nickname: string; note: string; answer_items: { item_id: number }[] }[]>(notes);
+  return {
+    count,
+    top,
+    surprises: surprises.map((s) => s.display_name),
+    quotes: quotes.map(({ answer_items, ...q }) => ({ ...q, itemIds: answer_items.map((i) => i.item_id) })),
   };
 }

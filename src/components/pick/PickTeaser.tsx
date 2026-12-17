@@ -31,7 +31,7 @@ export function PickTeaser({ pick, index }: { pick: PickCard; index: number }) {
         <span className="pk-num text-[12px] text-ink-muted">{pickByline(pick)}</span>
         {pick.items[0] && (
           <span className="mt-auto flex items-baseline gap-2 border-t border-card-sunken pt-2.5">
-            <b className="pk-num text-[22px] font-extrabold">1</b>
+            {pick.pick_type === "data" && <b className="pk-num text-[22px] font-extrabold">1</b>}
             <b className="min-w-0 truncate text-[15px] font-bold">{pick.items[0].headline}</b>
           </span>
         )}

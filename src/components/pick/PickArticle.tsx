@@ -14,8 +14,11 @@ import { PickLinks } from "./PickLinks";
 
 const P = copy.pick;
 
-/** 코리아픽 상세 (v3): 커버 → 칩·제목·집계 기준 → 소개 → 순위 카드 → 의외의 선택 → 이어지는 질문 → 집계·제휴 고지 */
-export function PickArticle({ pick: p }: { pick: PickDetail }) {
+/**
+ * 코리아픽 상세 (v3): 커버 → 칩·제목·집계 기준 → 소개 → 순위 카드 → 의외의 선택 → 이어지는 질문 → 집계·제휴 고지.
+ * 에디터 편은 참여자 순위가 아니라서 순위 숫자도 뺀다. preview = 관리자 미리보기 (조회 기록·공유 없음)
+ */
+export function PickArticle({ pick: p, preview = false }: { pick: PickDetail; preview?: boolean }) {
   const cat = p.question.category;
   const data = p.pick_type === "data";
   const date = pickDate(p.as_of);
@@ -25,14 +28,18 @@ export function PickArticle({ pick: p }: { pick: PickDetail }) {
   const next = pickNext(p);
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col">
-      <TrackView event="pick_view" params={{ slug: p.slug }} />
-      <header className="flex h-14 items-center justify-between px-1">
-        <Link href="/pick" aria-label={P.back} className="pk-icon-btn">
-          <Icon name="back" size={22} />
-        </Link>
-        <span className="text-label !font-bold">{P.title}</span>
-        <ShareButton path={`/pick/${p.slug}`} title={p.title} label={P.share} />
-      </header>
+      {!preview && (
+        <>
+          <TrackView event="pick_view" params={{ slug: p.slug }} />
+          <header className="flex h-14 items-center justify-between px-1">
+            <Link href="/pick" aria-label={P.back} className="pk-icon-btn">
+              <Icon name="back" size={22} />
+            </Link>
+            <span className="text-label !font-bold">{P.title}</span>
+            <ShareButton path={`/pick/${p.slug}`} title={p.title} label={P.share} />
+          </header>
+        </>
+      )}
 
       <article className="px-4">
         <PickCover url={p.cover_url} category={cat} className="h-[270px] rounded-[24px]" eager />
@@ -57,7 +64,7 @@ export function PickArticle({ pick: p }: { pick: PickDetail }) {
           {p.items.map((it) => (
             <li key={it.rank} className="flex flex-col gap-3 rounded-lg border border-line bg-card p-5" data-testid="pick-item">
               <div className="flex items-end gap-3">
-                <b className="pk-num text-[56px] leading-[50px] font-extrabold tracking-[-0.04em]">{it.rank}</b>
+                {data && <b className="pk-num text-[56px] leading-[50px] font-extrabold tracking-[-0.04em]">{it.rank}</b>}
                 <div className="min-w-0 flex-1">
                   <h2 className="text-[24px] leading-[30px] font-extrabold tracking-[-0.02em]">{it.headline}</h2>
                   {data && it.picked_n != null && (
@@ -120,7 +127,7 @@ export function PickArticle({ pick: p }: { pick: PickDetail }) {
 
         <p className="mt-[22px] border-t border-line pt-3.5 text-[12px] leading-[18px] text-ink-muted">{data ? P.noteData : P.noteEditor}</p>
       </article>
-      <SiteFooter />
+      {!preview && <SiteFooter />}
     </div>
   );
 }

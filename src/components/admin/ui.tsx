@@ -3,6 +3,8 @@ import Link from "next/link";
 export const CARD = "rounded-lg border border-line bg-card";
 /** 관리자 화면의 작은 입력칸 (pk-input 은 사용자 화면용 52px) */
 export const INPUT = "pk-input !h-11 !text-body";
+export const AREA = "pk-input !h-auto !py-3 !text-body";
+export const LEGEND = "mb-2 text-caption !font-semibold text-ink-muted";
 
 export function PageHead({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
   return (

@@ -5,7 +5,7 @@ import { saveQuestion } from "@/app/actions/admin";
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from "@/lib/categories";
 import { QTYPES, type QType } from "@/lib/admin/question";
 import { submitWith } from "@/components/screens/submitWith";
-import { CARD, INPUT, Result } from "./ui";
+import { CARD, INPUT, LEGEND, Result } from "./ui";
 
 type Choice = { id: number; name: string };
 export type QuestionValues = {
@@ -24,8 +24,6 @@ export type QuestionValues = {
   sponsored: boolean;
   candidate: boolean;
 };
-
-const LEGEND = "mb-2 text-caption !font-semibold text-ink-muted";
 
 /** 질문 만들기·수정 */
 export function QuestionForm({ value: v, topics, series, saved }: { value: QuestionValues; topics: Choice[]; series: Choice[]; saved?: boolean }) {

@@ -19,6 +19,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (count < TOP_MIN_ANSWERS || top.length === 0) return new Response("Not ready", { status: 404 });
   const fonts = await ogFonts();
   const max = top[0].mentions;
+  // 질문은 40자까지라 길면 세 줄이 된다. 순위 5줄과 함께 1350px 안에 들게 글자를 줄인다
+  const titleSize = q.title.length <= 12 ? 80 : q.title.length <= 24 ? 72 : 56;
 
   const img = new ImageResponse(
           (
@@ -26,10 +28,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 48,
+                gap: 40,
                 width: "100%",
                 height: "100%",
-                padding: "96px 96px 88px",
+                padding: "88px 96px 72px",
                 background: CATEGORY_COLORS[q.category].soft,
                 color: INK,
                 fontFamily: "Pretendard",
@@ -39,14 +41,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             >
               <Shape category={q.category} size={360} style={{ position: "absolute", right: -70, top: 300 }} />
               <CategoryPill category={q.category} scale={1.45} />
-              <div style={{ display: "flex", fontSize: 80, lineHeight: 1.25, fontWeight: 800, letterSpacing: "-0.02em", maxWidth: 820 }}>{q.title}</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 28, padding: "40px 48px", background: "#FFFFFF", borderRadius: 40 }}>
+              <div style={{ display: "flex", flexShrink: 0, fontSize: titleSize, lineHeight: 1.25, fontWeight: 800, letterSpacing: "-0.02em" }}>{q.title}</div>
+              <div style={{ display: "flex", flexDirection: "column", flexShrink: 0, gap: 20, padding: "36px 48px", background: "#FFFFFF", borderRadius: 40 }}>
                 <span style={{ fontSize: 30, fontWeight: 700, color: INK_MUTED }}>{copy.result.top10.replace("10", "5")}</span>
                 {top.map((r) => (
                   <div key={r.item_id} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", alignItems: "baseline", gap: 28 }}>
-                      <span style={{ width: 64, fontSize: r.rank <= 3 ? 64 : 44, fontWeight: 800, letterSpacing: "-0.02em" }}>{r.rank}</span>
-                      <span style={{ flex: 1, fontSize: 44, fontWeight: 700 }}>{r.display_name}</span>
+                      <span style={{ width: 64, fontSize: r.rank <= 3 ? 56 : 42, fontWeight: 800, letterSpacing: "-0.02em" }}>{r.rank}</span>
+                      <span style={{ flex: 1, minWidth: 0, fontSize: 42, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.display_name}</span>
                       <span style={{ fontSize: 30, fontWeight: 600, color: INK_MUTED }}>{fmt(r.mentions)}명</span>
                     </div>
                     <div style={{ display: "flex", height: 12, marginLeft: 92, borderRadius: 8, background: "#F1EEE7" }}>
@@ -55,7 +57,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
                   </div>
                 ))}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: "auto" }}>
+              <div style={{ display: "flex", flexDirection: "column", flexShrink: 0, gap: 20, marginTop: "auto" }}>
                 <span style={{ fontSize: 28, fontWeight: 600, color: INK_MUTED }}>{basisText(count)}</span>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", paddingTop: 32, borderTop: `3px solid ${INK}` }}>
                   <WordmarkImg size={64} />

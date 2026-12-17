@@ -83,7 +83,7 @@ function LeadCard({ pick: p, latest }: { pick: PickCard; latest: boolean }) {
         <span className="mt-1 grid grid-cols-3 gap-2 border-t border-card-sunken pt-3">
           {p.items.slice(0, 3).map((it) => (
             <span key={it.rank} className="min-w-0">
-              <b className="pk-num block text-[20px] leading-7 font-extrabold">{it.rank}</b>
+              {p.pick_type === "data" && <b className="pk-num block text-[20px] leading-7 font-extrabold">{it.rank}</b>}
               <span className="block text-[14px] leading-5 font-bold">{it.headline}</span>
             </span>
           ))}
