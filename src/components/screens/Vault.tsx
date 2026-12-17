@@ -13,7 +13,7 @@ import type { MeState } from "@/lib/subnav";
 const DAY = 86400_000;
 
 /** S6 내 페이지 (v2.4): 제목·설정 → 이 기기 저장 띠 → 칩 [내 리스트 n · 내 질문 · 취향 요약]. 내 리스트 = 옛 보관함(프로필·숫자 3개·리스트·아직 답하지 않은 질문) */
-export function Vault({ data, initial }: { data: VaultData; initial: MeState }) {
+export function Vault({ data, initial, login }: { data: VaultData; initial: MeState; login: "member" | "offer" | "soon" }) {
   const now = Date.now();
   const cards: VaultCard[] = data.lists.map((a) => {
     const status = a.is_hidden
@@ -55,7 +55,7 @@ export function Vault({ data, initial }: { data: VaultData; initial: MeState }) 
   ] as const;
   const profile = (
     <section className="flex flex-col gap-4 rounded-lg border border-line bg-card p-6" aria-label="프로필">
-      {data.nickname && <Nickname initial={data.nickname} mode="profile" />}
+      {data.nickname && <Nickname initial={data.nickname} mode="profile" note={login === "member" ? copy.subnav.me.memberNote : undefined} />}
       <dl className={`grid grid-cols-3 gap-2 ${data.nickname ? "border-t border-card-sunken pt-4" : ""}`}>
         {stats.map(([label, n], i) => (
           <div key={label} className="flex flex-col-reverse">
@@ -94,11 +94,19 @@ export function Vault({ data, initial }: { data: VaultData; initial: MeState }) 
           <Icon name="gear" size={22} />
         </Link>
       </header>
-      {/* 로그인 전이라 늘 비회원: 누를 곳 없는 안내 띠 (로그인이 생기면 로그인 시트를 연다) */}
-      <p className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-md border border-dashed border-[var(--line-dashed)] px-4 py-2.5 text-[13px] text-ink-muted" data-testid="device-only">
-        <span>{copy.subnav.me.deviceOnly}</span>
-        <span>{copy.subnav.me.loginSoon}</span>
-      </p>
+      {/* 로그인 전 한 줄 안내 (강제 팝업 없음). 회원에게는 나오지 않는다 */}
+      {login !== "member" && (
+        <p className="mx-4 mb-2 flex min-h-11 items-center justify-between gap-2 rounded-md border border-dashed border-[var(--line-dashed)] px-4 text-[13px] text-ink-muted" data-testid="device-only">
+          <span>{copy.subnav.me.deviceOnly}</span>
+          {login === "offer" ? (
+            <Link href="/login?next=/me" className="inline-flex min-h-11 items-center font-semibold text-ink underline">
+              {copy.subnav.me.login}
+            </Link>
+          ) : (
+            <span>{copy.subnav.me.loginSoon}</span>
+          )}
+        </p>
+      )}
       <MeView initial={initial} listCount={data.stats.questions} cards={cards} taste={data.taste} profile={profile} unanswered={unanswered} />
     </div>
   );

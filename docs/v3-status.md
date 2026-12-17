@@ -27,6 +27,23 @@
 
 **푸시하면 자동으로 배포된다**: `main` 푸시 → www, `v3-open` 푸시 → dev. Vercel 설정값(`createDeployments: disabled`)은 꺼짐으로 보이지만 실제로는 배포가 만들어진다 (2026-12-08 main, 12-17 v3-open 에서 확인). `v3-open` 배포가 `beta` 스키마를 보도록 Vercel Preview(v3-open) 환경 변수 `NEXT_PUBLIC_DB_SCHEMA`, `NEXT_PUBLIC_SITE_URL` 을 넣어 두었다.
 
+## 로그인·가입 (2026-12-17 개발, 키 입력 전)
+
+- 흐름: `/login` → 카카오·구글 → `/auth/callback` → 처음이면 `/welcome`(닉네임·필수 동의·선택 정보) → 기기 연결(`link_device`) → 원래 화면
+- 로그인 버튼과 입구(내 페이지 띠, 설정, 티켓 저장 뒤)는 Supabase 에 켜 둔 방법만 자동으로 나온다 (`/auth/v1/settings`, 1분 안에 반영). 둘 다 꺼져 있으면 "준비 중"
+- 세션은 httpOnly 쿠키 `pk_auth`, 갱신은 `src/proxy.ts`. 로그인하지 않은 방문에는 추가 요청이 없다
+- "내 것"은 `owned_answers(device_id)` 로 읽는다 (이 기기 + 연결된 회원의 다른 기기). `answers.device_id` 로 직접 찾지 않는다
+- 로그아웃·탈퇴하면 새 기기 ID 로 시작한다. 다른 회원이 쓰던 기기로 로그인해도 새 기기 ID 를 발급해 기록이 섞이지 않는다
+- 연령대·성별을 고른 경우에만 `consent_demo = true`
+- 관리자: `isAdminUser()` = ADMIN_EMAILS 에 있는 **구글** 계정. 가입·로그인할 때마다 `profiles.is_admin` 을 맞춘다. `/admin` 서버 확인은 관리자 화면 작업 때
+- 약관·처리방침은 로그인 내용을 더한 초안 (법률 검토·시행일 전)
+
+Supabase 대시보드 설정 (dev, prod 각각)
+1. Authentication > URL Configuration > Redirect URLs: `https://dev.fly.or.kr/auth/callback`, `http://localhost:3000/auth/callback` (prod 는 오픈 도메인). Site URL 도 그 사이트 주소로
+2. Google·카카오 개발자 콘솔의 리디렉션 주소: `https://<프로젝트 ref>.supabase.co/auth/v1/callback`
+3. Authentication > Sign In / Providers: Google, Kakao 켜고 키 입력. Email 은 끈다 (쓰지 않음)
+4. Vercel 환경 변수 `ADMIN_EMAILS`
+
 ## prod 를 만들 때 순서 (12/20)
 
 1. `supabase/migrations/` 전체를 순서대로

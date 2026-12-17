@@ -1,13 +1,16 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { copy } from "@/lib/copy";
 import { LIMITS } from "@/lib/validation";
 import { useShare } from "@/hooks/useShare";
 import { useNickname } from "@/hooks/useNickname";
 import { Toast } from "./ShareButton";
 
-/** S4 티켓 아래: [이 티켓 저장하기] + [링크 복사] [Threads] [이름 바꾸기] */
-export function TicketActions({ answerId, questionTitle, nickname }: { answerId: string; questionTitle: string; nickname: string }) {
+/** S4 티켓 아래: [이 티켓 저장하기] + [링크 복사] [Threads] [이름 바꾸기]. 저장하고 나면 로그인 안내 한 줄 (v3) */
+export function TicketActions({ answerId, questionTitle, nickname, canLogin }: { answerId: string; questionTitle: string; nickname: string; canLogin: boolean }) {
+  const [saved, setSaved] = useState(false);
   const sh = useShare();
   const n = useNickname(nickname);
   return (
@@ -17,7 +20,10 @@ export function TicketActions({ answerId, questionTitle, nickname }: { answerId:
           type="button"
           className="pk-btn pk-btn-primary col-span-3 !h-[52px]"
           disabled={sh.saving}
-          onClick={() => sh.saveImage(`/a/${answerId}/card`, "pickorea-ticket.png", "ticket_save", { answer_id: answerId })}
+          onClick={async () => {
+            await sh.saveImage(`/a/${answerId}/card`, "pickorea-ticket.png", "ticket_save", { answer_id: answerId });
+            setSaved(true);
+          }}
         >
           {sh.saving ? copy.share.saving : copy.share.saveTicket}
         </button>
@@ -35,6 +41,14 @@ export function TicketActions({ answerId, questionTitle, nickname }: { answerId:
           {copy.nickname.change}
         </button>
       </div>
+      {canLogin && saved && (
+        <p className="flex items-center justify-between gap-3 text-caption text-ink-muted">
+          <span>{copy.share.loginHint}</span>
+          <Link href="/login?next=/me" className="inline-flex min-h-11 flex-none items-center font-semibold text-ink underline">
+            {copy.settings.login}
+          </Link>
+        </p>
+      )}
       {n.editing && (
         <form
           className="flex flex-col gap-2 rounded-lg bg-card-sunken p-4"

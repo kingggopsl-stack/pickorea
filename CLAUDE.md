@@ -38,6 +38,10 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 - 운영 DB(beta) 변경은 `supabase/beta/build.mjs` 가 만드는 추가분 SQL(`beta_v23.sql` 등)을 SQL Editor 에서 실행한다. `beta_refresh.sql` 은 운영 데이터를 지우므로 쓰지 않는다
 - 금지 문구는 `tests/unit/copy.test.ts` 가 화면 코드 전체에서 찾는다
 
+**v3 로그인** (`docs/v3-status.md`)
+- 화면 `/login` `/welcome` `/me/settings/withdraw`, 콜백 `/auth/callback`, 쓰기 `src/app/actions/auth.ts`, 규칙 `src/lib/auth/*`. 세션 클라이언트는 `src/lib/supabase/auth.ts`(서버 전용, httpOnly 쿠키)
+- 내 답은 `queries.ts` 의 `ownedAnswers()` 로만 읽는다. 로그인한 사람 확인은 `getMember()`, 로그인 권유는 `canOfferLogin()`
+
 **지킬 것**
 - 쓰기 RPC(`submit_answer`, `toggle_like`, `report_answer`, `delete_answer`)는 service_role 전용이다. 브라우저에서 Supabase를 직접 부르지 않는다
 - anon 은 `answers.device_id`, `ip_hash`, `item_aliases`, `likes`, `reports` 를 읽지 못한다. 컬럼을 추가하면 `..._security.sql` 의 컬럼 권한도 함께 고친다

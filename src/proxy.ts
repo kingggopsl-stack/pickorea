@@ -1,4 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { AUTH_COOKIE, isSessionCookie } from "@/lib/supabase/authCookie";
 import { DB_SCHEMA } from "@/lib/supabase/schema";
 
 const DEVICE_COOKIE = "pk_did";
@@ -6,21 +8,50 @@ const DEVICE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 2;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * 첫 방문에 기기 ID 쿠키(pk_did)를 발급하고 devices 행을 만든다.
+ * 첫 방문에 기기 ID 쿠키(pk_did)를 발급하고 devices 행을 만든다. 로그인한 사람이면 세션을 갱신한다.
  */
-export function proxy(request: NextRequest, event: NextFetchEvent) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const existingId = request.cookies.get(DEVICE_COOKIE)?.value;
   const newId = existingId && UUID_RE.test(existingId) ? null : crypto.randomUUID();
-  if (!newId) return NextResponse.next();
+  const hasSession = request.cookies.getAll().some((c) => isSessionCookie(c.name));
+  if (!newId && !hasSession) return NextResponse.next();
 
   // 같은 요청의 서버 컴포넌트도 바로 읽을 수 있게 요청 쿠키에도 넣는다
-  request.cookies.set(DEVICE_COOKIE, newId);
-  const res = NextResponse.next({ request });
+  if (newId) request.cookies.set(DEVICE_COOKIE, newId);
+  const res = hasSession ? await refreshSession(request) : NextResponse.next({ request });
+  if (!newId) return res;
+
   const base = { sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
   res.cookies.set(DEVICE_COOKIE, newId, { ...base, httpOnly: true, maxAge: DEVICE_COOKIE_MAX_AGE });
 
   // devices 행 만들기 (응답을 기다리게 하지 않음). 생성 시각은 신고 24시간 규칙에 쓴다
   event.waitUntil(registerDevice(newId));
+  return res;
+}
+
+/** 만료가 가까운 로그인 세션을 새로 받아 요청과 응답 쿠키에 넣는다. 실패하면 로그인 전처럼 보인다 */
+async function refreshSession(request: NextRequest): Promise<NextResponse> {
+  let res = NextResponse.next({ request });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return res;
+  const supabase = createServerClient(url, key, {
+    cookieOptions: AUTH_COOKIE,
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(list, headers) {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        res = NextResponse.next({ request });
+        for (const { name, value, options } of list) res.cookies.set(name, value, options);
+        for (const [k, v] of Object.entries(headers ?? {})) res.headers.set(k, v);
+      },
+    },
+  });
+  try {
+    await supabase.auth.getClaims();
+  } catch {
+    // 세션 확인 실패로 화면이 막히지 않게 한다
+  }
   return res;
 }
 

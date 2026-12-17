@@ -6,6 +6,7 @@ import { CONTACT_EMAIL, copy } from "@/lib/copy";
 import { Icon } from "@/components/ui/Icon";
 import { Picky } from "@/components/about/Characters";
 import { HelpSheet } from "./HelpSheet";
+import { LeaveRows, MemberInfoForm, type MemberInfo } from "./MemberSettings";
 import { Nickname } from "./Nickname";
 
 const ROW = "flex min-h-[60px] w-full items-center gap-3 border-b border-line bg-card px-4 text-left text-body-lg";
@@ -23,8 +24,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-/** v2.4 내 페이지 › 설정: 계정(닉네임) / Pickorea(서비스 소개·이용 방법·문의하기) / 약관. 로그인이 없어 로그인·알림·로그아웃은 아직 없다 */
-export function Settings({ nickname }: { nickname: string | null }) {
+/** v2.4 내 페이지 › 설정: 계정(닉네임) / Pickorea(서비스 소개·이용 방법·문의하기) / 약관. v3: 로그인(로그인 전) / 내 정보·로그아웃·탈퇴(회원) */
+export function Settings({ nickname, member, canLogin }: { nickname: string | null; member: MemberInfo | null; canLogin: boolean }) {
   const [help, setHelp] = useState(false);
   return (
     <div className="mx-auto flex max-w-[480px] flex-col">
@@ -35,11 +36,28 @@ export function Settings({ nickname }: { nickname: string | null }) {
         <h1 className="text-title !font-extrabold">{copy.settings.title}</h1>
       </header>
 
-      {nickname && (
+      {(nickname || canLogin) && (
         <Group title={copy.settings.groups.account}>
-          <div className="border-b border-line bg-card px-4 py-3">
-            <Nickname initial={nickname} mode="setting" />
-          </div>
+          {nickname && (
+            <div className="border-b border-line bg-card px-4 py-3">
+              <Nickname initial={nickname} mode="setting" />
+            </div>
+          )}
+          {canLogin && (
+            <Link href="/login?next=/me/settings" className={ROW}>
+              <span className="flex flex-1 flex-col">
+                {copy.settings.login}
+                <span className="text-caption text-ink-muted">{copy.settings.loginSub}</span>
+              </span>
+              <Chevron />
+            </Link>
+          )}
+        </Group>
+      )}
+
+      {member && (
+        <Group title={copy.settings.groups.info}>
+          <MemberInfoForm info={member} />
         </Group>
       )}
 
@@ -73,6 +91,8 @@ export function Settings({ nickname }: { nickname: string | null }) {
           </Link>
         ))}
       </Group>
+
+      {member && <LeaveRows />}
 
       {help && <HelpSheet onClose={() => setHelp(false)} />}
     </div>

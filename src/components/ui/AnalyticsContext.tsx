@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { setAnalyticsContext } from "@/lib/analytics";
+import { usePathname } from "next/navigation";
+import { setAnalyticsContext, track } from "@/lib/analytics";
+import { LOGIN_EVENT_COOKIE } from "@/lib/auth/event";
 
 const FIRST_KEY = "pk_first_seen";
 const UTM_KEY = "pk_utm_source";
@@ -27,6 +29,16 @@ export function AnalyticsContext({ deviceId }: { deviceId: string | null }) {
       setAnalyticsContext({ first_visit: first });
     }
   }, []);
+
+  // 로그인·가입은 서버에서 끝나므로, 서버가 남긴 짧은 쿠키를 다음 화면에서 한 번 보낸다
+  const pathname = usePathname();
+  useEffect(() => {
+    const m = document.cookie.match(new RegExp(`(?:^|; )${LOGIN_EVENT_COOKIE}=(login_done|welcome_done)(?::|%3A)(\\w+)`));
+    if (!m) return;
+    document.cookie = `${LOGIN_EVENT_COOKIE}=; Max-Age=0; path=/`;
+    if (m[1] === "login_done") track("login_done", { provider: m[2] });
+    else track("welcome_done", { demo_given: m[2] === "1" });
+  }, [pathname]);
 
   return null;
 }

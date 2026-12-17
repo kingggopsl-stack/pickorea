@@ -230,3 +230,14 @@ a.pk-btn-primary { color: var(--on-ink); }
 .pk-subnav-badge { color: var(--pick-text); font-weight: 800; }
 .pk-subnav-chip[aria-selected="true"] .pk-subnav-badge { color: var(--pick-on-ink); }
 .pk-subnav-fade { position: absolute; top: 0; right: 0; bottom: 0; width: 32px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--paper)); }
+
+/* v3 ─ 로그인·가입 */
+.pk-login-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; height: 52px; border-radius: var(--radius-pill); border: 1px solid transparent; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pk-login-btn:disabled { opacity: .6; cursor: default; }
+/* 카카오·구글 로그인 버튼 안내에 정해진 색 */
+.pk-login-kakao { background: #FEE500; color: rgba(0, 0, 0, .85); }
+.pk-login-google { background: #FFFFFF; color: #1F1F1F; border-color: #747775; }
+.pk-choice { height: 44px; padding: 0 var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pk-choice[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.pk-check { flex: none; width: 22px; height: 22px; accent-color: var(--ink); cursor: pointer; }
+.pk-login-btn:focus-visible, .pk-choice:focus-visible, .pk-check:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

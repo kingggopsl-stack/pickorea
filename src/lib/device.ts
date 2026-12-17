@@ -14,8 +14,11 @@ export async function readDeviceId(): Promise<string | null> {
 
 /** 쓰기: Server Action 에서. 없으면 새로 발급 */
 export async function ensureDeviceId(): Promise<string> {
-  const existing = await readDeviceId();
-  if (existing) return existing;
+  return (await readDeviceId()) ?? resetDeviceId();
+}
+
+/** 새 기기 ID 로 바꾼다 (로그아웃·탈퇴, 다른 회원이 쓰던 기기). Server Action·Route Handler 에서 */
+export async function resetDeviceId(): Promise<string> {
   const id = randomUUID();
   (await cookies()).set(DEVICE_COOKIE, id, {
     httpOnly: true,

@@ -10,7 +10,7 @@ import { CategoryShape } from "@/components/ui/CategoryShape";
 import { TicketActions } from "@/components/share/TicketActions";
 
 /** S4 취향 비교 (v2.3): 취향 티켓 → 저장·공유·이름 바꾸기 → 나와 가장 많이 겹친 답 3장 → 결과 전체 보기 */
-export function Done({ data }: { data: DoneData }) {
+export function Done({ data, canLogin }: { data: DoneData; canLogin: boolean }) {
   const { question: q, myAnswer, ranks, matches } = data;
   const visible = !myAnswer.is_pending && !myAnswer.is_hidden;
   const mine = new Set(myAnswer.items.map((i) => i.item_id).filter((x): x is number => x != null));
@@ -73,7 +73,7 @@ export function Done({ data }: { data: DoneData }) {
         </div>
       </article>
 
-      <TicketActions answerId={myAnswer.id} questionTitle={q.title} nickname={data.nickname} />
+      <TicketActions answerId={myAnswer.id} questionTitle={q.title} nickname={data.nickname} canLogin={canLogin} />
 
       {matches && matches.top.length > 0 && (
         <section className="flex flex-col gap-2.5" aria-label={copy.match.topMatches}>

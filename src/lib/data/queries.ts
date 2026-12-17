@@ -69,15 +69,18 @@ export const getAnswer = cache(async (id: string): Promise<Answer | null> => {
   return row ? toAnswer(row) : null;
 });
 
-// ── 내 것 (device_id 기준, service_role) ─────────────────
+// ── 내 것 (service_role) ─────────────────────────────────
+// owned_answers = 이 기기로 쓴 답 + 이 기기가 연결된 회원의 다른 기기 답. 기기 연결로 내려간 중복 답은 뺀다.
+
+const ownedAnswers = (deviceId: string) => adminDb().rpc("owned_answers", { p_device_id: deviceId });
 
 const MY_COLS = `${A_COLS}, is_hidden, is_pending`;
 
 export const getMyAnswer = cache(async (questionId: number, deviceId: string | null): Promise<MyAnswer | null> => {
   if (!deviceId) return null;
   const row = must(
-    await adminDb().from("answers").select(MY_COLS).eq("question_id", questionId).eq("device_id", deviceId).maybeSingle(),
-  ) as (AnswerRow & { is_hidden: boolean; is_pending: boolean }) | null;
+    await ownedAnswers(deviceId).select(MY_COLS).eq("question_id", questionId).maybeSingle(),
+  ) as unknown as (AnswerRow & { is_hidden: boolean; is_pending: boolean }) | null;
   return row ? toAnswer(row) : null;
 });
 
@@ -86,19 +89,17 @@ export type MyAnswerWithQuestion = MyAnswer & { question: Question };
 export async function listMyAnswers(deviceId: string | null): Promise<MyAnswerWithQuestion[]> {
   if (!deviceId) return [];
   const rows = must(
-    await adminDb()
-      .from("answers")
+    await ownedAnswers(deviceId)
       .select(`${MY_COLS}, question:questions(${Q_COLS})`)
-      .eq("device_id", deviceId)
       .order("created_at", { ascending: false }),
   ) as unknown as (AnswerRow & { is_hidden: boolean; is_pending: boolean; question: Question })[];
   return rows.map(toAnswer);
 }
 
-/** 이 기기가 답한 질문 id (피드의 '참여함' 칩) */
+/** 내가 답한 질문 id (피드의 '참여함' 칩) */
 export async function myQuestionIds(deviceId: string | null): Promise<Set<number>> {
   if (!deviceId) return new Set();
-  const rows = must(await adminDb().from("answers").select("question_id").eq("device_id", deviceId)) as { question_id: number }[];
+  const rows = must(await ownedAnswers(deviceId).select("question_id")) as unknown as { question_id: number }[];
   return new Set(rows.map((r) => r.question_id));
 }
 
@@ -110,13 +111,13 @@ export const getMyDevice = cache(async (deviceId: string | null): Promise<Device
   ) as Device | null;
 });
 
-/** 이 기기가 답한 질문별 항목 id (홈·답변 탭의 "나와 n개 겹침" 칩) */
+/** 내가 답한 질문별 항목 id (홈·답변 탭의 "나와 n개 겹침" 칩) */
 export const myItemsByQuestion = cache(async (deviceId: string | null): Promise<Map<number, Set<number>>> => {
   const out = new Map<number, Set<number>>();
   if (!deviceId) return out;
   const rows = must(
-    await adminDb().from("answers").select("question_id, answer_items(item_id)").eq("device_id", deviceId),
-  ) as { question_id: number; answer_items: { item_id: number }[] }[];
+    await ownedAnswers(deviceId).select("question_id, answer_items(item_id)"),
+  ) as unknown as { question_id: number; answer_items: { item_id: number }[] }[];
   for (const r of rows) out.set(r.question_id, new Set(r.answer_items.map((i) => i.item_id)));
   return out;
 });

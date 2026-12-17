@@ -41,7 +41,11 @@ export type EventName =
   | "about_view"
   | "about_cta_click"
   | "subnav_click"
-  | "subnav_sort";
+  | "subnav_sort"
+  // v3 로그인
+  | "login_start"
+  | "login_done"
+  | "welcome_done";
 
 type Params = Record<string, string | number | boolean | undefined>;
 type Gtag = (cmd: "event" | "set", name: string | Params, params?: Params) => void;
