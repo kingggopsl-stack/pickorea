@@ -36,3 +36,9 @@
 
 
 `beta_refresh.sql` = 같은 트랜잭션 안에서 `drop schema beta cascade` 후 `beta_setup.sql` 전체. 운영 public 의 최신 질문·답변으로 beta 를 새로 만든다. beta 에만 있던 데이터는 사라진다. 실패하면 아무것도 바뀌지 않는다.
+
+## v3 (2026-12-17부터 beta = dev DB)
+
+- `beta_v3.sql`: 2026-12-17 적용함. 다시 실행하지 않는다 (실행해도 오류로 멈추고 바뀌지 않음)
+- `beta_seed_base.sql`: 주제 21개·금칙어. 여러 번 실행해도 됨. dev 에는 아직 넣지 않음
+- prod(`pickorea-prod`)는 이 폴더가 아니라 `supabase/migrations/` + `supabase/seed_base.sql` 을 쓴다 (`docs/v3-status.md`)

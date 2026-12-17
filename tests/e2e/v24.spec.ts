@@ -162,8 +162,20 @@ test("진입 1: 홈 맨 아래 소개 띠는 끝까지 내려야 보이고 /abou
   await expectAboutView(page, "home_footer");
 });
 
-test("진입 2: ? 이용 방법 시트 → 소개 전체 보기", async ({ page }) => {
+test("홈 ? 버튼은 첫 방문 팝업을 다시 연다 (v3)", async ({ page }) => {
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const popup = page.getByRole("dialog", { name: "처음 오셨나요?" });
+  await expect(popup).toHaveCount(0);
+  await page.getByRole("button", { name: "이용 방법" }).click();
+  await expect(popup).toBeVisible();
+  await popup.getByRole("button", { name: "먼저 둘러볼게요" }).click();
+  await expect(popup).toHaveCount(0);
+});
+
+test("진입 2: 설정 › 이용 방법 시트 → 소개 전체 보기", async ({ page }) => {
+  await page.goto("/me/settings");
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "이용 방법" }).click();
   const sheet = page.getByRole("dialog", { name: "Pickorea, 이렇게 써요" });
   await expect(sheet).toBeVisible();

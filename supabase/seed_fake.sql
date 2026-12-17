@@ -1,4 +1,11 @@
--- 로컬 개발용 시드 (`pnpm db:reset` 때 실행). 운영 DB에는 넣지 않는다.
+-- 가짜 데이터 (개발 전용). prod 에는 절대 넣지 않는다. 주제·금칙어는 seed_base.sql 에 있다.
+-- 직접 실행하면 멈춘다. scripts/seed-dev.mjs 가 환경을 확인한 뒤 같은 연결에서 아래 값을 켜고 실행한다.
+do $$ begin
+  if coalesce(current_setting('pickorea.allow_fake_seed', true), '') <> 'dev' then
+    raise exception '가짜 데이터 시드는 scripts/seed-dev.mjs 로만 실행해요';
+  end if;
+end $$;
+
 -- 질문 20개: 진행 중 6개, 마감 2개, 예약 12개. 카테고리 비중 30/30/20/15/5 (spec §10)
 
 insert into public.questions (category, title, description, placeholder, item_noun, opens_at, closes_at) values
@@ -26,9 +33,6 @@ insert into public.questions (category, title, description, placeholder, item_no
 ('memory', '노래방 18번은?',                        null, '곡 제목 - 가수', '곡',   now() + interval '11 days', now() + interval '18 days'),
 ('food',   '여름에 꼭 먹는 것은?',                  null, '예: 냉면',       '음식', now() + interval '12 days', now() + interval '19 days');
 
-insert into public.banned_words (word) values
-  ('씨발'), ('시발'), ('ㅅㅂ'), ('병신'), ('ㅂㅅ'), ('좆'), ('개새끼'), ('새끼'), ('지랄'),
-  ('미친놈'), ('미친년'), ('니미'), ('느금'), ('엠창'), ('fuck'), ('shit');
 
 -- 시드 답변: submit_answer 를 그대로 써서 표기 통일·집계 경로까지 함께 검증
 do $$
@@ -90,7 +94,8 @@ end $$;
 
 -- v2: 주제·시리즈 (Q-05) 와 질문 유형
 insert into public.topics (slug, name) values
-  ('music', '음악'), ('food', '음식'), ('travel', '여행'), ('routine', '일상 루틴'), ('items', '살림템');
+  ('music', '음악'), ('food', '음식'), ('travel', '여행'), ('routine', '일상 루틴'), ('items', '살림템')
+on conflict (slug) do nothing;
 insert into public.series (name, weekday) values
   ('월요 추억픽', 1), ('수요 맛픽', 3), ('금요 소비픽', 5);
 

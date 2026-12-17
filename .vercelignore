@@ -6,3 +6,6 @@ test-results
 playwright-report
 supabase/.temp
 supabase/.branches
+/backups
+/docs
+pickorea-v2.4-*

@@ -13,3 +13,6 @@ supabase/.temp/
 
 .vercel
 .env*
+
+# DB 백업 (기기 ID 포함 — 커밋·배포 금지)
+backups/

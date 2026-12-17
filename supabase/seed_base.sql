@@ -1,0 +1,43 @@
+-- 기초 데이터: 주제 21개 + 금칙어 + 카테고리 확인. dev·prod 모두에 넣는다 (가짜 질문·답은 여기에 넣지 않는다).
+-- 여러 번 실행해도 된다. prod(public)는 이 파일, dev(beta)는 supabase/beta/beta_seed_base.sql 을 실행한다.
+begin;
+
+-- 카테고리 5개는 표가 아니라 DB 타입(category)이라 마이그레이션이 만든다. 여기서는 빠진 것이 없는지만 확인한다.
+-- 화면 이름(추억과 취향 등)은 src/lib/categories.ts 에 있다.
+do $$ begin
+  if enum_range(null::public.category)::text[] <> array['memory', 'food', 'daily', 'shop', 'hobby'] then
+    raise exception '카테고리 5개가 맞지 않아요: %', enum_range(null::public.category);
+  end if;
+end $$;
+
+-- 주제: docs/handoff/questions-100-draft.csv 의 topics 열에 나오는 이름과 같아야 한다
+insert into public.topics (slug, name) values
+  ('travel', '여행'),
+  ('winter', '겨울'),
+  ('music', '음악'),
+  ('year-end', '연말·새해'),
+  ('food', '음식'),
+  ('household', '생활용품'),
+  ('noodle-snack', '라면·분식'),
+  ('daily', '일상'),
+  ('dessert', '간식·디저트'),
+  ('screen', '영화·드라마'),
+  ('buy', '내돈내산'),
+  ('drink', '커피·음료'),
+  ('gift', '선물'),
+  ('memory', '추억'),
+  ('show', '공연·전시'),
+  ('delivery-night', '배달·야식'),
+  ('seasonal', '계절'),
+  ('hobby', '취미'),
+  ('book', '책'),
+  ('beauty', '뷰티'),
+  ('holiday', '명절')
+on conflict (slug) do update set name = excluded.name;
+
+insert into public.banned_words (word) values
+  ('씨발'), ('시발'), ('ㅅㅂ'), ('병신'), ('ㅂㅅ'), ('좆'), ('개새끼'), ('새끼'), ('지랄'),
+  ('미친놈'), ('미친년'), ('니미'), ('느금'), ('엠창'), ('fuck'), ('shit')
+on conflict do nothing;
+
+commit;

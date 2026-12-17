@@ -4,6 +4,8 @@
 
 **v2 개선판 (브랜치 `v2-ab`)**: 기준 문서는 `docs/pickorea-v2-local-handoff.md`, 진행 상황·결정은 `docs/v2-status.md`. 화면은 **1안** 하나로 가고, 기준은 인계 문서 **v2.3**(시안 캔버스 맨 아랫줄 "1안 수정 2차")이다. 2026-12-07부터 운영(www.fly.or.kr)이 v2이고 DB 는 `beta` 스키마다. 3안(C, 티켓·밀어서 발권) A/B 는 보류했고 그 상태는 태그 `v2-ab-c-hold` 에 있다. 아래 v1 설명 중 v2에서 바뀐 것은 `docs/v2-status.md` 가 우선한다.
 
+**v3 그랜드오픈 (브랜치 `v3-open`)**: 결정·진행 상황·prod 전환 순서는 `docs/v3-status.md` 가 가장 우선한다.
+
 ## 개발
 
 Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키지 매니저는 pnpm.
@@ -14,7 +16,7 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 | `pnpm build` / `pnpm typecheck` | 빌드 / 타입 검사 |
 | `pnpm test` | 단위 테스트 (Vitest). `DATABASE_URL` 을 주면 JS·DB 표기 통일 결과까지 비교 |
 | `pnpm test:e2e` | Playwright E2E (시드 DB + dev 서버가 떠 있어야 함) |
-| `pnpm db:start` / `db:reset` | 로컬 Supabase (Docker 필요) / 마이그레이션 + `supabase/seed.sql` 다시 적용 |
+| `pnpm db:start` / `db:reset` | 로컬 Supabase (Docker 필요) / 마이그레이션 + `supabase/seed_base.sql`(기초 데이터) 다시 적용. 가짜 데이터는 `pnpm db:seed-dev --run` |
 
 **코드 구조**
 - `src/app/`: 라우트. `/`(S1), `/q/[id]`(S2 답변, `?write=1` 이면 S3 시트), `/q/[id]/top`(S2 TOP), `/q/[id]/done`(S4), `/a/[id]`(S5), `/me`(S6), `/terms` `/privacy` `/rules`(S7). OG 이미지는 `opengraph-image.tsx`, 저장용 카드는 `/a/[id]/card`(1080×1350 PNG)
@@ -22,7 +24,7 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 - `src/lib/data/queries.ts`: 모든 DB 읽기. `db()` = anon 키 + RLS, `adminDb()` = service_role (내 답·좋아요 등 device_id 기준 조회와 쓰기 RPC 전용, 서버에서만)
 - `src/lib/device.ts`, `src/proxy.ts`: 기기 ID 쿠키 `pk_did` (httpOnly). Next 16 에서 middleware 는 `proxy.ts` 로 이름이 바뀌었다
 - `src/styles/pickorea.css`: `design/` 의 토큰 + `bundle.css`(`pk-` 클래스)를 옮긴 것 (components 레이어). `globals.css` 가 같은 토큰을 Tailwind 테마로 연결
-- `supabase/migrations/`: 스키마, 함수(표기 통일·집계·RPC), 보안(RLS·권한). `supabase/seed.sql`: 로컬 시드
+- `supabase/migrations/`: 스키마, 함수(표기 통일·집계·RPC), 보안(RLS·권한). `supabase/seed_base.sql`: 기초 데이터(dev·prod), `supabase/seed_fake.sql`: 가짜 데이터(dev 전용, `scripts/seed-dev.mjs` 로만)
 
 **v2 구조**
 - 데이터·규칙: `src/lib/screens.ts`(화면별 로더), `src/hooks/*`(작성·자동완성·공유·닉네임·첫 방문 안내), 문구는 `src/lib/copy.ts` 한 곳

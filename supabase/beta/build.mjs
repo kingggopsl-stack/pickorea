@@ -148,3 +148,30 @@ commit;
   ].join("\n"),
 );
 console.log("wrote supabase/beta/beta_similar.sql");
+
+// v3 추가분: dev DB(지금 Supabase 프로젝트의 beta 스키마)에 한 번 실행.
+// 운영용 pickorea-prod 는 이 파일이 아니라 migrations/ 전체를 순서대로 적용한다 (public 스키마)
+writeFileSync(
+  path.join(here, "beta_v3.sql"),
+  [
+    `-- Pickorea v3 추가분 (자동 생성: node supabase/beta/build.mjs). dev DB 의 beta 스키마에 한 번 실행.
+-- [주의] pickorea-prod 로 옮기기 전까지 www.fly.or.kr 도 이 스키마를 쓴다.
+-- 한 트랜잭션이라 중간에 실패하면 아무것도 바뀌지 않는다. 기존 행은 지우지 않는다
+begin;
+set local lock_timeout = '5s';  -- 사용 중인 표를 오래 기다리며 막지 않게
+`,
+    toBeta(mig("20261217000001_v3.sql")),
+    `
+notify pgrst, 'reload schema';
+commit;
+`,
+  ].join("\n"),
+);
+console.log("wrote supabase/beta/beta_v3.sql");
+
+// 기초 데이터(주제·금칙어)를 dev 의 beta 스키마용으로
+writeFileSync(
+  path.join(here, "beta_seed_base.sql"),
+  "-- 자동 생성: node supabase/beta/build.mjs (원본 supabase/seed_base.sql)\n" + toBeta(readFileSync(path.join(here, "..", "seed_base.sql"), "utf8")),
+);
+console.log("wrote supabase/beta/beta_seed_base.sql");

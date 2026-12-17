@@ -68,7 +68,7 @@ pickorea/
 ├─ public/fonts/      Pretendard OTF/TTF 서브셋 (OG·카드용)
 ├─ supabase/
 │  ├─ migrations/     0001_schema.sql, 0002_rls.sql, 0003_rpc.sql, 0004_views.sql
-│  └─ seed.sql        질문 20개 + 질문별 시드 답변
+│  └─ seed_base.sql   기초 데이터 (가짜 데이터는 seed_fake.sql, dev 전용)
 └─ tests/             unit/ (vitest), e2e/ (playwright)
 ```
 

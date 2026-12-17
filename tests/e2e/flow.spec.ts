@@ -59,16 +59,16 @@ test("항목 1개 등록 → 취향 비교 → 이름 바꾸기 → 결과 → �
   const mineItem = `E2E ${info.project.name} ${Date.now()}`;
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  // O-10 첫 방문 팝업 → [먼저 둘러볼게요] → ? 말풍선 → ?는 이용 방법 시트(v2.4)
+  // O-10 첫 방문 팝업 → [먼저 둘러볼게요] → ? 말풍선 → ?로 같은 팝업 다시 열기(v3)
   const onboard = page.getByRole("dialog", { name: "처음 오셨나요?" });
   await expect(onboard).toBeVisible();
   await onboard.getByRole("button", { name: "먼저 둘러볼게요" }).click();
   await expect(onboard).toHaveCount(0);
   await expect(page.getByText("이용 방법은 여기서 언제든 다시 볼 수 있어요")).toBeVisible();
   await page.getByRole("button", { name: "이용 방법" }).click();
-  const help = page.getByRole("dialog", { name: "Pickorea, 이렇게 써요" });
-  await expect(help).toBeVisible();
-  await help.getByRole("button", { name: "확인" }).click();
+  await expect(onboard).toBeVisible();
+  await onboard.getByRole("button", { name: "먼저 둘러볼게요" }).click();
+  await expect(onboard).toHaveCount(0);
 
   // 홈 v2.3: 실시간 줄, 지금 인기 카테고리 탭
   await expect(page.getByRole("heading", { name: /사람들의 취향이/ })).toBeVisible();

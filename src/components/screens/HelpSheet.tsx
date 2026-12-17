@@ -6,7 +6,7 @@ import { copy } from "@/lib/copy";
 import { Icon } from "@/components/ui/Icon";
 import { Picky } from "@/components/about/Characters";
 
-/** v2.4 ? 이용 방법 시트: 3단계(적기·구경·비교) + 소개 전체 보기 한 줄 + [확인]. 헤더 ? 와 설정 › 이용 방법에서 연다 */
+/** v2.4 ? 이용 방법 시트: 3단계(적기·구경·비교) + 소개 전체 보기 한 줄 + [확인]. 설정 › 이용 방법에서 연다 */
 export function HelpSheet({ onClose }: { onClose: () => void }) {
   const okRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
