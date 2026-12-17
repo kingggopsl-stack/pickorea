@@ -25,7 +25,7 @@
 | `main` | www.fly.or.kr (fly.or.kr 은 www 로 이동), pickorea.vercel.app | dev 프로젝트 `beta` → 12/20 부터 `pickorea-prod` |
 | `v3-open` | dev.fly.or.kr | dev 프로젝트 `beta` |
 
-Git 자동 배포는 꺼져 있어 푸시만으로는 어느 도메인도 바뀌지 않는다.
+**푸시하면 자동으로 배포된다**: `main` 푸시 → www, `v3-open` 푸시 → dev. Vercel 설정값(`createDeployments: disabled`)은 꺼짐으로 보이지만 실제로는 배포가 만들어진다 (2026-12-08 main, 12-17 v3-open 에서 확인). `v3-open` 배포가 `beta` 스키마를 보도록 Vercel Preview(v3-open) 환경 변수 `NEXT_PUBLIC_DB_SCHEMA`, `NEXT_PUBLIC_SITE_URL` 을 넣어 두었다.
 
 ## prod 를 만들 때 순서 (12/20)
 
