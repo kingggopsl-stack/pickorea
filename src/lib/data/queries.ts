@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/supabase/server";
 import { adminDb } from "@/lib/supabase/admin";
-import type { Answer, AnswerItem, Device, ItemRank, Match, MyAnswer, Question, RankRow, SimilarItem, Suggestion, VaultStats } from "./types";
+import type { Answer, AnswerItem, Device, ItemRank, Match, MyAnswer, PickCard, PickDetail, Question, RankRow, SimilarItem, Suggestion, VaultStats } from "./types";
 
 const Q_COLS =
   "id, category, title, description, placeholder, item_noun, max_items, opens_at, closes_at, qtype, is_sponsored, cover_url, topic:topics!questions_topic_id_fkey(name), series:series(name, weekday)";
@@ -270,3 +270,42 @@ export async function matchTotal(answerId: string): Promise<number> {
   const rows = must(await db().rpc("my_matches", { p_answer_id: answerId, p_limit: 1 })) as { matched_total: number }[];
   return rows[0]?.matched_total ?? 0;
 }
+
+// ── v3 코리아픽 ─────────────────────────────────────────
+// 발행된 편만 보인다 (RLS). questions 로 가는 FK 가 둘이라 이름을 적는다. 질문이 숨겨지면 그 편도 내린다
+
+const PICK_Q = "id, category, title, opens_at, closes_at";
+const PICK_COLS = `id, slug, title, pick_type, theme, segment, sample_n, as_of, is_sponsored, sponsor_name, cover_url, question:questions!korea_picks_question_id_fkey(${PICK_Q})`;
+
+export async function listPicks(limit = 50): Promise<PickCard[]> {
+  const rows = must(
+    await db()
+      .from("korea_picks")
+      .select(`${PICK_COLS}, items:korea_pick_items(rank, headline)`)
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(limit),
+  ) as unknown as (Omit<PickCard, "question"> & { question: PickCard["question"] | null })[];
+  return rows
+    .filter((r): r is PickCard => r.question != null)
+    .map((r) => ({ ...r, items: [...r.items].sort((a, b) => a.rank - b.rank) }));
+}
+
+/** 홈 매거진: 읽지 못해도 홈은 뜬다 */
+export const homePicks = (limit: number) => listPicks(limit).catch(soft<PickCard[]>([]));
+
+export const getPick = cache(async (slug: string): Promise<PickDetail | null> => {
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
+  const row = must(
+    await db()
+      .from("korea_picks")
+      .select(
+        `${PICK_COLS}, subtitle, intro, surprise_items, next:questions!korea_picks_next_question_id_fkey(${PICK_Q}), items:korea_pick_items(rank, headline, body, image_url, picked_n, links, quote:answers(nickname, note))`,
+      )
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle(),
+  ) as unknown as PickDetail | null;
+  if (!row?.question) return null;
+  return { ...row, items: [...row.items].sort((a, b) => a.rank - b.rank) };
+});

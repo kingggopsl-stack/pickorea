@@ -32,11 +32,15 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 - 로더는 DB 왕복을 줄인다: 서로 기다릴 필요 없는 읽기는 `Promise.all` 한 번에. 서버 함수 지역은 Supabase(서울)와 같은 `icn1` (`vercel.json`)
 - DB 스키마는 `NEXT_PUBLIC_DB_SCHEMA`(public | beta)로 고른다 (`supabase/beta/README.md`)
 - 라우트 변경: 결과 탭 `/q/[id]/result`(옛 `/top` 은 영구 이동), 결과 카드 `/q/[id]/result-card`, 질문 모음(S8) `/c/[category|all]`·`/t/[topic slug]` (`?s=closed` = 결과 나옴 탭). `/a/[id]/card` 는 v2.3부터 취향 티켓 이미지
-- v2.4 (`docs/v2-status.md` 0-3): 하단 메뉴 `Gnb`(탭 화면에만, 규칙 `src/lib/gnb.ts`), 결과 목록(S10) `/results`(`?chip=all`), 질문하기 준비 중 `/ask`, 설정 `/me/settings`, 서비스 소개 `/about`(진입은 `?from=home_footer|help_sheet|settings`). 결과 탭 빨간 점 = `/api/me/results` + 기기 저장소 `pk_results_seen`
-- v2.4 소메뉴 (`docs/v2-status.md` 0-4): 둘러보기 `/c/[all|카테고리]?sort=`, 결과 `/results?f=&sort=`, 내 페이지 `/me?tab=list|questions|taste`. 칩은 `SubnavChips` 한 부품, 정렬·상태는 `SubnavLine`, query 규칙은 `src/lib/subnav.ts`
+- v2.4 (`docs/v2-status.md` 0-3): 하단 메뉴 `Gnb`(탭 화면에만, 규칙 `src/lib/gnb.ts`), 질문하기 준비 중 `/ask`, 설정 `/me/settings`, 서비스 소개 `/about`(진입은 `?from=home_footer|help_sheet|settings`). 새 결과 빨간 점 = `/api/me/results` + 기기 저장소 `pk_results_seen`
+- v2.4 소메뉴 (`docs/v2-status.md` 0-4): 둘러보기 `/c/[all|카테고리]?status=closed&sort=`, 코리아픽 `/pick?theme=`, 내 페이지 `/me?tab=list|questions|taste`. 칩은 `SubnavChips` 한 부품, 정렬·상태는 `SubnavLine`, query 규칙은 `src/lib/subnav.ts`
 - 홈 v2.3 읽기(실시간 줄 `live_stats`, `today_answer_counts`, 키워드 `topic_trends`, 오늘의 질문 `questions.featured_on`)는 실패해도 홈이 뜨게 `queries.ts` 에서 기본값으로 넘긴다
 - 운영 DB(beta) 변경은 `supabase/beta/build.mjs` 가 만드는 추가분 SQL(`beta_v23.sql` 등)을 SQL Editor 에서 실행한다. `beta_refresh.sql` 은 운영 데이터를 지우므로 쓰지 않는다
 - 금지 문구는 `tests/unit/copy.test.ts` 가 화면 코드 전체에서 찾는다
+
+**v3 하단 탭·코리아픽** (`docs/v3-status.md`)
+- 하단 탭 4개(홈·둘러보기·코리아픽·내 페이지). 결과 탭은 둘러보기 › 결과 나옴으로 합쳤고 `/results` 는 옮겨 주기만 한다
+- 코리아픽 `/pick` `/pick/[slug]`: 부품 `src/components/pick/*`, 읽기 `queries.ts` 의 `listPicks()` `getPick()`, 문구 규칙 `src/lib/picks.ts` (참여자 수는 `pick_type = data` 편에만)
 
 **v3 로그인** (`docs/v3-status.md`)
 - 화면 `/login` `/welcome` `/me/settings/withdraw`, 콜백 `/auth/callback`, 쓰기 `src/app/actions/auth.ts`, 규칙 `src/lib/auth/*`. 세션 클라이언트는 `src/lib/supabase/auth.ts`(서버 전용, httpOnly 쿠키)
@@ -127,7 +131,7 @@ MVP 화면은 7개(S1~S7)다. 시안은 S1~S5와 공유 이미지 2종만 있다
 | `food` | 먹고 마시는 일상 | #FFE0CC / #43281A | #F56B1F / #FF8A4C | 꽃(네 잎) | `<circle cx="30" cy="30" r="27"/>` ×4 (30/70 조합) |
 | `daily` | 공감과 일상 | #C9F0E3 / #15372D | #10A57A / #3FD3A5 | 원 | `<circle cx="50" cy="50" r="50"/>` |
 | `shop` | 소비와 브랜드 | #FFF0B3 / #3D3416 | #E3A600 / #FFC933 | 사다리꼴 | `<path d="M24 6H76L100 94H0Z"/>` |
-| `hobby` | 취미와 여행 | #E2DAFF / #2A2449 | #6E56F5 / #9C8AFF | 마름모 | `<rect x="16" y="16" width="68" height="68" rx="10" transform="rotate(45 50 50)"/>` |
+| `hobby` | 취미와 라이프스타일 | #E2DAFF / #2A2449 | #6E56F5 / #9C8AFF | 마름모 | `<rect x="16" y="16" width="68" height="68" rx="10" transform="rotate(45 50 50)"/>` |
 
 - 카드 바탕 위 글자는 항상 `ink` / `ink-muted`. 도형 색은 장식이라 글자에 쓰지 않는다.
 - 카테고리는 색만으로 구분하지 않는다: 칩에 이름이 늘 함께 있고 도형도 다르다.

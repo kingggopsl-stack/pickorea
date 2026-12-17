@@ -107,7 +107,7 @@ export function Vault({ data, initial, login }: { data: VaultData; initial: MeSt
           )}
         </p>
       )}
-      <MeView initial={initial} listCount={data.stats.questions} cards={cards} taste={data.taste} profile={profile} unanswered={unanswered} />
+      <MeView initial={initial} listCount={data.stats.questions} cards={cards} readyIds={data.readyIds} taste={data.taste} profile={profile} unanswered={unanswered} />
     </div>
   );
 }

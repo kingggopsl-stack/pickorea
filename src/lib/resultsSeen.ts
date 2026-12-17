@@ -1,10 +1,10 @@
 /**
- * 결과 탭 빨간 점 (N-03): 내가 답한 질문 중 결과가 나왔는데 결과 탭에서 아직 안 본 것.
+ * 새 결과 빨간 점 (v3 는 내 페이지 탭): 내가 답한 질문 중 결과가 나왔는데 내 리스트에서 아직 안 본 것.
  * 로그인이 없어 "본 질문 id" 는 이 기기 저장소(localStorage)에 둔다.
  */
 export const SEEN_KEY = "pk_results_seen";
 export const READY_CACHE_KEY = "pk_results_ready";
-/** 결과 탭에서 본 것으로 저장하면 이 이벤트로 하단 메뉴가 점을 다시 계산한다 */
+/** 본 것으로 저장하면 이 이벤트로 하단 메뉴가 점을 다시 계산한다 */
 export const SEEN_EVENT = "pk:results-seen";
 
 /** ready 중 seen 에 없는 질문 id */
@@ -30,7 +30,7 @@ export function readSeen(): number[] {
   }
 }
 
-/** 결과 탭을 열면 부른다: 지금 나온 내 결과를 모두 본 것으로 */
+/** 내 페이지 › 내 리스트를 열면 부른다: 지금 나온 내 결과를 모두 본 것으로 */
 export function markSeen(ready: readonly number[]) {
   try {
     localStorage.setItem(SEEN_KEY, JSON.stringify(mergeSeen(readSeen(), ready)));

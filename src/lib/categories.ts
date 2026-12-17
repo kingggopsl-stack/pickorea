@@ -7,7 +7,7 @@ export const CATEGORIES: Record<CategoryId, { name: string; shape: string }> = {
   food: { name: "먹고 마시는 일상", shape: "flower" },
   daily: { name: "공감과 일상", shape: "circle" },
   shop: { name: "소비와 브랜드", shape: "trapezoid" },
-  hobby: { name: "취미와 여행", shape: "diamond" },
+  hobby: { name: "취미와 라이프스타일", shape: "diamond" },
 };
 
 /** 도형 색 (OG 이미지처럼 CSS 변수를 못 쓰는 곳용). design/ds/pickorea/tokens.json 라이트 값 */

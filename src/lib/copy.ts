@@ -34,7 +34,7 @@ export const copy = {
     swipeHint: "옆으로 넘겨 보세요 →",
     slots: { today: "오늘의 질문", hot: "인기 1위", new: "새 질문", closing: "마감 임박" },
     topAnswers: "지금 많이 적힌 답: ",
-    hotTabs: { all: "전체", memory: "추억과 취향", food: "먹고 마시는", daily: "공감과 일상", shop: "소비와 브랜드", hobby: "취미와 여행" },
+    hotTabs: { all: "전체", memory: "추억과 취향", food: "먹고 마시는", daily: "공감과 일상", shop: "소비와 브랜드", hobby: "취미와 라이프스타일" },
     hotLive: "실시간 1위",
     hotTopAnswer: "지금 1위 답",
     hotCollecting: "답변 모으는 중",
@@ -42,6 +42,11 @@ export const copy = {
     hotMoreAll: "카테고리별 질문 모두 보기 →",
     hotMore: (name: string) => `${name} 질문 모두 보기 →`,
     hotEmpty: "이 카테고리에 진행 중인 질문이 아직 없어요",
+    results: "결과 나온 질문",
+    resultsMore: "모두 보기 →",
+    picks: "코리아픽",
+    picksHint: "이번 주 사람들의 픽, 그다음 이야기",
+    picksMore: "더 보기 →",
     keywords: "많이 찾는 키워드",
     keywordsHint: "이번 주",
     today: "오늘의 질문",
@@ -219,10 +224,10 @@ export const copy = {
     writeCompare: "나도 적고 비교하기",
   },
 
-  // v2.4 N-01 하단 메뉴
+  // v3 하단 탭 4개
   gnb: {
     label: "하단 메뉴",
-    tabs: { home: "홈", browse: "둘러보기", results: "결과", ask: "질문하기", me: "내 페이지" },
+    tabs: { home: "홈", browse: "둘러보기", pick: "코리아픽", me: "내 페이지" },
     newResult: "새 결과",
   },
 
@@ -232,19 +237,16 @@ export const copy = {
     browse: {
       title: "둘러보기",
       chipsLabel: "카테고리",
-      count: (n: number) => `열린 질문 ${fmt(n)}개`,
+      statusLabel: "상태",
+      /** 보고 있는 쪽에만 개수를 붙인다 */
+      status: { open: "진행 중", closed: "결과 나옴" },
+      statusCount: (label: string, n: number) => `${label} ${fmt(n)}`,
       sortLabel: "정렬",
       sorts: { hot: "인기", new: "새 질문", closing: "마감 임박" },
       empty: "곧 새 질문이 열려요",
-    },
-    results: {
-      chipsLabel: "결과 고르기",
-      mine: "내가 답한",
-      newLabel: (n: number) => `새 결과 ${n}개`,
-      count: (n: number) => `결과 나온 질문 ${fmt(n)}개`,
-      sortLabel: "정렬",
-      sorts: { new: "최신", popular: "참여 많은" },
-      emptyCategory: "이 카테고리에 결과 나온 질문이 아직 없어요",
+      closedSorts: { new: "최신", popular: "참여 많은" },
+      closedEmpty: "아직 결과가 나온 질문이 없어요",
+      closedEmptyCategory: "이 카테고리에 결과 나온 질문이 아직 없어요",
     },
     me: {
       chipsLabel: "내 페이지",
@@ -283,18 +285,53 @@ export const copy = {
     cta: "오늘의 질문 보기",
   },
 
-  // v2.4 S10 결과 목록
+  // 결과 카드 (둘러보기 › 결과 나옴, 홈)
   results: {
-    title: "결과",
+    open: "결과 공개",
     ready: "결과 나왔어요",
     closedAgo: (days: number) => (days <= 0 ? "오늘 마감" : `${days}일 전 마감`),
     ofTotal: (total: number, n: number) => `${fmt(total)}명 중 ${fmt(n)}명`,
     myItems: "내 항목: ",
     itemRank: (name: string, rank: number) => `${name} ${rank}위`,
     itemAlone: (name: string) => `${name} 나만`,
-    emptyMine: "아직 결과가 나온 질문이 없어요",
-    emptyAll: "아직 마감된 질문이 없어요",
-    seeAll: "모든 결과 보기",
+  },
+
+  // v3 코리아픽
+  pick: {
+    title: "코리아픽",
+    lead: ["Pickorea 참여자들이 고른 것, 그다음 이야기.", "순위는 참여자 답변으로만 정해요."],
+    metaDescription: "Pickorea 참여자들이 고른 것, 그다음 이야기. 마감된 질문의 1~3위에 정보를 더했어요.",
+    chipsLabel: "유형",
+    themes: { all: "전체", travel: "여행", food: "음식", product: "제품", content: "콘텐츠" },
+    latest: "이번 주 코리아픽",
+    past: "지난 코리아픽",
+    empty: "첫 코리아픽을 준비하고 있어요",
+    emptySub: "질문이 마감되면 사람들이 가장 많이 고른 것에 이야기를 더해 실어요.",
+    emptyCta: "열린 질문에 답하기",
+    emptyTheme: "이 유형의 코리아픽은 곧 나와요",
+    back: "코리아픽 목록으로",
+    share: "공유",
+    sponsored: "협찬",
+    sponsoredBy: (name: string) => `${name} 협찬 · 순위에는 영향을 주지 않아요`,
+    /** 실제 답으로 만든 편 */
+    by: (who: string, n: number) => `${who}참여자 ${fmt(n)}명이 고른`,
+    byResult: (who: string, n: number) => `${who}참여자 ${fmt(n)}명이 고른 결과`,
+    /** 답이 30개가 안 되어 에디터가 쓴 편 */
+    byEditor: "에디터가 고른 픽",
+    basis: (n: number, date: string) => `Pickorea 참여자 답변 집계 · 답변 ${fmt(n)}개 · ${date} 기준`,
+    asOf: (date: string) => `${date} 기준`,
+    first: (name: string) => `1위 ${name}`,
+    picked: (n: number, percent: number) => `${fmt(n)}명이 선택 · ${percent}%`,
+    surprises: "의외의 선택",
+    surprisesHint: "한두 명만 적었지만 눈에 띈 것",
+    nextLead: "당신의 선택은요?",
+    next: (title: string) => `이어지는 질문 · ${title}`,
+    nextSame: (title: string) => `지금 열린 질문 · ${title}`,
+    cta: "나도 적어보기",
+    affiliate: "제휴",
+    affiliateNote: "이 글에는 제휴 링크가 있어요. 링크로 예약·구매하면 Pickorea가 수수료를 받을 수 있고, 순위와는 관계없어요.",
+    noteData: "순위는 Pickorea 참여자의 자유 답변 중 실제 사용자 답만 센 결과예요(에디터 픽 제외). 전체 인구를 대표하지 않아요.",
+    noteEditor: "답변이 아직 적어 에디터가 고른 픽이에요. 참여자 순위가 아니에요.",
   },
 
   // v2.4 내 페이지·설정
@@ -443,8 +480,8 @@ export const copy = {
     explore: {
       kicker: "03 · Explore",
       title: ["다섯 친구가 사는 카테고리를", "둘러봐요"],
-      body: "하단 메뉴의 둘러보기에서 카테고리별 질문을 찾아요. 마감된 질문의 1위는 결과 탭에서 모아 볼 수 있어요.",
-      en: "Browse questions by category, and find every closed question's winner in the Results tab.",
+      body: "하단 메뉴의 둘러보기에서 카테고리별 질문을 찾아요. 마감된 질문의 1위는 ‘결과 나옴’에서 모아 볼 수 있어요.",
+      en: "Browse questions by category, and find every closed question's winner there too.",
       friendBubble: "주말엔 이거지!",
     },
     characters: {

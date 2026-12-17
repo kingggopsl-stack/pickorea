@@ -27,11 +27,14 @@ export function VaultLists({
   cards,
   filter: f,
   sort: s,
+  fresh,
   onChange,
 }: {
   cards: VaultCard[];
   filter: ListFilter;
   sort: ListSort;
+  /** 처음 보는 결과의 질문 id */
+  fresh: ReadonlySet<number>;
   onChange: (next: { s: ListFilter; sort: ListSort }) => void;
 }) {
   const M = copy.subnav.me;
@@ -75,7 +78,11 @@ export function VaultLists({
                   {c.catName}
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className={`text-[12px] font-bold ${c.open ? "text-ink" : "text-ink-muted"}`}>{c.status}</span>
+                  {fresh.has(c.questionId) ? (
+                    <span className="rounded-pill bg-pick-soft px-2 py-0.5 text-[12px] font-bold text-pick-text">{copy.results.ready}</span>
+                  ) : (
+                    <span className={`text-[12px] font-bold ${c.open ? "text-ink" : "text-ink-muted"}`}>{c.status}</span>
+                  )}
                   <ListMenu answerId={c.id} editHref={c.open ? `/q/${c.questionId}?write=1` : null} />
                 </span>
               </div>

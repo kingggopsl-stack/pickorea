@@ -36,8 +36,7 @@ export type EventName =
   | "keyword_click"
   | "list_view"
   | "ticket_save"
-  // v2.4 하단 메뉴·결과 탭·서비스 소개
-  | "gnb_click"
+  // v2.4 서비스 소개·소메뉴
   | "about_view"
   | "about_cta_click"
   | "subnav_click"
@@ -45,7 +44,13 @@ export type EventName =
   // v3 로그인
   | "login_start"
   | "login_done"
-  | "welcome_done";
+  | "welcome_done"
+  // v3 하단 탭·코리아픽
+  | "tab_click"
+  | "home_pick_click"
+  | "pick_view"
+  | "pick_link_click"
+  | "pick_cta_click";
 
 type Params = Record<string, string | number | boolean | undefined>;
 type Gtag = (cmd: "event" | "set", name: string | Params, params?: Params) => void;

@@ -169,7 +169,7 @@ a.pk-btn-primary { color: var(--on-ink); }
 /* v2.3 ─ 실시간 점, 가로 레일, 시트 등장, 말풍선, 티켓 */
 @keyframes pk-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 75, 62, .55); } 70% { box-shadow: 0 0 0 8px rgba(255, 75, 62, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 75, 62, 0); } }
 .pk-live { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--pick); animation: pk-pulse 1.6s infinite; }
-.pk-rail { display: flex; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--space-4) 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pk-rail { display: flex; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-4); padding: 0 var(--space-4) 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .pk-rail::-webkit-scrollbar { display: none; }
 .pk-rail > * { scroll-snap-align: start; flex: none; }
 @keyframes pk-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
@@ -186,13 +186,15 @@ a.pk-btn-primary { color: var(--on-ink); }
 .pk-pill-tab[aria-selected="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .pk-live, .pk-sheet-up, .pk-tip { animation: none; } }
 
-/* v2.4 ─ 하단 메뉴 B안 (N-01): 떠 있는 둥근 카드, 5칸 균등. 질문하기도 다른 탭과 같은 모양 */
-.pk-gnb { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); width: calc(100% - 24px); max-width: 456px; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-xl); box-shadow: var(--shadow-menu); }
-.pk-gnb-tab { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 7px 0 6px; border-radius: 18px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; text-decoration: none; }
-.pk-gnb-tab[aria-current="page"] { background: var(--card-sunken); color: var(--ink); font-weight: 800; }
+/* v3 ─ 하단 탭 4개: 화면 아래에 붙는 흰 바, 위 1px 선 */
+.pk-gnb { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 4px 8px max(8px, env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+.pk-gnb-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 480px; margin: 0 auto; }
+.pk-gnb-tab { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; line-height: 14px; font-weight: 700; color: var(--ink-muted); white-space: nowrap; text-decoration: none; }
+.pk-gnb-tab[aria-current="page"] { color: var(--ink); }
+.pk-gnb-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: var(--radius-md); }
 .pk-gnb-dot { position: absolute; top: -1px; right: -3px; width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--pick); }
-/* 바 높이(6+52+6+2) + 아래 14 + 여유 16 */
-.pk-gnb-space { height: calc(96px + env(safe-area-inset-bottom)); flex: none; }
+/* 바 높이(1+4+56+8) + 여유 16 */
+.pk-gnb-space { height: calc(77px + max(8px, env(safe-area-inset-bottom))); flex: none; }
 
 /* v2.4 ─ 서비스 소개 /about. 시안(about-page.png)의 그라데이션·연한 색은 이 페이지에서만 쓴다 */
 .pk-about {

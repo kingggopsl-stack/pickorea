@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CATEGORIES, catClass } from "@/lib/categories";
 import { copy } from "@/lib/copy";
 import { fmt } from "@/lib/format";
-import type { CarouselSlot, QuestionSummary } from "@/lib/screens";
+import type { CarouselSlot, QuestionSummary, ResultCard } from "@/lib/screens";
 import { Chip, CategoryChip } from "@/components/ui/Chip";
 import { CategoryShape } from "@/components/ui/CategoryShape";
 import { TrackLink } from "@/components/ui/TrackLink";
@@ -80,6 +80,54 @@ export function ListQuestionCard({ s }: { s: QuestionSummary }) {
         <b className={`pk-num text-display ${s.open ? "" : "text-ink-muted"}`}>{fmt(s.count)}</b>
         <small className="text-[11px] font-bold text-ink-muted">{copy.home.answers(s.count).split(" ")[0]}</small>
       </span>
+    </Link>
+  );
+}
+
+const DAY = 86400_000;
+
+/** 둘러보기 › 결과 나옴 카드: 카테고리 띠 → 질문 → 1위 · n명 중 m명 → 내 항목 순위 */
+export function ResultListCard({ card }: { card: ResultCard }) {
+  const q = card.question;
+  const days = Math.max(0, Math.floor((Date.now() - new Date(q.closes_at).getTime()) / DAY));
+  return (
+    <Link href={`/q/${q.id}/result`} className={`${catClass(q.category)} block overflow-hidden rounded-lg border border-line bg-card`} data-testid="result-card">
+      <span className="flex items-center justify-between bg-cat-soft px-5 py-3 text-[12px] font-bold">
+        {CATEGORIES[q.category].name}
+        <span className="font-semibold text-ink-muted">{copy.results.closedAgo(days)}</span>
+      </span>
+      <span className="flex flex-col gap-2 px-5 pt-4 pb-5">
+        <b className="text-[17px] leading-6 font-bold">{q.title}</b>
+        <span className="flex items-baseline gap-2">
+          <b className="pk-num text-[40px] leading-[40px] font-extrabold">1</b>
+          <b className="min-w-0 flex-1 truncate text-[18px] leading-6 font-extrabold">{card.first.display_name}</b>
+          <span className="pk-num flex-none text-caption text-ink-muted">{copy.results.ofTotal(card.count, card.first.mentions)}</span>
+        </span>
+        {card.mine && card.mine.length > 0 && (
+          <span className="text-caption text-ink-muted">
+            {copy.results.myItems}
+            {card.mine.map((m) => (m.rank == null ? copy.results.itemAlone(m.name) : copy.results.itemRank(m.name, m.rank))).join(" · ")}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+/** 홈 결과 나온 질문 카드 (230px, 흰 바탕) */
+export function ResultRailCard({ card }: { card: ResultCard }) {
+  const q = card.question;
+  return (
+    <Link href={`/q/${q.id}/result`} className="flex min-h-[180px] w-[230px] flex-col gap-2 rounded-lg border border-line bg-card p-4" data-testid="home-result">
+      <Chip variant="quiet" className="self-start">
+        {copy.results.open}
+      </Chip>
+      <span className="text-[14px] leading-5 font-bold">{q.title}</span>
+      <span className="mt-auto flex items-baseline gap-2 border-t border-card-sunken pt-2.5">
+        <b className="pk-num text-[36px] leading-[34px] font-extrabold">1</b>
+        <b className="min-w-0 truncate text-[18px] font-extrabold">{card.first.display_name}</b>
+      </span>
+      <span className="pk-num text-[12px] text-ink-muted">{copy.result.ofTotal(card.count, card.first.mentions)}</span>
     </Link>
   );
 }

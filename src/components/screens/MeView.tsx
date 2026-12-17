@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { CATEGORIES, catClass } from "@/lib/categories";
 import { copy } from "@/lib/copy";
 import { fmt } from "@/lib/format";
+import { markSeen, readSeen, unseenIds } from "@/lib/resultsSeen";
 import type { TasteSummary } from "@/lib/taste";
 import { ME_TABS, meHref, type MeState, type MeTab } from "@/lib/subnav";
 import { useSubnavState } from "@/hooks/useSubnavState";
@@ -19,6 +21,7 @@ export function MeView({
   initial,
   listCount,
   cards,
+  readyIds,
   taste,
   profile,
   unanswered,
@@ -26,11 +29,21 @@ export function MeView({
   initial: MeState;
   listCount: number;
   cards: VaultCard[];
+  readyIds: number[];
   taste: TasteSummary;
   profile: React.ReactNode;
   unanswered: React.ReactNode;
 }) {
   const [st, setSt] = useSubnavState("me", initial, meHref);
+  // 내 리스트를 열면 새 결과를 본 것으로 저장한다 (하단 탭 빨간 점이 꺼진다). 이 화면에서는 표시가 남는다
+  const [fresh, setFresh] = useState<ReadonlySet<number>>(new Set());
+  const onList = st.tab === "list";
+  useEffect(() => {
+    if (!onList) return;
+    const unseen = unseenIds(readyIds, readSeen());
+    if (unseen.length > 0) setFresh((prev) => new Set([...prev, ...unseen]));
+    markSeen(readyIds);
+  }, [onList, readyIds]);
   return (
     <>
       <SubnavChips
@@ -53,7 +66,7 @@ export function MeView({
                 </Link>
               </div>
             ) : (
-              <VaultLists cards={cards} filter={st.s} sort={st.sort} onChange={(n) => setSt({ ...st, ...n })} />
+              <VaultLists cards={cards} filter={st.s} sort={st.sort} fresh={fresh} onChange={(n) => setSt({ ...st, ...n })} />
             )}
             {unanswered}
           </>

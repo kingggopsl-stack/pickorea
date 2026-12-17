@@ -1,4 +1,5 @@
 import type { CategoryId } from "@/lib/categories";
+import type { PickTheme } from "@/lib/subnav";
 
 export type Question = {
   id: number;
@@ -60,3 +61,41 @@ export type VaultStats = { questions: number; items: number; shared: number };
 
 export const isOpen = (q: Pick<Question, "opens_at" | "closes_at">, now = Date.now()) =>
   new Date(q.opens_at).getTime() <= now && now < new Date(q.closes_at).getTime();
+
+/** 코리아픽이 이어 주는 질문 */
+export type PickQuestion = Pick<Question, "id" | "category" | "title" | "opens_at" | "closes_at">;
+export type PickLink = { label: string; url: string; kind: "info" | "affiliate" };
+
+/** 코리아픽 목록·홈 카드 */
+export type PickCard = {
+  id: number;
+  slug: string;
+  title: string;
+  /** data = 실제 답 30개 이상, editor = 모자라서 에디터가 쓴 편 */
+  pick_type: "data" | "editor";
+  theme: PickTheme;
+  segment: { age_band?: string; gender?: string } | null;
+  sample_n: number | null;
+  as_of: string | null;
+  is_sponsored: boolean;
+  sponsor_name: string | null;
+  cover_url: string | null;
+  question: PickQuestion;
+  items: { rank: number; headline: string }[];
+};
+
+export type PickDetail = Omit<PickCard, "items"> & {
+  subtitle: string | null;
+  intro: string | null;
+  surprise_items: string[];
+  next: PickQuestion | null;
+  items: {
+    rank: number;
+    headline: string;
+    body: string | null;
+    image_url: string | null;
+    picked_n: number | null;
+    links: PickLink[];
+    quote: { nickname: string; note: string | null } | null;
+  }[];
+};

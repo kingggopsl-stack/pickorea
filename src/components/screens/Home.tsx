@@ -3,39 +3,49 @@ import { catClass } from "@/lib/categories";
 import { copy, SLOGAN } from "@/lib/copy";
 import { fmt, mmdd } from "@/lib/format";
 import type { HomeData } from "@/lib/screens";
+import { closedHref } from "@/lib/subnav";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { Icon } from "@/components/ui/Icon";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { TrackLink } from "@/components/ui/TrackLink";
 import { HelpOnboarding } from "./Onboarding";
 import { AboutEntry } from "./AboutEntry";
-import { CarouselCard } from "./cards";
+import { PickTeaser } from "@/components/pick/PickTeaser";
+import { CarouselCard, ResultRailCard } from "./cards";
 import { CarouselRail, HotSection, LiveLine } from "./HomeParts";
 
-function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+function SectionTitle({ title, sub, hint, more }: { title: string; sub?: string; hint?: string; more?: { href: string; label: string } }) {
   return (
-    <div className="mx-4 mt-9 mb-3 flex items-baseline justify-between">
-      <h2 className="text-[20px] leading-7 font-extrabold tracking-[-0.02em]">{title}</h2>
+    <div className="mx-4 mt-9 mb-3 flex items-baseline justify-between gap-3">
+      <div>
+        <h2 className="text-[20px] leading-7 font-extrabold tracking-[-0.02em]">{title}</h2>
+        {sub && <p className="text-caption text-ink-muted">{sub}</p>}
+      </div>
       {hint && <span className="text-caption text-ink-muted">{hint}</span>}
+      {more && (
+        <Link href={more.href} aria-label={`${title} ${more.label.replace(" →", "")}`} className="-my-3 inline-flex min-h-11 flex-none items-center text-caption text-ink-muted">
+          {more.label}
+        </Link>
+      )}
     </div>
   );
 }
 
-/** S1 홈 (v2.4): 슬로건 + 실시간 줄 → 캐러셀 → 결과 알림 → 지금 인기(카테고리 탭) → 많이 찾는 키워드 → 소개 띠·푸터. 결과 나온 질문은 결과 탭(S10)으로 옮김 */
+/** S1 홈 (v3): 슬로건 + 실시간 줄 → 캐러셀 → 결과 알림 → 지금 인기(카테고리 탭) → 결과 나온 질문 → 코리아픽 → 많이 찾는 키워드 → 소개 띠·푸터. 내용이 없는 칸은 통째로 뺀다 */
 export function Home({ data }: { data: HomeData }) {
   const { carousel, resultReady } = data;
   const todayQ = carousel[0]?.s.question;
   const [s1, s2] = SLOGAN.split(" 모이는 ");
   return (
     <div className="mx-auto flex min-h-dvh max-w-[480px] flex-col">
-      <header className="flex h-14 items-center justify-between pr-2 pl-4">
+      <header className="sticky top-0 z-40 flex h-14 flex-none items-center justify-between border-b border-line bg-paper pr-2 pl-4">
         <Link href="/" aria-label="pickorea 홈">
           <Wordmark size={22} />
         </Link>
         <HelpOnboarding ctaHref={todayQ ? `/q/${todayQ.id}?write=1` : undefined} />
       </header>
 
-      <div className="px-4 pt-1">
+      <div className="px-4 pt-4">
         <h1 className="text-[26px] leading-8 font-extrabold tracking-[-0.03em]">
           {s1}
           <br />
@@ -84,6 +94,28 @@ export function Home({ data }: { data: HomeData }) {
 
       <SectionTitle title={copy.home.popular} hint={copy.home.popularHint} />
       <HotSection hot={data.hot} />
+
+      {data.results.length > 0 && (
+        <section aria-label={copy.home.results}>
+          <SectionTitle title={copy.home.results} more={{ href: closedHref({ c: "all", sort: "new" }), label: copy.home.resultsMore }} />
+          <div className="pk-rail">
+            {data.results.map((c) => (
+              <ResultRailCard key={c.question.id} card={c} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {data.picks.length > 0 && (
+        <section aria-label={copy.home.picks}>
+          <SectionTitle title={copy.home.picks} sub={copy.home.picksHint} more={{ href: "/pick", label: copy.home.picksMore }} />
+          <div className="pk-rail">
+            {data.picks.map((p, i) => (
+              <PickTeaser key={p.id} pick={p} index={i + 1} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {data.keywords.length > 0 && (
         <>

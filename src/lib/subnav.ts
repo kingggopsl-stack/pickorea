@@ -4,7 +4,7 @@
  */
 import { CATEGORY_IDS, type CategoryId } from "./categories";
 
-export type SubnavTab = "browse" | "results" | "me";
+export type SubnavTab = "browse" | "pick" | "me";
 
 const isCat = (v: unknown): v is CategoryId => typeof v === "string" && (CATEGORY_IDS as readonly string[]).includes(v);
 const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T =>
@@ -13,7 +13,9 @@ const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T):
 type Q = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-// ── 둘러보기 /c/[all|카테고리]?sort= ─────────────────────
+// ── 둘러보기 /c/[all|카테고리]?status=closed&sort= ───────
+export const BROWSE_STATUS = ["open", "closed"] as const;
+export type BrowseStatus = (typeof BROWSE_STATUS)[number];
 export const BROWSE_SORTS = ["hot", "new", "closing"] as const;
 export type BrowseSort = (typeof BROWSE_SORTS)[number];
 export type BrowseState = { c: CategoryId | "all"; sort: BrowseSort };
@@ -24,24 +26,39 @@ export function parseBrowse(path: string, q: Q): BrowseState {
 export function browseHref(s: BrowseState): string {
   return `/c/${s.c}${s.sort === "hot" ? "" : `?sort=${s.sort}`}`;
 }
-
-// ── 결과 /results?f=&sort= ─────────────────────────────
-export const RESULT_SORTS = ["new", "popular"] as const;
-export type ResultSort = (typeof RESULT_SORTS)[number];
-export type ResultFilter = "mine" | "all" | CategoryId;
-export type ResultsState = { f: ResultFilter; sort: ResultSort };
-
-export function parseResults(q: Q): ResultsState {
-  // v2.4 첫 판의 ?chip=all 도 읽어 준다
-  const f = one(q.f) ?? (one(q.chip) === "all" ? "all" : undefined);
-  return { f: f === "all" || f === "mine" || isCat(f) ? f : "mine", sort: pick(one(q.sort), RESULT_SORTS, "new") };
+export function parseBrowseStatus(q: Q): BrowseStatus {
+  return pick(one(q.status), BROWSE_STATUS, "open");
 }
-export function resultsHref(s: ResultsState): string {
-  const p = new URLSearchParams();
-  if (s.f !== "mine") p.set("f", s.f);
-  if (s.sort !== "new") p.set("sort", s.sort);
-  const qs = p.toString();
-  return `/results${qs ? `?${qs}` : ""}`;
+
+/** 둘러보기 › 결과 나옴 (옛 결과 탭) */
+export const CLOSED_SORTS = ["new", "popular"] as const;
+export type ClosedSort = (typeof CLOSED_SORTS)[number];
+export type ClosedState = { c: CategoryId | "all"; sort: ClosedSort };
+
+export function parseClosed(path: string, q: Q): ClosedState {
+  return { c: isCat(path) ? path : "all", sort: pick(one(q.sort), CLOSED_SORTS, "new") };
+}
+export function closedHref(s: ClosedState): string {
+  return `/c/${s.c}?status=closed${s.sort === "new" ? "" : `&sort=${s.sort}`}`;
+}
+
+/** 옛 결과 탭 /results?f=mine|all|<카테고리>&sort= 가 옮겨 간 주소 */
+export function legacyResultsHref(q: Q): string {
+  const f = one(q.f);
+  if (f === "mine") return "/me?s=closed";
+  return closedHref(parseClosed(f ?? "all", q));
+}
+
+// ── 코리아픽 /pick?theme= ──────────────────────────────
+export const PICK_THEMES = ["travel", "food", "product", "content"] as const;
+export type PickTheme = (typeof PICK_THEMES)[number];
+export type PickState = { theme: PickTheme | "all" };
+
+export function parsePick(q: Q): PickState {
+  return { theme: pick(one(q.theme), ["all", ...PICK_THEMES] as const, "all") };
+}
+export function pickHref(s: PickState): string {
+  return s.theme === "all" ? "/pick" : `/pick?theme=${s.theme}`;
 }
 
 // ── 내 페이지 /me?tab=&s=&sort= ────────────────────────
@@ -78,7 +95,7 @@ export function rememberSubnav(tab: SubnavTab, href: string) {
 export function recalledSubnav(tab: SubnavTab): string | null {
   try {
     const v = sessionStorage.getItem(KEY(tab));
-    const base = tab === "browse" ? "/c/" : tab === "results" ? "/results" : "/me";
+    const base = tab === "browse" ? "/c/" : tab === "pick" ? "/pick" : "/me";
     return v && v.startsWith(base) ? v : null;
   } catch {
     return null;

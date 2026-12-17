@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { browseHref, meHref, parseBrowse, parseMe, parseResults, resultsHref } from "@/lib/subnav";
+import { browseHref, closedHref, legacyResultsHref, meHref, parseBrowse, parseBrowseStatus, parseClosed, parseMe, parsePick, pickHref } from "@/lib/subnav";
 import { tasteSummary } from "@/lib/taste";
 
 describe("소메뉴 query 해석 (잘못된 값은 기본)", () => {
@@ -10,13 +10,27 @@ describe("소메뉴 query 해석 (잘못된 값은 기본)", () => {
     expect(browseHref({ c: "food", sort: "hot" })).toBe("/c/food");
     expect(browseHref({ c: "all", sort: "closing" })).toBe("/c/all?sort=closing");
   });
-  it("결과", () => {
-    expect(parseResults({})).toEqual({ f: "mine", sort: "new" });
-    expect(parseResults({ f: "hobby", sort: "popular" })).toEqual({ f: "hobby", sort: "popular" });
-    expect(parseResults({ f: "x", sort: "y" })).toEqual({ f: "mine", sort: "new" });
-    expect(parseResults({ chip: "all" })).toEqual({ f: "all", sort: "new" });
-    expect(resultsHref({ f: "mine", sort: "new" })).toBe("/results");
-    expect(resultsHref({ f: "food", sort: "popular" })).toBe("/results?f=food&sort=popular");
+  it("둘러보기 › 결과 나옴", () => {
+    expect(parseBrowseStatus({})).toBe("open");
+    expect(parseBrowseStatus({ status: "closed" })).toBe("closed");
+    expect(parseBrowseStatus({ status: "x" })).toBe("open");
+    expect(parseClosed("hobby", { sort: "popular" })).toEqual({ c: "hobby", sort: "popular" });
+    expect(parseClosed("all", { sort: "hot" })).toEqual({ c: "all", sort: "new" });
+    expect(closedHref({ c: "all", sort: "new" })).toBe("/c/all?status=closed");
+    expect(closedHref({ c: "food", sort: "popular" })).toBe("/c/food?status=closed&sort=popular");
+  });
+  it("옛 결과 탭 주소", () => {
+    expect(legacyResultsHref({})).toBe("/c/all?status=closed");
+    expect(legacyResultsHref({ chip: "all" })).toBe("/c/all?status=closed");
+    expect(legacyResultsHref({ f: "food", sort: "popular" })).toBe("/c/food?status=closed&sort=popular");
+    expect(legacyResultsHref({ f: "mine" })).toBe("/me?s=closed");
+    expect(legacyResultsHref({ f: "//evil.com" })).toBe("/c/all?status=closed");
+  });
+  it("코리아픽", () => {
+    expect(parsePick({ theme: "food" })).toEqual({ theme: "food" });
+    expect(parsePick({ theme: "x" })).toEqual({ theme: "all" });
+    expect(pickHref({ theme: "all" })).toBe("/pick");
+    expect(pickHref({ theme: "travel" })).toBe("/pick?theme=travel");
   });
   it("내 페이지", () => {
     expect(parseMe({})).toEqual({ tab: "list", s: "all", sort: "recent" });

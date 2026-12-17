@@ -19,7 +19,7 @@ async function readyIds(): Promise<number[]> {
   return ids;
 }
 
-/** 하단 메뉴 결과 탭의 새 결과 수. 메뉴가 보일 때만 읽는다 (세션당 5분 캐시) */
+/** 내 페이지 탭의 새 결과 수. 메뉴가 보일 때만 읽는다 (세션당 5분 캐시) */
 export function useNewResults(active: boolean): number {
   const [count, setCount] = useState(0);
   useEffect(() => {

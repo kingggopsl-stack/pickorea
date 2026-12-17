@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
-import { loadResults } from "@/lib/screens";
-import { parseResults } from "@/lib/subnav";
-import { Results } from "@/components/screens/Results";
-
-export const metadata: Metadata = { title: "결과", robots: { index: false } };
+import { permanentRedirect } from "next/navigation";
+import { legacyResultsHref } from "@/lib/subnav";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** S10 결과 (?f=mine|all|<카테고리>&sort=new|popular). 칩·정렬은 화면 안에서 바꾼다 */
+/** 옛 결과 탭 (v2.4) → 둘러보기 › 결과 나옴. 내가 답한 결과(?f=mine)는 내 페이지로 */
 export default async function ResultsPage({ searchParams }: Props) {
-  const [q, data] = await Promise.all([searchParams, loadResults()]);
-  return <Results data={data} initial={parseResults(q)} />;
+  permanentRedirect(legacyResultsHref(await searchParams));
 }

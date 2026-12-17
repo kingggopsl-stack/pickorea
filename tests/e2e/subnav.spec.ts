@@ -53,7 +53,7 @@ test("세 탭의 칩 줄이 같은 부품·같은 모양", async ({ page }) => {
     });
   };
   const browse = await look("/c/all");
-  const results = await look("/results");
+  const results = await look("/c/all?status=closed");
   const me = await look("/me");
   expect(results).toEqual(browse);
   expect(me).toEqual(browse);
@@ -64,7 +64,7 @@ test("세 탭의 칩 줄이 같은 부품·같은 모양", async ({ page }) => {
 for (const width of [360, 390, 430]) {
   test(`${width}px: 칩 줄이 가로로 넘겨지고 오른쪽이 흐리며 스크롤해도 위에 붙음`, async ({ page }) => {
     await page.setViewportSize({ width, height: 700 });
-    for (const path of ["/c/all", "/results"]) {
+    for (const path of ["/c/all", "/c/all?status=closed"]) {
       await page.goto(path);
       const rail = chips(page);
       const { scroll, client } = await rail.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
@@ -93,7 +93,7 @@ for (const width of [360, 390, 430]) {
 }
 
 test("소메뉴 안의 소메뉴 없음: 칩 줄은 한 줄, 정렬·상태는 작은 글자 줄", async ({ page }) => {
-  for (const path of ["/c/all", "/results", "/me"]) {
+  for (const path of ["/c/all", "/c/all?status=closed", "/me"]) {
     await page.goto(path);
     await expect(page.getByRole("tablist")).toHaveCount(1);
   }
@@ -121,52 +121,54 @@ test("둘러보기: 카테고리 칩을 바꾸면 화면 이동 없이 목록만
 
 test("query 복원: 새로고침·잘못된 값·탭을 옮겼다 돌아오기", async ({ page }) => {
   await page.goto("/c/hobby?sort=closing");
-  await expect(chip(page, /취미와 여행/)).toHaveAttribute("aria-selected", "true");
+  await expect(chip(page, /취미와 라이프스타일/)).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "마감 임박" })).toHaveAttribute("aria-pressed", "true");
   await page.reload();
-  await expect(chip(page, /취미와 여행/)).toHaveAttribute("aria-selected", "true");
+  await expect(chip(page, /취미와 라이프스타일/)).toHaveAttribute("aria-selected", "true");
 
   await page.goto("/c/all?sort=zzz");
   await expect(chip(page, "전체")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("button", { name: "인기" })).toHaveAttribute("aria-pressed", "true");
 
-  await page.goto("/results?f=nope");
-  await expect(chip(page, /내가 답한/)).toHaveAttribute("aria-selected", "true");
+  await page.goto("/c/all?status=zzz");
+  await expect(page.getByRole("group", { name: "상태" }).getByRole("button", { name: /진행 중/ })).toHaveAttribute("aria-pressed", "true");
 
-  // 둘러보기에서 칩을 바꾸고 → 결과 탭 → 하단 둘러보기로 돌아오면 그대로
+  // 둘러보기에서 칩을 바꾸고 → 내 페이지 → 하단 둘러보기로 돌아오면 그대로
   await page.goto("/c/all");
   await chip(page, /공감과 일상/).click();
   await page.getByRole("button", { name: "새 질문" }).click();
   await expect(page).toHaveURL(/\/c\/daily\?sort=new$/);
-  await gnbLink(page, "결과").click();
-  await expect(page).toHaveURL(/\/results/);
-  await chip(page, "전체").click();
+  await gnbLink(page, "내 페이지").click();
+  await expect(page).toHaveURL(/\/me$/);
   await gnbLink(page, "둘러보기").click();
   await expect(page).toHaveURL(/\/c\/daily\?sort=new$/);
   await expect(chip(page, /공감과 일상/)).toHaveAttribute("aria-selected", "true");
-  await gnbLink(page, "결과").click();
-  await expect(page).toHaveURL(/\/results\?f=all$/);
-  await expect(chip(page, "전체")).toHaveAttribute("aria-selected", "true");
+  // 결과 나옴으로 바꾼 것도 기억한다
+  await page.getByRole("group", { name: "상태" }).getByRole("button", { name: /결과 나옴/ }).click();
+  await expect(page).toHaveURL(/\/c\/daily\?status=closed$/);
+  await gnbLink(page, "내 페이지").click();
+  await expect(page).toHaveURL(/\/me$/);
+  await gnbLink(page, "둘러보기").click();
+  await expect(page).toHaveURL(/\/c\/daily\?status=closed$/);
 
   await page.goto("/me?tab=taste");
   await expect(chip(page, "취향 요약")).toHaveAttribute("aria-selected", "true");
 });
 
-test("결과: 내가 답한 숫자는 하단 메뉴 빨간 점과 같은 판정", async ({ page }) => {
-  // 빨간 점과 같은 저장소: 안 본 결과가 없으면 둘 다 없음 (새 기기는 내가 답한 결과 0)
-  await page.goto("/results");
-  await expect(chip(page, /내가 답한/)).toHaveText("내가 답한");
-  await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "하단 메뉴" }).getByRole("img", { name: "새 결과" })).toHaveCount(0);
-  // 카테고리 칩은 전체 결과를 거른다
-  await page.goto("/results?f=all");
-  const all = await page.getByTestId("result-card").count();
+test("둘러보기 › 결과 나옴: 카테고리를 거르고, 진행 중으로 돌아와도 카테고리는 그대로", async ({ page }) => {
+  await page.goto("/c/all?status=closed");
+  const cards = page.getByTestId("result-card");
+  const all = await cards.count();
   await chip(page, /먹고 마시는 일상/).click();
-  await expect(page).toHaveURL(/f=food/);
-  const food = page.getByTestId("result-card");
-  expect(await food.count()).toBeLessThanOrEqual(all);
-  for (const t of await food.allInnerTexts()) expect(t).toContain("먹고 마시는 일상");
-  await expect.poll(async () => (await events(page, "result_tab_view")).map((e) => e[2]?.chip)).toContain("food");
+  await expect(page).toHaveURL(/\/c\/food\?status=closed$/);
+  expect(await cards.count()).toBeLessThanOrEqual(all);
+  for (const t of await cards.allInnerTexts()) expect(t).toContain("먹고 마시는 일상");
+  if (await cards.count()) await expect(cards.first()).toContainText(/\d+명 중 \d+명/);
+  await page.getByRole("button", { name: "참여 많은" }).click();
+  await expect(page).toHaveURL(/status=closed&sort=popular$/);
+  await page.getByRole("group", { name: "상태" }).getByRole("button", { name: /진행 중/ }).click();
+  await expect(page).toHaveURL(/\/c\/food$/);
+  await expect(chip(page, /먹고 마시는 일상/)).toHaveAttribute("aria-selected", "true");
 });
 
 test("내 페이지: 칩 3개, 점선 띠, 내 질문 빈 화면, 취향 요약", async ({ page }) => {
@@ -190,10 +192,4 @@ test("내 페이지: 칩 3개, 점선 띠, 내 질문 빈 화면, 취향 요약"
   await page.getByRole("link", { name: "오늘의 질문에 답하기" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect.poll(async () => (await events(page, "subnav_click")).map((e) => e[2]?.chip)).toEqual(["questions", "taste"]);
-});
-
-test("옛 둘러보기 결과 나옴 탭은 결과 탭으로", async ({ page }) => {
-  await page.goto("/c/food?s=closed");
-  await expect(page).toHaveURL(/\/results\?f=food$/);
-  await expect(chip(page, /먹고 마시는 일상/)).toHaveAttribute("aria-selected", "true");
 });

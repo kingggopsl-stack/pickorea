@@ -17,6 +17,7 @@ import {
   listMyAnswers,
   answerSeq,
   featuredQuestionId,
+  homePicks,
   listQuestions,
   liveStats,
   todayCounts,
@@ -33,7 +34,7 @@ import {
   type TopicTrend,
 } from "@/lib/data/queries";
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from "@/lib/categories";
-import { isOpen, type Answer, type ItemRank, type Match, type MyAnswer, type Question, type RankRow } from "@/lib/data/types";
+import { isOpen, type Answer, type ItemRank, type Match, type MyAnswer, type PickCard, type Question, type RankRow } from "@/lib/data/types";
 import { readDeviceId } from "@/lib/device";
 import { TOP_MIN_ANSWERS } from "@/lib/format";
 import { tasteSummary, type TasteSummary } from "@/lib/taste";
@@ -67,6 +68,10 @@ export type HomeData = {
   carousel: { slot: CarouselSlot; s: QuestionSummary }[];
   /** 지금 인기: 탭별 5개 (48시간 답변 순, 협찬 질문 제외) */
   hot: Record<HotTab, HotEntry[]>;
+  /** 결과 나온 질문: 최신 마감순 6개 */
+  results: ResultCard[];
+  /** 코리아픽 매거진: 최신 5편 */
+  picks: PickCard[];
   keywords: TopicTrend[];
   /** 재방문자: 내가 답한 질문 중 결과가 공개된 것 1개 */
   resultReady: QuestionSummary | null;
@@ -80,7 +85,7 @@ export async function loadHome(): Promise<HomeData> {
   const ids = questions.map((q) => q.id);
   const now = Date.now();
   // 서로 기다릴 필요 없는 읽기는 한 번에 (DB 왕복 횟수 = 화면 대기 시간)
-  const [counts, recent48, recent24, today, mineItems, featuredId, live, keywords] = await Promise.all([
+  const [counts, recent48, recent24, today, mineItems, featuredId, live, keywords, picks] = await Promise.all([
     answerCounts(ids),
     recentCounts(48),
     recentCounts(24),
@@ -89,11 +94,17 @@ export async function loadHome(): Promise<HomeData> {
     featuredQuestionId(),
     liveStats(),
     topicTrends(10),
+    homePicks(5),
   ]);
   const count = (id: number) => counts.get(id) ?? 0;
-  // 상위 항목 미리보기는 진행 중 질문에만 쓴다 (마감된 질문의 결과는 결과 탭 S10)
-  const resultIds = questions.filter((q) => isOpen(q, now) && count(q.id) >= TOP_MIN_ANSWERS).map((q) => q.id);
-  const tops = new Map<number, RankRow[]>(await Promise.all(resultIds.map(async (id) => [id, await getTop(id, 3)] as const)));
+  // 상위 항목은 진행 중 질문(카드 미리보기)과 결과 나온 질문 6개에만 쓴다
+  const ready = questions.filter((q) => isResultReady(q, count(q.id), now)).sort(byClosedDesc).slice(0, 6);
+  const topIds = [...questions.filter((q) => isOpen(q, now) && count(q.id) >= TOP_MIN_ANSWERS), ...ready].map((q) => q.id);
+  const tops = new Map<number, RankRow[]>(await Promise.all(topIds.map(async (id) => [id, await getTop(id, 3)] as const)));
+  const results = ready.flatMap((q): ResultCard[] => {
+    const first = tops.get(q.id)?.[0];
+    return first ? [{ question: q, count: count(q.id), first, mine: null }] : [];
+  });
 
   const summary = (q: Question): QuestionSummary => ({
     question: q,
@@ -135,7 +146,7 @@ export async function loadHome(): Promise<HomeData> {
 
   const resultReady = all.find((s) => s.participated && !s.open && s.count >= TOP_MIN_ANSWERS) ?? null;
 
-  return { live, carousel, hot, keywords, resultReady, isReturning: mineItems.size > 0 };
+  return { live, carousel, hot, results, picks, keywords, resultReady, isReturning: mineItems.size > 0 };
 }
 
 // ── S8 둘러보기 (v2.4 칩 한 줄) ─────────────────────────
@@ -335,6 +346,8 @@ export type VaultData = {
   /** shared = 내 항목 중 남도 적은 항목 수 */
   lists: (MyAnswerWithQuestion & { ranks: ItemRank[]; open: boolean; shared: number })[];
   unanswered: QuestionSummary[];
+  /** 내가 답한 질문 중 결과가 나온 질문 id (하단 탭 빨간 점과 같은 판정) */
+  readyIds: number[];
   /** 취향 요약 (항목 수치는 최근 30개 답 기준, 카테고리는 모든 답) */
   taste: TasteSummary;
 };
@@ -343,7 +356,9 @@ export async function loadVault(): Promise<VaultData> {
   const deviceId = await readDeviceId();
   const [device, stats, answers, questions] = await Promise.all([getMyDevice(deviceId), vaultStats(deviceId), listMyAnswers(deviceId), listQuestions()]);
   const answered = new Set(answers.map((a) => a.question_id));
-  const candidates = questions.filter((q) => isOpen(q) && !answered.has(q.id)).slice(0, 2);
+  const now = Date.now();
+  const candidates = questions.filter((q) => isOpen(q, now) && !answered.has(q.id)).slice(0, 2);
+  const closed = answers.map((a) => a.question).filter((q) => !isOpen(q, now));
   const [lists, counts] = await Promise.all([
     Promise.all(
       answers.slice(0, 30).map(async (a) => {
@@ -351,13 +366,14 @@ export async function loadVault(): Promise<VaultData> {
         return { ...a, ranks, open: isOpen(a.question), shared: ranks.filter((r) => r.mentions >= 2).length };
       }),
     ),
-    answerCounts(candidates.map((q) => q.id)),
+    answerCounts([...candidates, ...closed].map((q) => q.id)),
   ]);
   return {
     nickname: device?.nickname ?? null,
     stats,
     lists,
     unanswered: candidates.map((q) => ({ question: q, count: counts.get(q.id) ?? 0, top: [], participated: false, open: true })),
+    readyIds: closed.filter((q) => isResultReady(q, counts.get(q.id) ?? 0, now)).map((q) => q.id),
     taste: tasteSummary({ answered: stats.questions, lists, categories: answers.map((a) => a.question.category) }),
   };
 }
@@ -369,7 +385,7 @@ export async function loadSettings(): Promise<{ nickname: string | null }> {
   return { nickname: device?.nickname ?? null };
 }
 
-// ── S10 결과 목록 (v2.4) ─────────────────────────────────
+// ── 둘러보기 › 결과 나옴 (옛 결과 탭) ────────────────────
 
 export type ResultCard = {
   question: Question;
@@ -378,14 +394,8 @@ export type ResultCard = {
   /** 내 답이 있으면 항목별 순위 (rank null = 나만) */
   mine: { name: string; rank: number | null }[] | null;
 };
-export type ResultsData = {
-  /** 내가 답한 질문의 결과 (최신 마감순) */
-  mine: ResultCard[];
-  /** 마감된 전체 결과 최신 마감순 40개 (카테고리 칩은 이것을 거른다) */
-  all: ResultCard[];
-  /** 내가 답한 질문 중 결과가 나온 질문 id (빨간 점·새 결과 수) */
-  myReadyIds: number[];
-};
+/** 마감된 전체 결과 최신 마감순 40개 (카테고리 칩은 화면 안에서 거른다) */
+export type ClosedData = { items: ResultCard[] };
 
 /** 결과 공개 = 마감 + 답변 10개 이상 (홈 resultReady 와 같은 규칙) */
 function isResultReady(q: Question, count: number, now: number): boolean {
@@ -408,44 +418,33 @@ export async function loadMyResultIds(): Promise<number[]> {
 
 const byClosedDesc = (a: Question, b: Question) => new Date(b.closes_at).getTime() - new Date(a.closes_at).getTime();
 
-/** S10 결과: 내가 답한 결과 + 전체 결과를 한 번에 읽고, 칩·정렬은 화면 안에서 바꾼다 */
-export async function loadResults(): Promise<ResultsData> {
+/** 결과 나온 질문 전체. 내가 답했으면 내 항목 순위도 함께 */
+export async function loadClosed(): Promise<ClosedData> {
   const now = Date.now();
   const deviceId = await readDeviceId();
-  const [mine, questions] = await Promise.all([myReadyAnswers(deviceId, now), listQuestions(200)]);
-  const myByQ = new Map(mine.answers.map((a) => [a.question_id, a]));
-  const myQs = mine.answers.map((a) => a.question).sort(byClosedDesc);
-
-  const closed = questions.filter((q) => !isOpen(q, now) && new Date(q.opens_at).getTime() <= now);
-  const counts = new Map([...(await answerCounts(closed.map((q) => q.id))), ...mine.counts]);
-  const allQs = closed.filter((q) => isResultReady(q, counts.get(q.id) ?? 0, now)).sort(byClosedDesc).slice(0, 40);
-
-  // 두 목록에 같은 질문이 있어도 한 번만 읽는다
-  const uniq = new Map([...myQs, ...allQs].map((q) => [q.id, q]));
-  const built = new Map(
-    await Promise.all(
-      [...uniq.values()].map(async (q): Promise<[number, ResultCard | null]> => {
-        const a = myByQ.get(q.id);
-        const [top, ranks] = await Promise.all([getTop(q.id, 1), a ? myItemRanks(a.id) : Promise.resolve(null)]);
-        if (!top[0]) return [q.id, null];
-        return [
-          q.id,
-          {
-            question: q,
-            count: counts.get(q.id) ?? 0,
-            first: top[0],
-            mine: ranks
-              ? [...ranks]
-                  .sort((x, y) => x.item_position - y.item_position)
-                  .map((r) => ({ name: r.raw_text, rank: r.mentions <= 1 || r.rank == null ? null : r.rank }))
-              : null,
-          },
-        ];
-      }),
-    ),
+  const [mine, questions] = await Promise.all([listMyAnswers(deviceId), listQuestions(200)]);
+  const myByQ = new Map(mine.map((a) => [a.question_id, a]));
+  const closed = questions.filter((q) => !isOpen(q, now));
+  const counts = await answerCounts(closed.map((q) => q.id));
+  const ready = closed.filter((q) => isResultReady(q, counts.get(q.id) ?? 0, now)).sort(byClosedDesc).slice(0, 40);
+  const cards = await Promise.all(
+    ready.map(async (q): Promise<ResultCard | null> => {
+      const a = myByQ.get(q.id);
+      const [top, ranks] = await Promise.all([getTop(q.id, 1), a ? myItemRanks(a.id) : Promise.resolve(null)]);
+      if (!top[0]) return null;
+      return {
+        question: q,
+        count: counts.get(q.id) ?? 0,
+        first: top[0],
+        mine: ranks
+          ? [...ranks]
+              .sort((x, y) => x.item_position - y.item_position)
+              .map((r) => ({ name: r.raw_text, rank: r.mentions <= 1 || r.rank == null ? null : r.rank }))
+          : null,
+      };
+    }),
   );
-  const cards = (qs: Question[]) => qs.map((q) => built.get(q.id)).filter((c): c is ResultCard => c != null);
-  return { mine: cards(myQs), all: cards(allQs), myReadyIds: myQs.map((q) => q.id) };
+  return { items: cards.filter((c) => c != null) };
 }
 
 // ── S5 답 상세 ──────────────────────────────────────────
