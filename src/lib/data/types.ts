@@ -27,6 +27,8 @@ export type Answer = {
   note: string | null;
   like_count: number;
   created_at: string;
+  /** editor = 운영자가 넣은 에디터 픽 (순위·집계에서 빠짐) */
+  source?: "user" | "editor";
   items: AnswerItem[];
 };
 

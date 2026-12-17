@@ -25,6 +25,7 @@ export function AnswerCard({ answer, liked, mine = false, canEdit = false, statu
       <div className={`pk-acard-head ${large ? "!text-[15px]" : ""}`}>
         <span className={`pk-avatar ${large ? "!h-9 !w-9 !text-[14px]" : ""}`}>{Array.from(answer.nickname)[0]}</span>
         {heading ?? answer.nickname}
+        {answer.source === "editor" && <Chip variant="quiet">{copy.answerCard.editor}</Chip>}
         {mine && <Chip variant="mine">내 답</Chip>}
         {!mine && overlap > 0 && <Chip variant="sponsor">{copy.match.overlap(overlap)}</Chip>}
       </div>

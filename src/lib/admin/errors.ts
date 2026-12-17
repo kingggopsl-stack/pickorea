@@ -1,0 +1,19 @@
+import { errorMessage } from "@/lib/errors";
+
+const MESSAGES: Record<string, string> = {
+  forbidden: "관리자 권한이 없어요. 다시 로그인해 주세요",
+  "row-level security": "관리자 권한이 없어요. 다시 로그인해 주세요",
+  "JWT expired": "로그인이 만료됐어요. 새로고침해 주세요",
+  question_not_open_yet: "아직 열리지 않은 질문이라 마감할 수 없어요. 숨기기를 써 주세요",
+  too_many_topics: "주제는 3개까지예요",
+};
+
+/** 관리자 화면 오류. CSV 등록은 "row 3: ..." 이라 몇 번째 질문인지 함께 보여 준다 */
+export function adminError(e: unknown): string {
+  const raw = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : "";
+  const row = raw.match(/^row (\d+): /);
+  const topic = raw.match(/unknown_topic: (.+)$/);
+  const code = Object.keys(MESSAGES).find((k) => raw.includes(k));
+  const text = topic ? `없는 주제: ${topic[1]}` : code ? MESSAGES[code] : errorMessage(e);
+  return row ? `${row[1]}번째 질문: ${text}` : text;
+}

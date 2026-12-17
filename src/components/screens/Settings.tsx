@@ -25,7 +25,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 /** v2.4 내 페이지 › 설정: 계정(닉네임) / Pickorea(서비스 소개·이용 방법·문의하기) / 약관. v3: 로그인(로그인 전) / 내 정보·로그아웃·탈퇴(회원) */
-export function Settings({ nickname, member, canLogin }: { nickname: string | null; member: MemberInfo | null; canLogin: boolean }) {
+export function Settings({ nickname, member, canLogin, isAdmin }: { nickname: string | null; member: MemberInfo | null; canLogin: boolean; isAdmin: boolean }) {
   const [help, setHelp] = useState(false);
   return (
     <div className="mx-auto flex max-w-[480px] flex-col">
@@ -36,7 +36,7 @@ export function Settings({ nickname, member, canLogin }: { nickname: string | nu
         <h1 className="text-title !font-extrabold">{copy.settings.title}</h1>
       </header>
 
-      {(nickname || canLogin) && (
+      {(nickname || canLogin || isAdmin) && (
         <Group title={copy.settings.groups.account}>
           {nickname && (
             <div className="border-b border-line bg-card px-4 py-3">
@@ -49,6 +49,12 @@ export function Settings({ nickname, member, canLogin }: { nickname: string | nu
                 {copy.settings.login}
                 <span className="text-caption text-ink-muted">{copy.settings.loginSub}</span>
               </span>
+              <Chevron />
+            </Link>
+          )}
+          {isAdmin && (
+            <Link href="/admin" className={ROW}>
+              <span className="flex-1">{copy.settings.admin}</span>
               <Chevron />
             </Link>
           )}

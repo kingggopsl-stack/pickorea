@@ -112,6 +112,7 @@ export const copy = {
   },
 
   // C-01 취향 비교 / R-02 내 항목 순위
+  answerCard: { editor: "에디터 픽" },
   match: {
     title: "나와 겹친 사람",
     count: (n: number) => `${fmt(n)}명`,
@@ -306,6 +307,7 @@ export const copy = {
     groups: { account: "계정", info: "내 정보", pickorea: "Pickorea", terms: "약관" },
     login: "로그인",
     loginSub: "다른 기기에서도 내 기록을 이어 봐요",
+    admin: "관리자",
     nickname: "닉네임",
     about: "서비스 소개",
     howTo: "이용 방법",

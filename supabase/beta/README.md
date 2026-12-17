@@ -40,5 +40,5 @@
 ## v3 (2026-12-17부터 beta = dev DB)
 
 - `beta_v3.sql`: 2026-12-17 적용함. 다시 실행하지 않는다 (실행해도 오류로 멈추고 바뀌지 않음)
-- `beta_seed_base.sql`: 주제 21개·금칙어. 여러 번 실행해도 됨. dev 에는 아직 넣지 않음
+- `beta_seed_base.sql`: 주제 33개·금칙어. 여러 번 실행해도 됨. dev 에는 2026-12-17 에 주제만 넣음
 - prod(`pickorea-prod`)는 이 폴더가 아니라 `supabase/migrations/` + `supabase/seed_base.sql` 을 쓴다 (`docs/v3-status.md`)

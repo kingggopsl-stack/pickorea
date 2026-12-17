@@ -6,7 +6,7 @@ import type { Answer, AnswerItem, Device, ItemRank, Match, MyAnswer, Question, R
 
 const Q_COLS =
   "id, category, title, description, placeholder, item_noun, max_items, opens_at, closes_at, qtype, is_sponsored, cover_url, topic:topics!questions_topic_id_fkey(name), series:series(name, weekday)";
-const A_COLS = "id, question_id, nickname, note, like_count, created_at, answer_items(raw_text, position, item_id)";
+const A_COLS = "id, question_id, nickname, note, like_count, created_at, source, answer_items(raw_text, position, item_id)";
 
 type AnswerRow = Omit<Answer, "items"> & { answer_items: AnswerItem[] };
 
@@ -57,7 +57,7 @@ export async function previews(ids: number[]): Promise<Map<number, string[]>> {
 export type AnswerSort = "latest" | "liked";
 
 export async function listAnswers(questionId: number, sort: AnswerSort, limit = 50): Promise<Answer[]> {
-  let q = db().from("answers").select(A_COLS).eq("question_id", questionId);
+  let q = db().from("answers").select(A_COLS).eq("question_id", questionId).order("source", { ascending: false }); // 에디터 픽은 맨 아래
   q = sort === "liked" ? q.order("like_count", { ascending: false }).order("created_at", { ascending: false }) : q.order("created_at", { ascending: false });
   const rows = must(await q.limit(limit)) as AnswerRow[];
   return rows.map(toAnswer);

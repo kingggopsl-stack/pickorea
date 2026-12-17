@@ -42,6 +42,10 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 - 화면 `/login` `/welcome` `/me/settings/withdraw`, 콜백 `/auth/callback`, 쓰기 `src/app/actions/auth.ts`, 규칙 `src/lib/auth/*`. 세션 클라이언트는 `src/lib/supabase/auth.ts`(서버 전용, httpOnly 쿠키)
 - 내 답은 `queries.ts` 의 `ownedAnswers()` 로만 읽는다. 로그인한 사람 확인은 `getMember()`, 로그인 권유는 `canOfferLogin()`
 
+**v3 관리자 화면** (`docs/v3-status.md`)
+- `src/app/admin/*`, 부품 `src/components/admin/*`, 읽기 `src/lib/data/admin.ts`, 쓰기 `src/app/actions/admin.ts`, 규칙 `src/lib/admin/*`(CSV·시각·상태). 운영자만 보는 문구라 `copy.ts` 에 모으지 않는다
+- 새 화면과 Server Action 은 맨 먼저 `requireAdmin()` 을 부르고, DB 는 `authClient()`(관리자 세션, RLS)로 읽고 쓴다
+
 **지킬 것**
 - 쓰기 RPC(`submit_answer`, `toggle_like`, `report_answer`, `delete_answer`)는 service_role 전용이다. 브라우저에서 Supabase를 직접 부르지 않는다
 - anon 은 `answers.device_id`, `ip_hash`, `item_aliases`, `likes`, `reports` 를 읽지 못한다. 컬럼을 추가하면 `..._security.sql` 의 컬럼 권한도 함께 고친다

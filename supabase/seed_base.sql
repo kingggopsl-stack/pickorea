@@ -10,7 +10,7 @@ do $$ begin
   end if;
 end $$;
 
--- 주제: docs/handoff/questions-100-draft.csv 의 topics 열에 나오는 이름과 같아야 한다
+-- 주제: 위 21개는 docs/handoff/questions-100-draft.csv 의 topics 열에 나오는 이름과 같아야 한다
 insert into public.topics (slug, name) values
   ('travel', '여행'),
   ('winter', '겨울'),
@@ -32,7 +32,20 @@ insert into public.topics (slug, name) values
   ('hobby', '취미'),
   ('book', '책'),
   ('beauty', '뷰티'),
-  ('holiday', '명절')
+  ('holiday', '명절'),
+  -- 100개 초안에는 없지만 여러 분야의 질문을 만들 때 쓴다
+  ('sports', '운동·스포츠'),
+  ('game', '게임'),
+  ('fashion', '패션'),
+  ('pet', '반려동물'),
+  ('webtoon', '웹툰·만화'),
+  ('tech', '앱·디지털'),
+  ('wellness', '건강·휴식'),
+  ('people', '친구·가족'),
+  ('work-study', '일·공부'),
+  ('local', '동네·맛집'),
+  ('home', '집·인테리어'),
+  ('money', '돈·절약')
 on conflict (slug) do update set name = excluded.name;
 
 insert into public.banned_words (word) values

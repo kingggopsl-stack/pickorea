@@ -27,7 +27,7 @@
 
 **푸시하면 자동으로 배포된다**: `main` 푸시 → www, `v3-open` 푸시 → dev. Vercel 설정값(`createDeployments: disabled`)은 꺼짐으로 보이지만 실제로는 배포가 만들어진다 (2026-12-08 main, 12-17 v3-open 에서 확인). `v3-open` 배포가 `beta` 스키마를 보도록 Vercel Preview(v3-open) 환경 변수 `NEXT_PUBLIC_DB_SCHEMA`, `NEXT_PUBLIC_SITE_URL` 을 넣어 두었다.
 
-## 로그인·가입 (2026-12-17 개발, 키 입력 전)
+## 로그인·가입 (2026-12-17 개발, dev 는 구글·카카오 켜짐)
 
 - 흐름: `/login` → 카카오·구글 → `/auth/callback` → 처음이면 `/welcome`(닉네임·필수 동의·선택 정보) → 기기 연결(`link_device`) → 원래 화면
 - 로그인 버튼과 입구(내 페이지 띠, 설정, 티켓 저장 뒤)는 Supabase 에 켜 둔 방법만 자동으로 나온다 (`/auth/v1/settings`, 1분 안에 반영). 둘 다 꺼져 있으면 "준비 중"
@@ -35,7 +35,7 @@
 - "내 것"은 `owned_answers(device_id)` 로 읽는다 (이 기기 + 연결된 회원의 다른 기기). `answers.device_id` 로 직접 찾지 않는다
 - 로그아웃·탈퇴하면 새 기기 ID 로 시작한다. 다른 회원이 쓰던 기기로 로그인해도 새 기기 ID 를 발급해 기록이 섞이지 않는다
 - 연령대·성별을 고른 경우에만 `consent_demo = true`
-- 관리자: `isAdminUser()` = ADMIN_EMAILS 에 있는 **구글** 계정. 가입·로그인할 때마다 `profiles.is_admin` 을 맞춘다. `/admin` 서버 확인은 관리자 화면 작업 때
+- 관리자: `isAdminUser()` = ADMIN_EMAILS 에 있는 **구글** 계정. 가입·로그인할 때마다 `profiles.is_admin` 을 맞춘다. `/admin` 은 아래 관리자 화면 참고
 - 약관·처리방침은 로그인 내용을 더한 초안 (법률 검토·시행일 전)
 
 Supabase 대시보드 설정 (dev, prod 각각)
@@ -44,10 +44,21 @@ Supabase 대시보드 설정 (dev, prod 각각)
 3. Authentication > Sign In / Providers: Google, Kakao 켜고 키 입력. Email 은 끈다 (쓰지 않음)
 4. Vercel 환경 변수 `ADMIN_EMAILS`
 
+## 관리자 화면 (2026-12-17 개발)
+
+- 들어가는 곳: 관리자로 로그인 → 내 페이지 › 설정 › 관리자 (`/admin`). 관리자가 아니면 404
+- 확인은 세 번: `src/proxy.ts`(ADMIN_EMAILS 의 구글 계정) → 화면·Server Action 의 `requireAdmin()`(+ `profiles.is_admin`) → DB 의 RLS·`assert_admin()`. 읽기·쓰기는 service_role 이 아니라 로그인한 관리자의 세션으로 한다
+- 화면: 오늘 `/admin`, 질문 목록·작성·수정 `/admin/questions`, CSV `/admin/questions/import`, 오늘의 질문 `/admin/questions/today`, 에디터 픽 `/admin/editor-picks`
+- 예약 발행은 시각으로 열리고 닫혀서 크론이 필요 없다. 관리자 화면의 상태도 시각으로 계산한다
+- CSV 는 한 줄이라도 틀리면 전부 취소, 제목과 시작 시각이 같으면 건너뜀. `questions-100-draft.csv` 100개가 검사를 통과한다
+- 에디터 픽은 답 목록 맨 아래에 "에디터 픽" 배지로 나온다. 결과 탭의 에디터 픽 칸은 아직 없다
+- **12/20 전 주의**: www(v2.3 코드)가 같은 DB 를 본다. 지금 열려 있는 질문에 에디터 픽을 넣거나 질문을 바로 열면 www 에도 배지 없이 나온다
+- 아직 없는 화면: 병합, 신고, 코리아픽, 주제·시리즈
+
 ## prod 를 만들 때 순서 (12/20)
 
 1. `supabase/migrations/` 전체를 순서대로
-2. `supabase/seed_base.sql` (주제 21개·금칙어)
+2. `supabase/seed_base.sql` (주제 33개·금칙어)
 3. 구글·카카오 로그인 설정, Vercel Production 환경 변수 교체 → 배포 → 점검
 4. 질문 CSV (`/admin/questions`)
 5. dev 시드: `.env.local` 에 `APP_ENV=dev`, `PROD_SUPABASE_URL`, `DATABASE_URL` 을 넣고 `pnpm db:seed-dev` (확인만) → `--run`
