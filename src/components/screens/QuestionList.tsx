@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { CATEGORY_IDS, CATEGORIES } from "@/lib/categories";
 import { copy } from "@/lib/copy";
 import type { QuestionListData } from "@/lib/screens";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { catClass, CATEGORIES } from "@/lib/categories";
 import { copy } from "@/lib/copy";
 import { fmt } from "@/lib/format";

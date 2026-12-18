@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { track, type EventName } from "@/lib/analytics";
 
 type Params = Record<string, string | number | boolean>;

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useActionState } from "react";
 import { logout, updateMemberInfo } from "@/app/actions/auth";
 import { copy } from "@/lib/copy";

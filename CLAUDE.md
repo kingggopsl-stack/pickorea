@@ -52,6 +52,10 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 - 신고 `/admin/reports`, 답변 항목 정리(병합) `/admin/merges`: 쓰기 `src/app/actions/adminModeration.ts`, DB 함수 `admin_report_queue` `admin_review_answer` `admin_merge_queue`
 - 새 화면과 Server Action 은 맨 먼저 `requireAdmin()` 을 부르고, DB 는 `authClient()`(관리자 세션, RLS)로 읽고 쓴다
 
+**용량·요청 줄이기**
+- 사용자 화면의 링크는 `next/link` 가 아니라 `@/components/ui/Link` 를 쓴다 (보이는 것만으로 미리 읽지 않고, 닿을 때 읽는다)
+- 웹 글꼴은 자주 쓰는 글자(`src/fonts/web/core-*`)만 먼저 받고 나머지는 화면에 있을 때만 받는다. 새로 자주 쓰는 글자는 `scripts/fonts/core-chars.txt` 에 더하고 `scripts/fonts/build.py` 실행. `src/fonts/Pretendard-*.woff2` 는 원본
+
 **지킬 것**
 - 쓰기 RPC(`submit_answer`, `toggle_like`, `report_answer`, `delete_answer`)는 service_role 전용이다. 브라우저에서 Supabase를 직접 부르지 않는다
 - anon 은 `answers.device_id`, `ip_hash`, `item_aliases`, `likes`, `reports` 를 읽지 못한다. 컬럼을 추가하면 `..._security.sql` 의 컬럼 권한도 함께 고친다

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { CONTACT_EMAIL, copy } from "@/lib/copy";
 
 /** 푸터 (v2.4): 서비스 소개 · 이용약관 · 개인정보처리방침 · 문의 / © Pickorea. 홈에서는 소개 링크에 from=home_footer */

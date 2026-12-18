@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { startLogin } from "@/app/actions/auth";

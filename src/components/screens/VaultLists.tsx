@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { copy } from "@/lib/copy";
 import { LIST_FILTERS, LIST_SORTS, type ListFilter, type ListSort } from "@/lib/subnav";
 import { SubnavLine } from "@/components/ui/SubnavLine";

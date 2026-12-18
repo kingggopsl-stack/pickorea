@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { Suspense } from "react";
 import { catClass } from "@/lib/categories";
 import { copy } from "@/lib/copy";

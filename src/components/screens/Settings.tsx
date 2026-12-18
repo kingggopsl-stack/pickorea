@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import { CONTACT_EMAIL, copy } from "@/lib/copy";
 import { Icon } from "@/components/ui/Icon";

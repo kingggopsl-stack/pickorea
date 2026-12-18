@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { copy } from "@/lib/copy";
 
 export const metadata: Metadata = { title: copy.ask.title, robots: { index: false } };

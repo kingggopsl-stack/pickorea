@@ -239,14 +239,15 @@ export type AnswersData = {
   hasMore: boolean;
 };
 
-export async function loadAnswers(id: number, sort: AnswerSort, more: boolean): Promise<AnswersData> {
+export async function loadAnswers(id: number, sort: AnswerSort, more: boolean): Promise<AnswersData | null> {
   const limit = more ? 200 : 50;
   const deviceId = await readDeviceId();
   const [question, answers, myAnswer] = await Promise.all([getQuestion(id), listAnswers(id, sort, limit), getMyAnswer(id, deviceId)]);
+  if (!question) return null;
   const mine = new Set((myAnswer?.items ?? []).map((i) => i.item_id!).filter((x) => x != null));
   const others = answers.filter((a) => a.id !== myAnswer?.id).map((a) => ({ answer: a, overlap: overlapCount(a.items, mine) }));
   const liked = await likedByMe([...(myAnswer ? [myAnswer.id] : []), ...others.map((o) => o.answer.id)], deviceId);
-  return { question: question!, sort, limit, myAnswer, others, liked, canEdit: isOpen(question!), hasMore: answers.length >= limit && limit < 200 };
+  return { question, sort, limit, myAnswer, others, liked, canEdit: isOpen(question), hasMore: answers.length >= limit && limit < 200 };
 }
 
 // ── S2 결과 탭 ──────────────────────────────────────────
@@ -264,7 +265,7 @@ export type ResultData = {
   editorPick: { items: string[]; note: string | null } | null;
 };
 
-export async function loadResult(id: number): Promise<ResultData> {
+export async function loadResult(id: number): Promise<ResultData | null> {
   const deviceId = await readDeviceId();
   // 공개 여부와 상관없이 한 번에 읽고, 10개 미만이면 버린다 (왕복 1번)
   const [question, count, myAnswer, allTop, allSurprises, editorPick] = await Promise.all([
@@ -275,10 +276,11 @@ export async function loadResult(id: number): Promise<ResultData> {
     getSurprises(id, 4),
     getEditorPick(id),
   ]);
+  if (!question) return null;
   const ready = count >= TOP_MIN_ANSWERS;
   const top = ready ? allTop : [];
   return {
-    question: question!,
+    question,
     count,
     ready,
     top,

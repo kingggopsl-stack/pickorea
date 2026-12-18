@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { catClass } from "@/lib/categories";
 import { copy } from "@/lib/copy";
 import type { AnswerSort } from "@/lib/data/queries";

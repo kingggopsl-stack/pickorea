@@ -1,4 +1,5 @@
 import type { AnswerSort } from "@/lib/data/queries";
+import { notFound } from "next/navigation";
 import { loadAnswers } from "@/lib/screens";
 import { Answers } from "@/components/screens/Answers";
 
@@ -10,5 +11,6 @@ export default async function AnswersPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const sort: AnswerSort = sp.sort === "liked" ? "liked" : "latest";
   const data = await loadAnswers(id, sort, sp.more === "1");
+  if (!data) notFound();
   return <Answers data={data} />;
 }
