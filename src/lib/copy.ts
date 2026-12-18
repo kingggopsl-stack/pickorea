@@ -166,6 +166,8 @@ export const copy = {
     collecting: (min: number) => `아직 모으는 중이에요 · ${min}명부터 공개`,
     collectingNow: (n: number) => `지금 답변 ${fmt(n)}개`,
     noTop: "아직 두 번 이상 언급된 항목이 없어요",
+    editorPick: "에디터 픽",
+    editorPickHint: "운영자가 고른 답이에요. 순위에는 들어가지 않아요",
     saveCard: "결과 카드 저장",
     people: (n: number) => `${fmt(n)}명`,
   },

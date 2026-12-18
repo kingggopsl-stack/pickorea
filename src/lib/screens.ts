@@ -11,6 +11,7 @@ import {
   getMyDevice,
   getQuestion,
   getSurprises,
+  getEditorPick,
   getTop,
   likedByMe,
   listAnswers,
@@ -259,17 +260,20 @@ export type ResultData = {
   first: RankRow | null;
   surprises: RankRow[];
   myItemIds: Set<number>;
+  /** 운영자가 고른 답. 10개 미만이면 펼쳐 보이고, 10개 이상이면 순위 아래 접힌 칸 */
+  editorPick: { items: string[]; note: string | null } | null;
 };
 
 export async function loadResult(id: number): Promise<ResultData> {
   const deviceId = await readDeviceId();
   // 공개 여부와 상관없이 한 번에 읽고, 10개 미만이면 버린다 (왕복 1번)
-  const [question, count, myAnswer, allTop, allSurprises] = await Promise.all([
+  const [question, count, myAnswer, allTop, allSurprises, editorPick] = await Promise.all([
     getQuestion(id),
     answerCount(id),
     getMyAnswer(id, deviceId),
     getTop(id, 10),
     getSurprises(id, 4),
+    getEditorPick(id),
   ]);
   const ready = count >= TOP_MIN_ANSWERS;
   const top = ready ? allTop : [];
@@ -281,6 +285,7 @@ export async function loadResult(id: number): Promise<ResultData> {
     first: top[0] ?? null,
     surprises: ready ? allSurprises : [],
     myItemIds: new Set((myAnswer?.items ?? []).map((i) => i.item_id!).filter((x) => x != null)),
+    editorPick,
   };
 }
 

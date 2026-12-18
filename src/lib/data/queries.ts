@@ -161,6 +161,14 @@ export async function getSurprises(questionId: number, limit = 4): Promise<RankR
   return rows.map((r) => ({ ...r, rank: 0 }));
 }
 
+/** 에디터 픽: 운영자가 고른 항목(순서대로)과 한마디. 순위에는 들어가지 않는다. 읽기 실패면 없음으로 본다 */
+export async function getEditorPick(questionId: number): Promise<{ items: string[]; note: string | null } | null> {
+  const { data, error } = await db().from("editor_picks").select("raw_text, position, note").eq("question_id", questionId).order("position");
+  if (error || !data?.length) return null;
+  const rows = data as { raw_text: string; position: number; note: string | null }[];
+  return { items: rows.map((r) => r.raw_text), note: rows[0].note };
+}
+
 /** 홈 '지금 인기': 최근 48시간 답변 수 */
 export async function recentCounts(hours = 48): Promise<Map<number, number>> {
   const rows = must(await db().rpc("recent_answer_counts", { p_hours: hours })) as { question_id: number; recent: number }[];
