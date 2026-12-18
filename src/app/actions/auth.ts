@@ -71,8 +71,6 @@ export async function completeSignup(_prev: FormState, form: FormData): Promise<
     age_band: v.ageBand,
     gender: v.gender,
     consent_demo: v.consentDemo,
-    consent_marketing: v.marketing,
-    marketing_agreed_at: v.marketing ? new Date().toISOString() : null,
     is_over_14: true,
     is_admin: isAdminUser(user),
   });
@@ -104,23 +102,20 @@ export async function cancelSignup(_prev: FormState): Promise<FormState> {
   redirect("/login?done=cancelled");
 }
 
-/** 설정: 연령대·성별·마케팅 수신 */
+/** 설정: 연령대·성별 */
 export async function updateMemberInfo(_prev: FormState, form: FormData): Promise<FormState> {
   const member = await getMember();
   if (!member) redirect("/login?next=/me/settings");
   const parsed = memberInfoSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const v = parsed.data;
-  const now = new Date().toISOString();
   const { error } = await adminDb()
     .from("profiles")
     .update({
       age_band: v.ageBand,
       gender: v.gender,
       consent_demo: v.consentDemo,
-      consent_marketing: v.marketing,
-      ...(v.marketing !== member.profile.consent_marketing && { marketing_agreed_at: v.marketing ? now : null }),
-      updated_at: now,
+      updated_at: new Date().toISOString(),
     })
     .eq("user_id", member.user.id);
   if (error) return { error: errorMessage(error) };

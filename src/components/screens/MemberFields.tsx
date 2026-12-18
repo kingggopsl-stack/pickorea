@@ -37,10 +37,10 @@ export function MemberFields({ age = null, gender = null }: { age?: AgeBand | nu
   );
 }
 
-export function Check({ name, children, checked, onChange, defaultChecked }: { name: string; children: React.ReactNode; checked?: boolean; onChange?: (v: boolean) => void; defaultChecked?: boolean }) {
+export function Check({ name, children, checked, onChange }: { name: string; children: React.ReactNode; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-3 text-body">
-      <input type="checkbox" name={name} className="pk-check" checked={checked} defaultChecked={defaultChecked} onChange={onChange && ((e) => onChange(e.target.checked))} />
+      <input type="checkbox" name={name} className="pk-check" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>{children}</span>
     </label>
   );

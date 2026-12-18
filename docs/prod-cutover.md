@@ -15,6 +15,9 @@ www.fly.or.kr 을 v2.3 + dev DB(`beta`)에서 **v3 + 새 운영 DB(같은 프로
 - [ ] `v3-open` 단위 테스트·타입 검사·빌드 통과, dev 점검 `node scripts/smoke.mjs https://dev.fly.or.kr`
 - [ ] `node supabase/prod/build.mjs` 로 `supabase/prod/prod_setup.sql` 을 최신 마이그레이션으로 다시 만듦
 
+- [ ] **시행일 정하기 (운영자에게 알림)**: `/terms` `/privacy` `/rules` 의 "초안 · 시행일 미정"과 처리방침 10번 변경 이력을 바꾼다. 법률 검토, Google Analytics 보관 기간 확인도 이때
+- [ ] `supabase/ops/cleanup.sql` 을 SQL Editor 에서 한 번 실행했는지 확인 (사람). prod 는 설치한 다음 날부터 저절로 포함된다
+
 ## 1. 운영용 공간 만들기 (사람, `pickorea` 프로젝트)
 
 1. SQL Editor → New query → `supabase/prod/prod_setup.sql` 전체를 붙여 넣고 Run (`prod` 스키마를 새로 만든다. 두 번 실행하면 아무것도 바꾸지 않고 멈춘다)

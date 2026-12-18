@@ -12,7 +12,6 @@ export type Profile = {
   nickname: string;
   age_band: AgeBand | null;
   gender: Gender | null;
-  consent_marketing: boolean;
   is_admin: boolean;
 };
 
@@ -33,7 +32,7 @@ export const getAuthUser = cache(async (): Promise<User | null> => {
 export async function getProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await adminDb()
     .from("profiles")
-    .select("nickname, age_band, gender, consent_marketing, is_admin")
+    .select("nickname, age_band, gender, is_admin")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw new Error(error.message);

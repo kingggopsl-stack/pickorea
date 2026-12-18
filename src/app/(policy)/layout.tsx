@@ -11,7 +11,7 @@ export default function PolicyLayout({ children }: { children: React.ReactNode }
           <Icon name="back" />
         </Link>
       </header>
-      <article className="flex flex-col gap-4 px-4 pb-10 text-body [&_h1]:text-title-lg [&_h2]:mt-4 [&_h2]:text-title [&_li]:ml-5 [&_li]:list-disc [&_p]:text-ink [&_.meta]:text-caption [&_.meta]:text-ink-muted">
+      <article className="flex flex-col gap-4 px-4 pb-10 text-body [&_h1]:text-title-lg [&_h2]:mt-4 [&_h2]:text-title [&_h3]:mt-1 [&_h3]:text-label [&_a]:break-all [&_a]:underline [&_li]:ml-5 [&_li]:list-disc [&_p]:text-ink [&_.meta]:text-caption [&_.meta]:text-ink-muted">
         {children}
       </article>
       <SiteFooter />

@@ -5,13 +5,13 @@ import { useActionState } from "react";
 import { logout, updateMemberInfo } from "@/app/actions/auth";
 import { copy } from "@/lib/copy";
 import type { AgeBand, Gender } from "@/lib/auth/profile";
-import { Check, MemberFields } from "./MemberFields";
+import { MemberFields } from "./MemberFields";
 import { submitWith } from "./submitWith";
 
 const C = copy.member;
-export type MemberInfo = { ageBand: AgeBand | null; gender: Gender | null; marketing: boolean };
+export type MemberInfo = { ageBand: AgeBand | null; gender: Gender | null };
 
-/** 설정 › 내 정보 (로그인한 회원만): 연령대·성별·마케팅 수신 */
+/** 설정 › 내 정보 (로그인한 회원만): 연령대·성별 */
 export function MemberInfoForm({ info }: { info: MemberInfo }) {
   const [state, action, pending] = useActionState(updateMemberInfo, {});
   return (
@@ -23,9 +23,6 @@ export function MemberInfoForm({ info }: { info: MemberInfo }) {
       }}
     >
       <MemberFields age={info.ageBand} gender={info.gender} />
-      <Check name="marketing" defaultChecked={info.marketing}>
-        {C.marketing}
-      </Check>
       <div className="flex items-center justify-end gap-3">
         <span role="status" className={`text-caption ${state.error ? "text-pick-text" : "text-ink-muted"}`}>
           {pending ? "" : (state.error ?? (state.ok ? C.saved : ""))}

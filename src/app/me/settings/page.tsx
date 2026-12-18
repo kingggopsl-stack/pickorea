@@ -10,5 +10,5 @@ export const metadata: Metadata = { title: "설정", robots: { index: false } };
 export default async function SettingsPage() {
   const [{ nickname }, member, canLogin, admin] = await Promise.all([loadSettings(), getMember(), canOfferLogin(), getAdmin()]);
   const p = member?.profile;
-  return <Settings nickname={nickname} member={p ? { ageBand: p.age_band, gender: p.gender, marketing: p.consent_marketing } : null} canLogin={canLogin} isAdmin={!!admin} />;
+  return <Settings nickname={nickname} member={p ? { ageBand: p.age_band, gender: p.gender } : null} canLogin={canLogin} isAdmin={!!admin} />;
 }

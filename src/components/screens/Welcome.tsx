@@ -9,13 +9,14 @@ import { submitWith } from "./submitWith";
 
 const C = copy.welcome;
 
-/** v3 /welcome: 닉네임 → 연령대·성별(선택) → 만 14세 이상·약관(필수)·마케팅(선택). 필수 2개를 체크해야 [시작하기]가 켜진다 */
+/** v3 /welcome: 닉네임 → 연령대·성별(선택) → 만 14세 이상·약관·개인정보(모두 필수). 셋 다 체크해야 [시작하기]가 켜진다 */
 export function Welcome({ nickname }: { nickname: string }) {
   const [state, action, pending] = useActionState(completeSignup, {});
   const [left, leave, leavePending] = useActionState(cancelSignup, {});
   const [nick, setNick] = useState(nickname);
   const [over14, setOver14] = useState(false);
   const [terms, setTerms] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const nickError = state.field === "nickname" ? state.error : undefined;
 
@@ -60,16 +61,26 @@ export function Welcome({ nickname }: { nickname: string }) {
           <Check name="terms" checked={terms} onChange={setTerms}>
             <a href="/terms" target="_blank" rel="noreferrer" className="underline">
               {copy.settings.terms}
-            </a>
-            ·
-            <a href="/privacy" target="_blank" rel="noreferrer" className="underline">
-              {copy.settings.privacy}
             </a>{" "}
             {C.agree} <b className="font-semibold">{C.required}</b>
           </Check>
-          <Check name="marketing">
-            {copy.member.marketing} <span className="text-ink-muted">{copy.member.optional}</span>
+          <Check name="privacy" checked={privacy} onChange={setPrivacy}>
+            {C.privacyAgree} <b className="font-semibold">{C.required}</b>
           </Check>
+          <div className="mb-2 flex flex-col gap-2 rounded-md bg-card-sunken p-3 text-caption text-ink-muted">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+              {C.privacyRows.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="font-semibold">{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>{C.privacyRefuse}</p>
+            <a href="/privacy" target="_blank" rel="noreferrer" className="self-start underline">
+              {C.privacyMore}
+            </a>
+          </div>
         </div>
 
         {state.error && !nickError && (
@@ -77,7 +88,7 @@ export function Welcome({ nickname }: { nickname: string }) {
             {state.error}
           </p>
         )}
-        <button type="submit" className="pk-btn pk-btn-primary pk-btn-block !h-[52px]" disabled={!over14 || !terms || pending}>
+        <button type="submit" className="pk-btn pk-btn-primary pk-btn-block !h-[52px]" disabled={!over14 || !terms || !privacy || pending}>
           {pending ? C.submitting : C.submit}
         </button>
       </form>

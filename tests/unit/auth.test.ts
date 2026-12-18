@@ -44,12 +44,12 @@ describe("관리자 확인", () => {
 });
 
 describe("가입 입력", () => {
-  const ok = { nickname: " 픽커 1234 ", over14: "on", terms: "on" };
+  const ok = { nickname: " 픽커 1234 ", over14: "on", terms: "on", privacy: "on" };
   it("필수만 채워도 된다", () => {
-    expect(signupSchema.parse(ok)).toMatchObject({ nickname: "픽커 1234", ageBand: null, gender: null, marketing: false, consentDemo: false });
+    expect(signupSchema.parse(ok)).toMatchObject({ nickname: "픽커 1234", ageBand: null, gender: null, consentDemo: false });
     expect(signupSchema.parse({ ...ok, ageBand: "", gender: "" }).consentDemo).toBe(false);
   });
-  it.each([["over14"], ["terms"]])("%s 를 빼면 거절", (k) => expect(signupSchema.safeParse({ ...ok, [k]: undefined }).success).toBe(false));
+  it.each([["over14"], ["terms"], ["privacy"]])("%s 를 빼면 거절", (k) => expect(signupSchema.safeParse({ ...ok, [k]: undefined }).success).toBe(false));
   it("목록에 없는 값은 거절", () => {
     expect(signupSchema.safeParse({ ...ok, ageBand: "10s" }).success).toBe(false);
     expect(memberInfoSchema.safeParse({ gender: "x" }).success).toBe(false);
@@ -57,7 +57,7 @@ describe("가입 입력", () => {
   it("연령대·성별을 알려 준 경우에만 집계에 쓴다", () => {
     expect(memberInfoSchema.parse({ ageBand: "20s" }).consentDemo).toBe(true);
     expect(memberInfoSchema.parse({ gender: "none" }).consentDemo).toBe(false);
-    expect(memberInfoSchema.parse({ gender: "female", marketing: "on" })).toMatchObject({ consentDemo: true, marketing: true });
+    expect(memberInfoSchema.parse({ gender: "female" }).consentDemo).toBe(true);
   });
 });
 

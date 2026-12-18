@@ -36,7 +36,9 @@
 - 로그아웃·탈퇴하면 새 기기 ID 로 시작한다. 다른 회원이 쓰던 기기로 로그인해도 새 기기 ID 를 발급해 기록이 섞이지 않는다
 - 연령대·성별을 고른 경우에만 `consent_demo = true`
 - 관리자: `isAdminUser()` = ADMIN_EMAILS 에 있는 **구글** 계정. 가입·로그인할 때마다 `profiles.is_admin` 을 맞춘다. `/admin` 은 아래 관리자 화면 참고
-- 약관·처리방침은 로그인 내용을 더한 초안 (법률 검토·시행일 전)
+- 약관·처리방침·운영 원칙은 2026-12-18 에 실제 수집 항목에 맞춰 다시 썼다. **시행일 미정**, 법률 검토 전. 모으는 정보가 바뀌면 `/privacy` 도 함께 고친다
+- 가입 동의는 만 14세·약관·개인정보 세 칸(모두 필수). 소식 받기(마케팅) 동의는 보내는 기능을 만들 때 광고 수신 동의로 다시 넣는다 (`profiles.consent_marketing` 열은 남아 있고 쓰지 않음)
+- 보관 기간이 지난 정보는 `supabase/ops/cleanup.sql` 이 하루 한 번 지운다 (beta·prod·public 함께, pg_cron). 이 SQL 을 실행해야 처리방침 2번과 실제가 같아진다
 
 Supabase 대시보드 설정 (dev, prod 각각)
 1. Authentication > URL Configuration > Redirect URLs: `https://dev.fly.or.kr/auth/callback`, `http://localhost:3000/auth/callback` (prod 는 오픈 도메인). Site URL 도 그 사이트 주소로
