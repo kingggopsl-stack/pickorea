@@ -186,3 +186,21 @@ writeFileSync(
   "-- 자동 생성: node supabase/beta/build.mjs (원본 supabase/seed_base.sql)\n" + toBeta(readFileSync(path.join(here, "..", "seed_base.sql"), "utf8")),
 );
 console.log("wrote supabase/beta/beta_seed_base.sql");
+
+// 신고 처리·답변 항목 정리(병합) 화면: dev DB 의 beta 스키마에 한 번 실행. 열 하나와 관리자 함수만 더한다
+writeFileSync(
+  path.join(here, "beta_moderation.sql"),
+  [
+    `-- 신고·병합 관리자 화면 (자동 생성: node supabase/beta/build.mjs). dev DB 의 beta 스키마에 한 번 실행.
+-- 한 트랜잭션이라 중간에 실패하면 아무것도 바뀌지 않는다. 기존 행은 지우지 않는다
+begin;
+set local lock_timeout = '5s';
+`,
+    toBeta(mig("20261218000001_moderation.sql")),
+    `
+notify pgrst, 'reload schema';
+commit;
+`,
+  ].join("\n"),
+);
+console.log("wrote supabase/beta/beta_moderation.sql");

@@ -12,7 +12,7 @@
 
 ## 2. 병합 검토 목록에서 판단하는 기준
 
-검토 목록: Supabase → Table Editor → `beta.merge_candidates` 의 `status = pending` 행. 새 항목이 생길 때 비슷한 기존 항목이 최대 3개 쌓인다.
+검토 목록: 관리자 화면 › **답변 항목 정리** (`/admin/merges`). 새 항목이 생길 때 비슷한 기존 항목이 최대 3개 쌓인다. 화면의 [합치기] = `merged`, [따로 두기] = `kept`, 아무것도 누르지 않으면 `pending` 그대로다. (화면이 없을 때는 Supabase Table Editor 에서 `merge_candidates.status` 를 바꿨다.)
 
 **합친다 (`status` → `merged`)**: 같은 것을 가리키고, 표기만 다르다.
 

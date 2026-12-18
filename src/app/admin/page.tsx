@@ -36,8 +36,8 @@ export default async function AdminHome() {
   if (d.emptyPicks) todo.push({ text: `에디터 픽이 없는 질문 ${d.emptyPicks}개`, href: "/admin/editor-picks?s=empty", action: "입력" });
   if (d.pickCandidates) todo.push({ text: `코리아픽을 쓸 수 있는 마감 질문 ${d.pickCandidates}개`, href: "/admin/picks/new", action: "쓰기" });
   if (d.pickDrafts) todo.push({ text: `쓰고 있는 코리아픽 ${d.pickDrafts}편`, href: "/admin/picks", action: "이어 쓰기" });
-  if (d.reports) todo.push({ text: `신고·보류 확인 ${d.reports}건 (화면 준비 중)` });
-  if (d.merges) todo.push({ text: `병합 후보 ${d.merges}쌍 (화면 준비 중)` });
+  if (d.reports) todo.push({ text: `신고·보류 확인 ${d.reports}건`, urgent: true, href: "/admin/reports", action: "보기" });
+  if (d.merges) todo.push({ text: `합칠지 볼 답변 항목 ${d.merges}쌍`, href: "/admin/merges", action: "정리" });
 
   return (
     <>

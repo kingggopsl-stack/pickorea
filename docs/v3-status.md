@@ -53,7 +53,13 @@ Supabase 대시보드 설정 (dev, prod 각각)
 - CSV 는 한 줄이라도 틀리면 전부 취소, 제목과 시작 시각이 같으면 건너뜀. `questions-100-draft.csv` 100개가 검사를 통과한다
 - 에디터 픽은 답 목록 맨 아래에 "에디터 픽" 배지로 나온다. 결과 탭의 에디터 픽 칸은 아직 없다
 - **12/20 전 주의**: www(v2.3 코드)가 같은 DB 를 본다. 지금 열려 있는 질문에 에디터 픽을 넣거나 질문을 바로 열면 www 에도 배지 없이 나온다
-- 아직 없는 화면: 병합, 신고, 주제·시리즈
+- 아직 없는 화면: 주제·시리즈
+
+## 신고·답변 항목 정리 화면 (2026-12-18 개발)
+
+- 신고 `/admin/reports`: 신고·보류(도배 제한)된 답. [보이기]·[숨기기]·[문제없음]을 누르면 '처리한 것'으로 옮겨지고(`answers.reviewed_at`), 그 뒤 새 신고가 오면 다시 올라온다. 신고 3건 자동 숨김은 그대로
+- 답변 항목 정리 `/admin/merges`: `merge_candidates` 의 검토 전 쌍. 이미 합쳐진 항목은 남은 항목으로 보여 주고 같은 항목이 된 쌍은 뺀다. [합치기] = `status = merged`(트리거가 언급 많은 쪽으로 합침, 되돌릴 수 없음), [따로 두기] = `kept`(처리한 것에서 [다시 검토] 가능). 판단 기준은 화면의 '판단 기준 보기'(`docs/merge-guide.md` 요약)
+- DB: `20261218000001_moderation.sql` = 열 `answers.reviewed_at` + 관리자 함수 `admin_report_queue(p_state, p_limit)`(옛 `(p_limit)` 대신), `admin_review_answer`, `admin_merge_queue`. **dev 는 `supabase/beta/beta_moderation.sql` 을 SQL Editor 에서 한 번 실행**. 실행 전에는 두 화면에 "DB 준비가 아직 안 됐어요"가 나오고 나머지는 된다
 
 ## 하단 탭 4개·홈·코리아픽 화면 (2026-12-17 개발)
 

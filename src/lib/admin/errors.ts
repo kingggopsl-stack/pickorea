@@ -9,6 +9,8 @@ const MESSAGES: Record<string, string> = {
   not_enough_answers: "실제 답이 30개가 안 돼요. '에디터가 고른 픽'으로 바꿔 주세요",
   pick_items_required: "순위 항목을 하나 이상 넣어 주세요",
   too_many_topics: "주제는 3개까지예요",
+  answer_not_found: "답을 찾을 수 없어요. 지워졌을 수 있어요",
+  different_questions: "다른 질문의 항목은 합칠 수 없어요",
 };
 
 /** 관리자 화면 오류. CSV 등록은 "row 3: ..." 이라 몇 번째 질문인지 함께 보여 준다 */

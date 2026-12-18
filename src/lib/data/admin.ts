@@ -104,7 +104,7 @@ export async function adminDashboard() {
   const [metrics, reports, merges, picks, written] = await Promise.all([
     db.rpc("admin_real_metrics", { p_days: 8 }),
     db.rpc("admin_report_queue", { p_limit: 500 }),
-    db.from("merge_candidates").select("id").eq("status", "pending").limit(1000),
+    db.rpc("admin_merge_queue", { p_limit: 500 }),
     adminEditorPicks(active.map((q) => q.id)),
     db.from("korea_picks").select("question_id, status").limit(1000),
   ]);
@@ -125,8 +125,9 @@ export async function adminDashboard() {
     scheduled: scheduled.length,
     scheduledDays: new Set(scheduled.map((q) => kstDate(q.opens_at))).size,
     emptyPicks: active.filter((q) => !picks.has(q.id)).length,
-    reports: must<unknown[]>(reports).length,
-    merges: must<unknown[]>(merges).length,
+    reports: reports.error ? 0 : must<unknown[]>(reports).length,
+    // 신고·병합 함수가 DB 에 없으면(beta_moderation.sql 실행 전) 0 으로 본다
+    merges: merges.error ? 0 : must<unknown[]>(merges).length,
     pickDrafts: koreaPicks.filter((p) => p.status === "draft").length,
     pickCandidates: questions.filter((q) => q.status === "closed" && q.korea_pick_candidate && !koreaPicks.some((p) => p.question_id === q.id)).length,
     openBy: CATEGORY_IDS.map((id) => ({ id, count: open.filter((q) => q.category === id).length })),
@@ -199,4 +200,72 @@ export async function pickMaterial(questionId: number): Promise<{ count: number;
     surprises: surprises.map((s) => s.display_name),
     quotes: quotes.map(({ answer_items, ...q }) => ({ ...q, itemIds: answer_items.map((i) => i.item_id) })),
   };
+}
+
+// ── 신고·병합 ───────────────────────────────────────────
+
+export type ReportRow = {
+  answer_id: string;
+  question_id: number;
+  question_title: string;
+  nickname: string;
+  note: string | null;
+  items: string[];
+  source: string;
+  is_hidden: boolean;
+  is_pending: boolean;
+  reports: number;
+  reasons: string[];
+  first_reported_at: string | null;
+  last_reported_at: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+};
+export type MergeRow = {
+  id: number;
+  question_id: number;
+  question_title: string;
+  question_closed: boolean;
+  similarity: number;
+  a_id: number;
+  a_name: string;
+  a_mentions: number;
+  a_spellings: string[];
+  b_id: number;
+  b_name: string;
+  b_mentions: number;
+  b_spellings: string[];
+  keep_a: boolean;
+};
+export type MergeDone = { id: number; status: "merged" | "kept"; decided_at: string | null; a: string; b: string; question: string };
+
+/** DB 에 신고·병합 함수가 아직 없으면(beta_moderation.sql 실행 전) null */
+const missing = (e: { message: string; code?: string } | null) => !!e && (e.code === "PGRST202" || /Could not find the function|does not exist/.test(e.message));
+
+export async function adminReports(state: "open" | "done"): Promise<ReportRow[] | null> {
+  const db = await session();
+  const res = await db.rpc("admin_report_queue", { p_state: state, p_limit: 200 });
+  if (missing(res.error)) return null;
+  return must<ReportRow[]>(res);
+}
+
+export async function adminMerges(): Promise<MergeRow[] | null> {
+  const db = await session();
+  const res = await db.rpc("admin_merge_queue", { p_limit: 200 });
+  if (missing(res.error)) return null;
+  return must<MergeRow[]>(res);
+}
+
+/** 최근 처리한 병합 후보 50쌍 */
+export async function adminMergesDone(): Promise<MergeDone[]> {
+  const db = await session();
+  const rows = must<{ id: number; status: "merged" | "kept"; decided_at: string | null; a: { display_name: string } | null; b: { display_name: string } | null; question: { title: string } | null }[]>(
+    await db
+      .from("merge_candidates")
+      .select("id, status, decided_at, a:items!merge_candidates_item_a_fkey(display_name), b:items!merge_candidates_item_b_fkey(display_name), question:questions(title)")
+      .neq("status", "pending")
+      .order("decided_at", { ascending: false })
+      .limit(50),
+  );
+  return rows.map((r) => ({ id: r.id, status: r.status, decided_at: r.decided_at, a: r.a?.display_name ?? "", b: r.b?.display_name ?? "", question: r.question?.title ?? "" }));
 }

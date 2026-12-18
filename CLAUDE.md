@@ -49,6 +49,7 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind v4 + Supabase. 패키�
 **v3 관리자 화면** (`docs/v3-status.md`)
 - `src/app/admin/*`, 부품 `src/components/admin/*`, 읽기 `src/lib/data/admin.ts`, 쓰기 `src/app/actions/admin.ts`, 규칙 `src/lib/admin/*`(CSV·시각·상태). 운영자만 보는 문구라 `copy.ts` 에 모으지 않는다
 - 코리아픽 작성 `/admin/picks`: 규칙 `src/lib/admin/pick.ts`, 쓰기 `src/app/actions/adminPicks.ts`, 사진은 저장소 `picks`
+- 신고 `/admin/reports`, 답변 항목 정리(병합) `/admin/merges`: 쓰기 `src/app/actions/adminModeration.ts`, DB 함수 `admin_report_queue` `admin_review_answer` `admin_merge_queue`
 - 새 화면과 Server Action 은 맨 먼저 `requireAdmin()` 을 부르고, DB 는 `authClient()`(관리자 세션, RLS)로 읽고 쓴다
 
 **지킬 것**

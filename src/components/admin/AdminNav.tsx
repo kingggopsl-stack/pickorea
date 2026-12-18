@@ -8,8 +8,10 @@ const MENU = [
   ["/admin/questions", "질문 관리"],
   ["/admin/editor-picks", "에디터 픽"],
   ["/admin/picks", "코리아픽"],
+  ["/admin/merges", "답변 항목 정리"],
+  ["/admin/reports", "신고"],
 ] as const;
-const LATER = ["답변 항목 정리", "신고", "주제 · 시리즈"];
+const LATER = ["주제 · 시리즈"];
 
 /** 왼쪽 메뉴 (좁은 화면에서는 위쪽 가로 줄) */
 export function AdminNav() {
