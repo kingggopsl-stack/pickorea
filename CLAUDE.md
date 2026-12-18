@@ -4,7 +4,7 @@
 
 **v2 개선판 (브랜치 `v2-ab`)**: 기준 문서는 `docs/pickorea-v2-local-handoff.md`, 진행 상황·결정은 `docs/v2-status.md`. 화면은 **1안** 하나로 가고, 기준은 인계 문서 **v2.3**(시안 캔버스 맨 아랫줄 "1안 수정 2차")이다. 2026-12-07부터 운영(www.fly.or.kr)이 v2이고 DB 는 `beta` 스키마다. 3안(C, 티켓·밀어서 발권) A/B 는 보류했고 그 상태는 태그 `v2-ab-c-hold` 에 있다. 아래 v1 설명 중 v2에서 바뀐 것은 `docs/v2-status.md` 가 우선한다.
 
-**v3 그랜드오픈 (브랜치 `v3-open`)**: 결정·진행 상황·prod 전환 순서는 `docs/v3-status.md` 가 가장 우선한다. 12/19 운영 DB 전환 절차는 `docs/prod-cutover.md`.
+**v3 그랜드오픈 (브랜치 `v3-open`)**: 결정·진행 상황·prod 전환 순서는 `docs/v3-status.md` 가 가장 우선한다. 12/20 운영 DB 전환 절차는 `docs/prod-cutover.md`.
 
 ## 개발
 

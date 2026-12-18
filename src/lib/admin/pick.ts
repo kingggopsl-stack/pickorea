@@ -2,12 +2,14 @@ import { z } from "zod";
 import type { CategoryId } from "@/lib/categories";
 import type { PickDetail, PickLink, PickQuestion, RankRow } from "@/lib/data/types";
 import { PICK_THEMES, type PickTheme } from "@/lib/subnav";
+import { DB_SCHEMA } from "@/lib/supabase/schema";
 import { kstDate, statusNow, type Status } from "./question";
 
 /** 관리자 코리아픽 작성 규칙 (화면과 서버가 같이 쓴다) */
 export const PICK_MIN_ANSWERS = 30;
 export const THEME_NAMES: Record<PickTheme, string> = { travel: "여행", food: "음식", product: "제품", content: "콘텐츠" };
-export const PICK_BUCKET = "picks";
+/** 사진 저장소는 스키마마다 따로 (같은 프로젝트를 dev 와 운영이 함께 쓴다) */
+export const PICK_BUCKET = DB_SCHEMA === "prod" ? "picks-prod" : "picks";
 
 export type PickItemDraft = {
   item_id: number | null;

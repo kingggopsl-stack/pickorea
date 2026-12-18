@@ -1,6 +1,6 @@
 -- 자동 생성: node supabase/beta/build.mjs (원본 supabase/seed_base.sql)
 -- 기초 데이터: 주제 21개 + 금칙어 + 카테고리 확인. dev·prod 모두에 넣는다 (가짜 질문·답은 여기에 넣지 않는다).
--- 여러 번 실행해도 된다. prod(public)는 이 파일, dev(beta)는 supabase/beta/beta_seed_base.sql 을 실행한다.
+-- 여러 번 실행해도 된다. prod 는 supabase/prod/prod_setup.sql, dev(beta)는 supabase/beta/beta_seed_base.sql 을 실행한다.
 begin;
 
 -- 카테고리 5개는 표가 아니라 DB 타입(category)이라 마이그레이션이 만든다. 여기서는 빠진 것이 없는지만 확인한다.

@@ -4,10 +4,10 @@
 
 ## 결정 (2026-12-17)
 
-- **DB**: 지금 Supabase 프로젝트(`beta` 스키마) = dev. prod 는 새 프로젝트 `pickorea-prod`(`public` 스키마)
-- **일정 조정**: 12/19 00:00 (12/18 에 12/20 에서 당김) 에 `pickorea-prod` 생성 → www 를 prod 로 옮김 → 그다음 dev 에 가짜 데이터 시드. 그 전까지 www 도 dev DB 를 쓰므로 가짜 데이터를 넣지 않는다
+- **DB**: 지금 Supabase 프로젝트(`beta` 스키마) = dev. prod 는 같은 프로젝트의 `prod` 스키마 (12/18 변경: 새 프로젝트를 만드는 대신)
+- **일정 조정**: 12/20(늦어질 수 있음) 에 `prod` 스키마 생성 → www 를 prod 로 옮김. 가짜 데이터는 이 프로젝트에 넣지 않고 PC 의 로컬 DB 에만 넣는다
 - **prod 시작 데이터**: `seed_base.sql` + 질문 CSV 만. 지금 DB 의 답은 옮기지 않는다 (12/4 이후 답 6개도 시험용)
-- **브랜치**: 12/19 prod 전환 전까지 `v3-open` 을 `main` 에 합치지 않는다. `pickorea-prod` 는 운영자가 만들고, 그 전까지 prod 작업은 준비만
+- **브랜치**: 12/20 prod 전환 전까지 `v3-open` 을 `main` 에 합치지 않는다. `prod` 스키마는 운영자가 만들고, 그 전까지 prod 작업은 준비만
 - **관리자**: `ADMIN_EMAILS`(구글 로그인 계정) → 서버가 `profiles.is_admin` 에 적음. 화면·서버(proxy, 액션·API)·RLS 세 곳에서 확인. 2단계 인증은 오픈 뒤
 - **? 버튼**: 첫 방문 팝업을 다시 연다 ("이용 방법" 시트는 설정에만)
 - 오늘의 질문은 `featured_on`(날짜) 유지, `is_today` 는 만들지 않음. 질문 공개는 시각으로 정하고 크론은 `status` 만 맞춤
@@ -22,7 +22,7 @@
 
 | 브랜치 | 도메인 | DB |
 | --- | --- | --- |
-| `main` | www.fly.or.kr (fly.or.kr 은 www 로 이동), pickorea.vercel.app | dev 프로젝트 `beta` → 12/19 부터 `pickorea-prod` |
+| `main` | www.fly.or.kr (fly.or.kr 은 www 로 이동), pickorea.vercel.app | dev 프로젝트 `beta` → 12/20 부터 `prod` 스키마 |
 | `v3-open` | dev.fly.or.kr | dev 프로젝트 `beta` |
 
 **푸시하면 자동으로 배포된다**: `main` 푸시 → www, `v3-open` 푸시 → dev. Vercel 설정값(`createDeployments: disabled`)은 꺼짐으로 보이지만 실제로는 배포가 만들어진다 (2026-12-08 main, 12-17 v3-open 에서 확인). `v3-open` 배포가 `beta` 스키마를 보도록 Vercel Preview(v3-open) 환경 변수 `NEXT_PUBLIC_DB_SCHEMA`, `NEXT_PUBLIC_SITE_URL` 을 넣어 두었다.
@@ -52,7 +52,7 @@ Supabase 대시보드 설정 (dev, prod 각각)
 - 예약 발행은 시각으로 열리고 닫혀서 크론이 필요 없다. 관리자 화면의 상태도 시각으로 계산한다
 - CSV 는 한 줄이라도 틀리면 전부 취소, 제목과 시작 시각이 같으면 건너뜀. `questions-100-draft.csv` 100개가 검사를 통과한다
 - 에디터 픽은 답 목록 맨 아래에 "에디터 픽" 배지로 나온다. 결과 탭에서는 실제 답이 10개 미만이면 "아직 모으는 중" 아래 펼친 칸, 10개 이상이면 순위 아래 접힌 칸으로 나온다(번호 없이, "순위에는 들어가지 않아요"). 읽기 `queries.ts` 의 `getEditorPick()`
-- **12/19 전환 전 주의**: www(v2.3 코드)가 같은 DB 를 본다. 지금 열려 있는 질문에 에디터 픽을 넣거나 질문을 바로 열면 www 에도 배지 없이 나온다
+- **12/20 전환 전 주의**: www(v2.3 코드)가 같은 DB 를 본다. 지금 열려 있는 질문에 에디터 픽을 넣거나 질문을 바로 열면 www 에도 배지 없이 나온다
 - 아직 없는 화면: 주제·시리즈
 
 ## 신고·답변 항목 정리 화면 (2026-12-18 개발)
@@ -82,13 +82,6 @@ Supabase 대시보드 설정 (dev, prod 각각)
 - 사진은 브라우저가 1600px JPEG 로 줄여 Supabase 저장소 `picks` 에 올린다. **dev 에 `supabase/beta/beta_pick_images.sql` 을 한 번 실행해야 올라간다** (prod 는 migrations 에 들어 있음). 안 하면 "사진 저장소가 아직 없어요"가 나오고 나머지는 된다
 - 결과 카드 이미지(`/q/[id]/result-card`): 긴 질문에서 제목이 순위 칸에 가리던 것 고침
 
-## prod 를 만들 때 순서 (12/19)
+## prod 를 만들 때 순서 (12/20)
 
 **자세한 순서·담당·되돌리기는 `docs/prod-cutover.md`.** 설치 SQL 은 `node supabase/prod/build.mjs` 가 만드는 `supabase/prod/prod_setup.sql`(마이그레이션 전체 + seed_base, 가짜 데이터 없음), 확인은 `supabase/prod/prod_check.sql`, 사이트 점검은 `node scripts/smoke.mjs <주소>`(읽기만).
-
-
-1. `supabase/migrations/` 전체를 순서대로
-2. `supabase/seed_base.sql` (주제 33개·금칙어)
-3. 구글·카카오 로그인 설정, Vercel Production 환경 변수 교체 → 배포 → 점검
-4. 질문 CSV (`/admin/questions`)
-5. dev 시드: `.env.local` 에 `APP_ENV=dev`, `PROD_SUPABASE_URL`, `DATABASE_URL` 을 넣고 `pnpm db:seed-dev` (확인만) → `--run`

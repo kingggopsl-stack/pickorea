@@ -1,6 +1,6 @@
-# 운영 DB 전환 (2026-12-19 00:00) 순서
+# 운영 DB 전환 (12/20 예정, 늦어질 수 있음) 순서
 
-www.fly.or.kr 을 v2.3 + dev DB(`beta`)에서 **v3 + 새 운영 DB(`pickorea-prod`, `public`)** 로 옮긴다.
+www.fly.or.kr 을 v2.3 + dev DB(`beta`)에서 **v3 + 새 운영 DB(같은 프로젝트의 `prod` 스키마)** 로 옮긴다.
 담당: **사람** = 운영자(대시보드에서 직접), **Claude** = 로컬 Claude Code(사람이 승인한 뒤).
 
 ## 전환하면 바뀌는 것
@@ -15,28 +15,17 @@ www.fly.or.kr 을 v2.3 + dev DB(`beta`)에서 **v3 + 새 운영 DB(`pickorea-pro
 - [ ] `v3-open` 단위 테스트·타입 검사·빌드 통과, dev 점검 `node scripts/smoke.mjs https://dev.fly.or.kr`
 - [ ] `node supabase/prod/build.mjs` 로 `supabase/prod/prod_setup.sql` 을 최신 마이그레이션으로 다시 만듦
 
-## 1. 새 Supabase 프로젝트 (사람)
+## 1. 운영용 공간 만들기 (사람, `pickorea` 프로젝트)
 
-1. Supabase 에서 새 프로젝트 `pickorea-prod`, 지역 **Seoul (ap-northeast-2)**. DB 비밀번호는 따로 보관
-   - 무료 플랜은 **켜져 있는 프로젝트가 사람당 2개**까지다(소유자·관리자인 조직을 모두 합쳐 센다. 새 조직을 만들어도 늘지 않는다). 멈춘(paused) 프로젝트는 세지 않는다
-   - 12/18 확인: 2개가 모두 켜져 있어 지금은 새로 만들 수 없다. 하나를 멈추거나 유료(Pro)로 올린 뒤 만든다
-2. SQL Editor → New query → `supabase/prod/prod_setup.sql` 전체를 붙여 넣고 Run (빈 프로젝트에서만 돈다. 두 번 실행하면 멈춘다)
-3. 같은 곳에서 `supabase/prod/prod_check.sql` 실행 → `ok` 열이 모두 true
-4. Project Settings → API 에서 Project URL, anon 키, service_role 키를 확인한다 (Claude 에게 붙여 넣지 말고 5단계에서 직접 넣거나, Claude 가 넣을 때 그 자리에서 입력)
+1. SQL Editor → New query → `supabase/prod/prod_setup.sql` 전체를 붙여 넣고 Run (`prod` 스키마를 새로 만든다. 두 번 실행하면 아무것도 바꾸지 않고 멈춘다)
+2. 같은 곳에서 `supabase/prod/prod_check.sql` 실행 → `ok` 열이 모두 true
+3. Project Settings → Data API → Exposed schemas 에 `prod` 를 **추가**한다. 이미 있는 `beta` 는 빼지 않는다 (빼면 www·dev 가 멈춘다)
 
 ## 2. 로그인 설정 (사람)
 
-1. Authentication → URL Configuration
-   - Site URL: `https://www.fly.or.kr`
-   - Redirect URLs: `https://www.fly.or.kr/auth/callback`
-2. Authentication → Sign In / Providers
-   - Google, Kakao 켜기. 키는 dev 프로젝트와 같은 것을 써도 된다
-   - Email 끄기
-3. 각 개발자 콘솔에 새 프로젝트의 돌아올 주소를 **추가**한다 (dev 주소는 지우지 않는다)
-   - `https://<새 프로젝트 ref>.supabase.co/auth/v1/callback`
-   - Google Cloud Console → 사용자 인증 정보 → OAuth 클라이언트 → 승인된 리디렉션 URI
-   - 카카오 개발자 → 내 애플리케이션 → 카카오 로그인 → Redirect URI
-4. (오픈 전) Google OAuth 동의 화면 "앱 게시"
+1. Authentication → URL Configuration → Redirect URLs 에 `https://www.fly.or.kr/auth/callback` **추가** (dev 주소는 그대로), Site URL 은 `https://www.fly.or.kr`
+2. 구글·카카오 키와 콜백 주소는 dev 와 같은 프로젝트라 바꿀 것이 없다
+3. (오픈 전) Google OAuth 동의 화면 "앱 게시"
 
 ## 3. Vercel 운영 환경 변수 (Claude, 사람 승인)
 
@@ -44,16 +33,10 @@ Production 환경만 바꾼다. Preview(v3-open = dev)는 그대로. 값은 Bash
 
 | 이름 | 지금 | 바꿀 값 |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | dev 프로젝트 | pickorea-prod 주소 |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | dev | pickorea-prod anon 키 |
-| `SUPABASE_SERVICE_ROLE_KEY` | dev | pickorea-prod service_role 키 |
-| `NEXT_PUBLIC_DB_SCHEMA` | `beta` | `public` |
-| `ADMIN_EMAILS` | 없음 | 관리자 주소 (새로 추가). **그 주소로 만든 구글 계정**이어야 한다. 카카오·이메일 로그인은 관리자로 보지 않는다. 쉼표로 여러 개 가능 |
-| `IP_HASH_SALT` | dev 와 같음 | 새 무작위 값 (권장) |
-| `NEXT_PUBLIC_SITE_URL` | `https://www.fly.or.kr` | 그대로 |
-| `NEXT_PUBLIC_GA_ID` | GA4 ID | 그대로 |
+| `NEXT_PUBLIC_DB_SCHEMA` | `beta` | `prod` |
+| `ADMIN_EMAILS` | 없음 | dev 와 같은 관리자 구글(Gmail) 계정. 카카오·이메일 로그인은 관리자로 보지 않는다 |
 
-환경 변수는 새 배포에만 적용된다. 4단계 배포 전까지 www 는 그대로다.
+나머지(Supabase 주소·키, SITE_URL, GA, IP_HASH_SALT)는 그대로. 환경 변수는 새 배포에만 적용된다. 4단계 배포 전까지 www 는 그대로다.
 
 ## 4. www 배포 (Claude, 사람 승인)
 
@@ -71,18 +54,29 @@ Production 환경만 바꾼다. Preview(v3-open = dev)는 그대로. 값은 Bash
 
 ## 6. 전환 뒤 (Claude)
 
-- [ ] dev 시험 데이터: `.env.local` 에 `APP_ENV=dev`, `PROD_SUPABASE_URL`(새 프로젝트 주소, 키는 넣지 않음), `DATABASE_URL`(dev) → `pnpm db:seed-dev`(확인만) → 사람 확인 → `--run`
 - [ ] `docs/v3-status.md` 브랜치 표 갱신, 이후 `main` 은 운영 배포용
+- 가짜 데이터는 이 프로젝트에 넣지 않는다. PC 의 로컬 Supabase(Docker)에만 넣는다 (`scripts/seed-guard.mjs` 가 막는다: `PROD_SUPABASE_URL` 은 이 프로젝트 주소)
 
 ## 되돌리기
 
-- **화면이 깨지면**: Vercel → Deployments → 전환 전 Production 배포 → Instant Rollback. 배포마다 그때의 환경 변수가 묶여 있어 www 가 v2.3 + dev DB 로 돌아간다
-- dev DB(`beta`)의 예전 데이터는 지우지 않으므로 되돌려도 그대로다. 12/31 오픈 뒤 안정되면 정리한다
-- 새 DB 를 처음부터 다시: pickorea-prod 를 지우고 새로 만들어 1단계부터 (질문 CSV 만 다시 넣으면 된다)
+- **화면이 깨지면**: Vercel → Deployments → 전환 전 Production 배포 → Instant Rollback. 배포마다 그때의 환경 변수가 묶여 있어 www 가 v2.3 + `beta` 로 돌아간다
+- **처음부터 다시**(오픈 전, 답이 없을 때만): `drop schema prod cascade;` 뒤 1단계부터. `beta` 는 영향이 없다
+
+## 같은 프로젝트를 함께 쓸 때 (dev = `beta`, 운영 = `prod`)
+
+| 나뉘는 것 | 함께 쓰는 것 |
+| --- | --- |
+| 질문·답·순위·신고·기기·회원 정보(profiles)·관리자 권한 | 로그인 계정(auth.users), 서버 성능, 용량·트래픽 한도, 장애·복구, API 키 |
+| 코리아픽 사진 저장소(`picks` / `picks-prod`) | 로그인 설정(구글·카카오, 주소) |
+
+- 로그인 계정이 공용이라 dev 에서는 탈퇴·가입 취소를 해도 로그인 계정을 지우지 않는다 (`src/app/actions/auth.ts`). www 탈퇴는 계정까지 지운다
+- 새 마이그레이션은 `beta` 에 먼저, 확인 뒤 `prod` 에 따로 실행한다
+- 유료로 옮길 때는 새 프로젝트에 `prod` 스키마를 옮기고 주소·키를 바꾼다. 로그인 계정도 같은 id 로 옮겨야 한다
 
 ## 결정 (2026-12-18)
 
-- 전환 시각은 **12/19 00:00**. 그때부터 12/21 09:00 까지 www 에 열린 질문이 없다. 1~3단계는 그 전에 끝내 둔다
+- 전환은 **12/20**, 더 늦어질 수 있다. 첫 질문이 12/21 09:00 에 열리므로, 그 뒤로 늦어지면 CSV 의 공개 시각을 다시 정한다
+- 새 프로젝트를 만들지 않고 지금 프로젝트 안에 `prod` 스키마를 둔다 (무료 플랜은 켜져 있는 프로젝트가 사람당 2개까지인데 다 찼다)
 - 도메인은 전환 때 www.fly.or.kr 그대로. 나중에 www.pickorea.co.kr 을 사서 옮기고 관리자 메일도 그 도메인으로 바꾼다
 - Supabase 는 이용이 늘면 유료로 바꾸거나 직접 운영하는 서버로 옮기는 것을 검토한다
 

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { adminDb } from "@/lib/supabase/admin";
 import { authClient } from "@/lib/supabase/auth";
+import { DB_SCHEMA } from "@/lib/supabase/schema";
 import { resetDeviceId } from "@/lib/device";
 import { errorMessage } from "@/lib/errors";
 import { isAdminUser } from "@/lib/auth/admin";
@@ -15,8 +16,12 @@ import { LOGIN_COOKIE, readLoginState, setLoginEvent } from "@/lib/auth/state";
 
 export type FormState = { error?: string; field?: string; ok?: boolean };
 
-/** Supabase 로그인 계정 삭제. 이미 없으면 지운 것으로 본다 */
+/**
+ * Supabase 로그인 계정 삭제. 이미 없으면 지운 것으로 본다.
+ * 로그인 계정은 dev(beta)와 운영(prod)이 함께 쓴다. dev 에서 지우면 운영 회원 정보까지 사라지므로 dev 에서는 남겨 둔다
+ */
 async function deleteAccount(userId: string): Promise<boolean> {
+  if (DB_SCHEMA === "beta") return true;
   const { error } = await adminDb().auth.admin.deleteUser(userId);
   if (!error || error.code === "user_not_found") return true;
   console.error("[auth] deleteUser", error.message);
